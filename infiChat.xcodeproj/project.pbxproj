@@ -7,20 +7,28 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D1030A632A3C6DB600081F34 /* OpenAI in Frameworks */ = {isa = PBXBuildFile; productRef = D1030A622A3C6DB600081F34 /* OpenAI */; };
+		D10A35342A4030E000C15F2F /* MessageEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10A35332A4030E000C15F2F /* MessageEditorView.swift */; };
+		D10A35362A414E2A00C15F2F /* ChatDataController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10A35352A414E2A00C15F2F /* ChatDataController.swift */; };
+		D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B632A3C3F4E00A96209 /* ChatView.swift */; };
+		D18F9B6D2A3C622900A96209 /* MessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B6C2A3C622900A96209 /* MessageView.swift */; };
+		D18F9B702A3C687B00A96209 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = D18F9B6F2A3C687B00A96209 /* MarkdownUI */; };
 		D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19548942A3C066C00B22865 /* infiChatApp.swift */; };
 		D19548972A3C066C00B22865 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19548962A3C066C00B22865 /* Persistence.swift */; };
 		D195489A2A3C066C00B22865 /* infiChat.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = D19548982A3C066C00B22865 /* infiChat.xcdatamodeld */; };
-		D195489C2A3C066C00B22865 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D195489B2A3C066C00B22865 /* ContentView.swift */; };
 		D195489E2A3C066F00B22865 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D195489D2A3C066F00B22865 /* Assets.xcassets */; };
 		D19548A22A3C066F00B22865 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D19548A12A3C066F00B22865 /* Preview Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		D10A35332A4030E000C15F2F /* MessageEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageEditorView.swift; sourceTree = "<group>"; };
+		D10A35352A414E2A00C15F2F /* ChatDataController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatDataController.swift; sourceTree = "<group>"; };
+		D18F9B632A3C3F4E00A96209 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		D18F9B6C2A3C622900A96209 /* MessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageView.swift; sourceTree = "<group>"; };
 		D19548912A3C066C00B22865 /* infiChat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = infiChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D19548942A3C066C00B22865 /* infiChatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = infiChatApp.swift; sourceTree = "<group>"; };
 		D19548962A3C066C00B22865 /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
 		D19548992A3C066C00B22865 /* infiChat.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = infiChat.xcdatamodel; sourceTree = "<group>"; };
-		D195489B2A3C066C00B22865 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		D195489D2A3C066F00B22865 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D195489F2A3C066F00B22865 /* infiChat.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = infiChat.entitlements; sourceTree = "<group>"; };
 		D19548A12A3C066F00B22865 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -31,12 +39,32 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D1030A632A3C6DB600081F34 /* OpenAI in Frameworks */,
+				D18F9B702A3C687B00A96209 /* MarkdownUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		D18F9B652A3C58E100A96209 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				D18F9B6B2A3C617D00A96209 /* Components */,
+				D18F9B632A3C3F4E00A96209 /* ChatView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		D18F9B6B2A3C617D00A96209 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				D18F9B6C2A3C622900A96209 /* MessageView.swift */,
+				D10A35332A4030E000C15F2F /* MessageEditorView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
 		D19548882A3C066C00B22865 = {
 			isa = PBXGroup;
 			children = (
@@ -56,9 +84,10 @@
 		D19548932A3C066C00B22865 /* infiChat */ = {
 			isa = PBXGroup;
 			children = (
+				D18F9B652A3C58E100A96209 /* Views */,
 				D19548942A3C066C00B22865 /* infiChatApp.swift */,
 				D19548962A3C066C00B22865 /* Persistence.swift */,
-				D195489B2A3C066C00B22865 /* ContentView.swift */,
+				D10A35352A414E2A00C15F2F /* ChatDataController.swift */,
 				D195489D2A3C066F00B22865 /* Assets.xcassets */,
 				D195489F2A3C066F00B22865 /* infiChat.entitlements */,
 				D19548982A3C066C00B22865 /* infiChat.xcdatamodeld */,
@@ -91,6 +120,10 @@
 			dependencies = (
 			);
 			name = infiChat;
+			packageProductDependencies = (
+				D18F9B6F2A3C687B00A96209 /* MarkdownUI */,
+				D1030A622A3C6DB600081F34 /* OpenAI */,
+			);
 			productName = infiChat;
 			productReference = D19548912A3C066C00B22865 /* infiChat.app */;
 			productType = "com.apple.product-type.application";
@@ -119,6 +152,10 @@
 				Base,
 			);
 			mainGroup = D19548882A3C066C00B22865;
+			packageReferences = (
+				D18F9B6E2A3C687B00A96209 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
+				D1030A612A3C6DB600081F34 /* XCRemoteSwiftPackageReference "OpenAI" */,
+			);
 			productRefGroup = D19548922A3C066C00B22865 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -146,8 +183,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */,
+				D10A35362A414E2A00C15F2F /* ChatDataController.swift in Sources */,
+				D10A35342A4030E000C15F2F /* MessageEditorView.swift in Sources */,
 				D195489A2A3C066C00B22865 /* infiChat.xcdatamodeld in Sources */,
-				D195489C2A3C066C00B22865 /* ContentView.swift in Sources */,
+				D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */,
+				D18F9B6D2A3C622900A96209 /* MessageView.swift in Sources */,
 				D19548972A3C066C00B22865 /* Persistence.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -362,6 +402,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		D1030A612A3C6DB600081F34 /* XCRemoteSwiftPackageReference "OpenAI" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/MacPaw/OpenAI";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.2.1;
+			};
+		};
+		D18F9B6E2A3C687B00A96209 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/gonzalezreal/swift-markdown-ui";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D1030A622A3C6DB600081F34 /* OpenAI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D1030A612A3C6DB600081F34 /* XCRemoteSwiftPackageReference "OpenAI" */;
+			productName = OpenAI;
+		};
+		D18F9B6F2A3C687B00A96209 /* MarkdownUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D18F9B6E2A3C687B00A96209 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */;
+			productName = MarkdownUI;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin XCVersionGroup section */
 		D19548982A3C066C00B22865 /* infiChat.xcdatamodeld */ = {

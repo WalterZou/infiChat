@@ -13,7 +13,7 @@ struct infiChatApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ChatView()
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
         }
     }
