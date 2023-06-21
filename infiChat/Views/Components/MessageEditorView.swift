@@ -134,18 +134,6 @@ struct MessageEditorView: View {
         }
     }
 
-    struct RoundedButtonStyle: ButtonStyle {
-        func makeBody(configuration: Configuration) -> some View {
-            configuration.label
-                .padding()
-                .background(Color("PrimaryColor"))
-                .foregroundColor(.white)
-                .frame(width: 30.0, height: 30.0)
-                .cornerRadius(30)
-                .scaleEffect(configuration.isPressed ? 0.9 : 1.0)
-        }
-    }
-
     func fetchChatCompletion() {
         let apiToken = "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"
         let openAI = OpenAI(apiToken: apiToken)

@@ -26,15 +26,25 @@ struct ChatView: View {
     var body: some View {
         NavigationView {
             VStack {
-                ScrollView {
-                    VStack {
-                        ForEach(messages) { message in
-                            MessageView(message: message)
+                ScrollViewReader { scroll in
+                    ScrollView {
+                        VStack(spacing: 15) {
+                            ForEach(messages) { message in
+                                MessageView(message: message)
+                                    .id(message.id)
+                            }
+                        }
+                        Text("  ")
+                            .padding(.vertical, 20)
+                            .id("BottomAnchor")
+                    }
+                    .background(Color("DefaultBGColor"))
+                    .onChange(of: messages.last?.content) { _ in
+                        withAnimation {
+                            scroll.scrollTo("BottomAnchor")
                         }
                     }
-                    .padding(.vertical, 20)
                 }
-                .background(Color("DefaultBGColor"))
                 MessageEditorView()
             }
 
