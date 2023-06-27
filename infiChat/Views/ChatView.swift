@@ -9,49 +9,40 @@ import CoreData
 import SwiftUI
 
 struct ChatView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Message.created, ascending: true)],
-        animation: .default
-    )
-    private var messages: FetchedResults<Message>
-
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Prompt.name, ascending: true)],
-        animation: .default
-    )
-    private var prompts: FetchedResults<Prompt>
-
+    @StateObject var chatData = ChatDataController()
     var body: some View {
-        NavigationView {
-            VStack {
+        NavigationStack {
+            VStack(spacing: 0) {
                 ScrollViewReader { scroll in
                     ScrollView {
-                        VStack(spacing: 15) {
-                            ForEach(messages) { message in
-                                MessageView(message: message)
+                        Spacer()
+                            .padding(.top, 10)
+                            .id("TopAnchor")
+                        LazyVStack(spacing: 15) {
+                            ForEach(chatData.messages) { message in
+                                MessageView(
+                                    message: message,
+                                    chatData: chatData)
                                     .id(message.id)
                             }
                         }
-                        Text("  ")
-                            .padding(.vertical, 20)
+                        Spacer()
+                            .padding(.top, 10)
                             .id("BottomAnchor")
                     }
-                    .background(Color("DefaultBGColor"))
-                    .onChange(of: messages.last?.content) { _ in
+
+                    .onChange(of: chatData.respondingMessage) { _ in
                         withAnimation {
                             scroll.scrollTo("BottomAnchor")
                         }
                     }
                 }
-                MessageEditorView()
+                MessageEditorView(chatData: chatData)
             }
+            .background(Color("PageBGColor"))
 
-#if os(iOS)
-            .navigationBarTitle("infiChat", displayMode: .inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .automatic) {
                     Menu(content: {
                         Button(action: {}) {
                             Label("Prompts", systemImage: "sparkles")
@@ -62,15 +53,14 @@ struct ChatView: View {
                         Button(action: {}) {
                             Label("Settings", systemImage: "gear")
                         }
-                        Button(action: {}) {
+                        Button(action: { chatData.createNewChat() }) {
                             Label("New Chat", systemImage: "eraser")
                         }
-                    }, label: {
+                    }) {
                         Label("Actions", systemImage: "ellipsis")
-                    })
+                    }
                 }
             }
-#endif
         }
     }
 }

@@ -13,11 +13,8 @@ struct PersistenceController {
     static var preview: PersistenceController = {
         let result = PersistenceController(inMemory: true)
         let viewContext = result.container.viewContext
-        for _ in 0 ..< 10 {
-            let newItem = Item(context: viewContext)
-            newItem.timestamp = Date()
-        }
-        // 添加 Message 测试数据
+
+//        // 添加 Message 测试数据
         let userMessage = Message(context: viewContext)
         userMessage.id = UUID()
         userMessage.content = "标题和SKU名字不符合，这种是什么情况导致的呀？"
@@ -30,11 +27,16 @@ struct PersistenceController {
         assistantMessage.created = Date()
         // 添加 Prompts 测试数据
 
-        ["翻译", "总结", "Swift", "小红书"].forEach { item in
+        [
+            ["翻译", "请将下面内容进行翻译位中文"],
+            ["总结", "请用中文总结下面内容"],
+            ["Swift", "请回答下面关于 Swift 开发相关的问题"],
+            ["小红书", "请将下面的内容用小红书风格的风格改写"]
+        ].forEach { item in
             let prompt = Prompt(context: viewContext)
             prompt.id = UUID()
-            prompt.content = item
-            prompt.name = item
+            prompt.content = item[1]
+            prompt.name = item[0]
         }
 
         do {

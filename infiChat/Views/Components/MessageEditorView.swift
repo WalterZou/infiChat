@@ -9,30 +9,36 @@ import OpenAI
 import SwiftUI
 
 struct MessageEditorView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Prompt.name, ascending: true)],
-        animation: .default
-    )
-    private var prompts: FetchedResults<Prompt>
-
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Message.created, ascending: true)],
-        animation: .default
-    )
-    private var messages: FetchedResults<Message>
-
-    @State private var inputText: String = ""
-    @State private var selectedPrompt: String = ""
+    @State private var selectedPrompt: [Prompt] = []
     @State private var filteredPrompts: [Prompt] = []
+    @ObservedObject var chatData: ChatDataController
     @FocusState private var focusedField: Field?
-
+   
     enum Field {
         case textEditor
         case placeholder
     }
-
-    @State var isResponding: Bool = false
+    
+    func isSelected(_ prompt: Prompt) -> Bool {
+        return !selectedPrompt.isEmpty && selectedPrompt.first?.id == prompt.id
+    }
+    
+    func getPromptColors(_ prompt: Prompt, _ colorType: String?) -> Color? {
+        let isSelected = isSelected(prompt)
+ 
+        let color: String = {
+            switch colorType {
+            case "FG":
+                return isSelected ? "PrimaryBGTextColor" : "SecondaryFGColor"
+            case "BD":
+                return isSelected ? "PrimaryColor" : "SecondaryFGColor"
+            default:
+                return isSelected ? "PrimaryColor" : "PageBGColor"
+            }
+        }()
+    
+        return Color(color)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -40,25 +46,29 @@ struct MessageEditorView: View {
             HStack {
                 Button(action: {}, label: {
                     Image(systemName: "sparkles")
-                        .foregroundColor(Color("SencondaryFGColor"))
+                        .foregroundColor(Color("SecondaryFGColor"))
                 }).buttonStyle(.plain)
                 ScrollView([.horizontal]) {
                     HStack(spacing: 10) {
-                        ForEach(filteredPrompts) { command in
+                        ForEach(filteredPrompts) { prompt in
                             VStack {
-                                Text(command.name!).font(.system(size: 12))
+                                Text(prompt.name ?? "").font(.system(size: 12))
                             }
                             .padding(.horizontal, 12)
                             .frame(height: 24, alignment: .leading)
-                            .foregroundColor(Color(command.name == selectedPrompt ? "PrimaryBGTextColor" : "SencondaryFGColor"))
-                            .background(Color(command.name == selectedPrompt ? "PrimaryColor" : "DefaultBGColor"))
+                            .foregroundColor(getPromptColors(prompt, "FG"))
+                            .background(getPromptColors(prompt, "BG"))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .stroke(Color(command.name == selectedPrompt ? "PrimaryColor" : "SencondaryFGColor"), lineWidth: 1)
+                                    .stroke(getPromptColors(prompt, "BD")!, lineWidth: 1)
                             )
                             .cornerRadius(12)
                             .onTapGesture {
-                                selectedPrompt = (selectedPrompt == command.name ? "" : command.name)!
+                                if isSelected(prompt) {
+                                    selectedPrompt.removeAll()
+                                } else {
+                                    selectedPrompt = [prompt]
+                                }
                             }
                         }
                     }
@@ -66,14 +76,14 @@ struct MessageEditorView: View {
             }
             .padding(.horizontal, 15)
             .padding(.vertical, 10)
-
+            
             HStack {
                 Button(action: {}, label: {
                     Image(systemName: "eraser")
                 }).buttonStyle(.plain)
                 // 输入框：TextEditor 拓展支持 placeholder
                 ZStack(alignment: .leading) {
-                    TextEditor(text: $inputText)
+                    TextEditor(text: $chatData.typingMessage)
                         .scrollIndicators(.hidden)
                         .scrollContentBackground(.hidden)
                         .autocorrectionDisabled()
@@ -85,19 +95,19 @@ struct MessageEditorView: View {
                         .onAppear {
                             focusedField = .textEditor
                         }
-                        .onChange(of: inputText) { newValue in
+                        .onChange(of: chatData.typingMessage) { newValue in
                             focusedField = .textEditor
                             if newValue.hasPrefix("/") {
                                 let trimmedValue = newValue.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
                                 if !trimmedValue.isEmpty {
-                                    filteredPrompts = prompts.filter { ($0.name ?? "").localizedCaseInsensitiveContains(trimmedValue) }
+                                    filteredPrompts = chatData.prompts.filter { ($0.name ?? "").localizedCaseInsensitiveContains(trimmedValue) }
                                 } else {
-                                    filteredPrompts = Array(prompts)
+                                    filteredPrompts = Array(chatData.prompts)
                                 }
                             }
                         }
-                    if inputText.isEmpty {
-                        TextField("/搜索命令，Enter提交，Shift+Enter换行", text: $inputText)
+                    if chatData.typingMessage.isEmpty {
+                        TextField("/查找命令，Enter提交，Shift+Enter换行", text: $chatData.typingMessage)
                             .accentColor(Color("PrimaryColor"))
                             .foregroundColor(Color("PlaceholderColor"))
                             .focused($focusedField, equals: .placeholder)
@@ -107,17 +117,21 @@ struct MessageEditorView: View {
                             .textFieldStyle(.plain)
                     }
                 }
-                .padding(.vertical, 0)
+                #if os(macOS)
+                .padding(.vertical, 10)
+                #endif
                 .padding(.horizontal, 15)
                 .frame(minHeight: 40)
                 .background(Color("TextEditorBGColor"))
                 .cornerRadius(20)
                 .font(.system(size: 14))
-
+                
                 // 提交按钮
                 VStack {
                     Button(action: {
-                        fetchChatCompletion()
+                        chatData.fetchChatResult(chatData.typingMessage, prompt: selectedPrompt.first)
+                        chatData.typingMessage = ""
+                        
                     }, label: {
                         Image(systemName: "arrow.up.circle.fill")
                             .resizable()
@@ -125,93 +139,17 @@ struct MessageEditorView: View {
                             .foregroundColor(Color("PrimaryColor"))
                     })
                     .buttonStyle(.plain)
-                    .disabled(isResponding)
+                    .disabled(chatData.isResponding)
                 }
             }
             .padding(.horizontal, 15)
-        }.onAppear {
-            filteredPrompts = Array(prompts)
         }
-    }
-
-    func fetchChatCompletion() {
-        let apiToken = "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"
-        let openAI = OpenAI(apiToken: apiToken)
-        let contextMessageCount = 3
-
-        withAnimation {
-            let userMessage = Message(context: viewContext)
-            userMessage.id = UUID()
-            userMessage.content = self.inputText
-            userMessage.role = "user"
-            userMessage.prompt = self.selectedPrompt
-            userMessage.created = Date()
-
-            do {
-                try viewContext.save()
-            } catch {
-                print("Failed to save user message: \(error.localizedDescription)")
-            }
-
-            let contextMessages = messages.suffix(contextMessageCount + 1).map { message in
-                Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)
-            }
-
-            let chatQuery = ChatQuery(model: .gpt3_5Turbo, messages: contextMessages)
-            self.isResponding = true
-
-            openAI.chatsStream(query: chatQuery) { partialResult in
-                switch partialResult {
-                case .success(let result):
-                    for choice in result.choices {
-                        let fetchRequest: NSFetchRequest<Message> = Message.fetchRequest()
-                        fetchRequest.predicate = NSPredicate(format: "externalId == %@", result.id)
-
-                        do {
-                            let fetchedMessages = try viewContext.fetch(fetchRequest)
-                            if let streamingMessage = fetchedMessages.first {
-                                let content = (streamingMessage.content ?? "") + (choice.delta.content ?? "")
-                                streamingMessage.content = content
-
-                                do {
-                                    try viewContext.save()
-
-                                } catch {
-                                    print("Failed to save streaming message: \(error.localizedDescription)")
-                                }
-                            } else {
-                                let message = Message(context: viewContext)
-                                message.id = UUID()
-                                message.externalId = result.id
-                                message.content = choice.delta.content ?? ""
-                                message.role = choice.delta.role?.rawValue ?? "assistant"
-                                message.created = Date()
-
-                                do {
-                                    try viewContext.save()
-                                } catch {
-                                    print("Failed to save new message: \(error.localizedDescription)")
-                                }
-                            }
-
-                        } catch {
-                            print("Failed to fetch messages: \(error.localizedDescription)")
-                            self.isResponding = false
-                        }
-                    }
-                case .failure(let error):
-                    print("partialResult.failure", error)
-                }
-            } completion: { error in
-                self.isResponding = false
-                print("chatsStream.completion:error", error as Any)
-            }
+    
+        #if os(macOS)
+        .padding(.bottom, 20)
+        #endif
+        .onAppear {
+            filteredPrompts = chatData.prompts
         }
     }
 }
-
-// struct MessageEditorView_Previews: PreviewProvider {
-//    static var previews: some View {
-//        MessageEditorView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext).previewDevice(PreviewDevice(rawValue: "iPhone 14 Pro Max"))
-//    }
-// }
