@@ -9,34 +9,12 @@ import CoreData
 import SwiftUI
 
 struct ChatView: View {
-    @StateObject var chatData = ChatDataController()
+    @ObservedObject var chatData = ChatDataController()
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                ScrollViewReader { scroll in
-                    ScrollView {
-                        Spacer()
-                            .padding(.top, 10)
-                            .id("TopAnchor")
-                        LazyVStack(spacing: 15) {
-                            ForEach(chatData.messages) { message in
-                                MessageView(
-                                    message: message,
-                                    chatData: chatData)
-                                    .id(message.id)
-                            }
-                        }
-                        Spacer()
-                            .padding(.top, 10)
-                            .id("BottomAnchor")
-                    }
-
-                    .onChange(of: chatData.respondingMessage) { _ in
-                        withAnimation {
-                            scroll.scrollTo("BottomAnchor")
-                        }
-                    }
-                }
+                MessageListView(chatData: chatData)
                 MessageEditorView(chatData: chatData)
             }
             .background(Color("PageBGColor"))

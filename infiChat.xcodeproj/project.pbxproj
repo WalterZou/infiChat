@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		D1030A632A3C6DB600081F34 /* OpenAI in Frameworks */ = {isa = PBXBuildFile; productRef = D1030A622A3C6DB600081F34 /* OpenAI */; };
 		D10A35342A4030E000C15F2F /* MessageEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10A35332A4030E000C15F2F /* MessageEditorView.swift */; };
+		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
+		D11BB3C42A4BFDB50072D021 /* MessageListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C32A4BFDB50072D021 /* MessageListView.swift */; };
 		D139E5982A49A3A000FF6C4B /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D15B38C02A49A05700B43975 /* UIKit.framework */; platformFilter = ios; };
 		D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B632A3C3F4E00A96209 /* ChatView.swift */; };
 		D18F9B6D2A3C622900A96209 /* MessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B6C2A3C622900A96209 /* MessageView.swift */; };
@@ -23,6 +25,8 @@
 
 /* Begin PBXFileReference section */
 		D10A35332A4030E000C15F2F /* MessageEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageEditorView.swift; sourceTree = "<group>"; };
+		D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingSpinner.swift; sourceTree = "<group>"; };
+		D11BB3C32A4BFDB50072D021 /* MessageListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageListView.swift; sourceTree = "<group>"; };
 		D15B38C02A49A05700B43975 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS16.4.sdk/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
 		D18F9B632A3C3F4E00A96209 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		D18F9B6C2A3C622900A96209 /* MessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageView.swift; sourceTree = "<group>"; };
@@ -72,6 +76,8 @@
 			children = (
 				D18F9B6C2A3C622900A96209 /* MessageView.swift */,
 				D10A35332A4030E000C15F2F /* MessageEditorView.swift */,
+				D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */,
+				D11BB3C32A4BFDB50072D021 /* MessageListView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -198,6 +204,8 @@
 				D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */,
 				D10A35342A4030E000C15F2F /* MessageEditorView.swift in Sources */,
 				D195489A2A3C066C00B22865 /* infiChat.xcdatamodeld in Sources */,
+				D11BB3C42A4BFDB50072D021 /* MessageListView.swift in Sources */,
+				D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */,
 				D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */,
 				D18F9B6D2A3C622900A96209 /* MessageView.swift in Sources */,
 				D19548972A3C066C00B22865 /* Persistence.swift in Sources */,
@@ -324,6 +332,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = infiChat/infiChat.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
@@ -363,6 +372,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = infiChat/infiChat.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;

@@ -136,7 +136,7 @@ public final class ChatDataController: ObservableObject {
             contextMessages.insert(systemMessage, at: 0)
         }
 
-        let query = ChatQuery(model: .gpt3_5Turbo, messages: contextMessages)
+        let query = ChatQuery(model: .gpt3_5Turbo_16k, messages: contextMessages)
 
         let resultMessage = Message(context: viewContext)
         resultMessage.id = UUID()
@@ -162,19 +162,20 @@ public final class ChatDataController: ObservableObject {
                     }
                 }
             case .failure:
-                self.resetRespondingState()
+                self.respondingMessage = ""
+                self.isResponding = false
                 self.errorMessage = "ChatSteam Interupted"
             }
-        } completion: { error in
-            try? self.viewContext.save()
-            self.resetRespondingState()
-            if error != nil { self.errorMessage = "ChatSteam Interupted" }
+        } completion: { _ in
+            self.respondingMessage = ""
+            self.isResponding = false
+            do {
+                try self.viewContext.save()
+            } catch {
+                print("Failed to save result messages: \(error)")
+            }
+            print("Completion", self.isResponding)
         }
-    }
-
-    private func resetRespondingState() {
-        respondingMessage = ""
-        isResponding = false
     }
 
     private func removeMessages(from message: Message) {

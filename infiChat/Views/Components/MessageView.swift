@@ -18,11 +18,13 @@ struct MessageView: View {
 
     var body: some View {
         VStack { // 控制消息的左右对齐
-            Markdown {
-                self.message.content ?? ""
-            }
-            .markdownTextStyle {
-                ForegroundColor(self.getForegroundColor())
+            VStack(alignment: .leading) {
+                Markdown {
+                    self.getContent()
+                }
+                .markdownTextStyle {
+                    ForegroundColor(self.getForegroundColor())
+                }
             }
             .padding(10)
             .background(self.getBackground())
@@ -55,6 +57,14 @@ struct MessageView: View {
         .frame(maxWidth: .infinity, alignment: self.getMessageAlignment())
     }
 
+    private func getContent() -> String {
+        guard let content = self.message.content else {
+            return ""
+        }
+
+        return self.chatData.isResponding ? content + "●" : content
+    }
+
     private func isAssitant() -> Bool {
         return self.message.role == "assistant"
     }
@@ -69,9 +79,9 @@ struct MessageView: View {
 
     private func getBackground() -> RoundedCorners {
         let color = Color(self.isAssitant() ? "MsgBGColor" : "PrimaryColor")
-        let br = self.isAssitant() ? 10 : 0
-        let bl = self.isAssitant() ? 0 : 10
-        return RoundedCorners(color: color, tl: 10, tr: 10, bl: CGFloat(bl), br: CGFloat(br))
+        let tr = self.isAssitant() ? 10 : 0
+        let tl = self.isAssitant() ? 0 : 10
+        return RoundedCorners(color: color, tl: CGFloat(tl), tr: CGFloat(tr), bl: 10, br: 10)
     }
 
     struct RoundedCorners: View {

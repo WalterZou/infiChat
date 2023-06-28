@@ -51,7 +51,7 @@
       </BuildableProductRunnable>
       <CommandLineArguments>
          <CommandLineArgument
-            argument = "-NSHTTPProxy  socks://127.0.0.1"
+            argument = "-NSHTTPProxy  https://127.0.0.1"
             isEnabled = "YES">
          </CommandLineArgument>
          <CommandLineArgument

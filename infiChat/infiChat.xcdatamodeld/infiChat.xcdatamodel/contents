@@ -8,7 +8,7 @@
     <entity name="Message" representedClassName="Message" syncable="YES" codeGenerationType="class">
         <attribute name="content" attributeType="String" defaultValueString=""/>
         <attribute name="created" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
-        <attribute name="externalId" optional="YES" attributeType="String"/>
+        <attribute name="externalId" optional="YES" attributeType="String" defaultValueString=""/>
         <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="role" attributeType="String" defaultValueString="user"/>
         <relationship name="prompt" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Prompt" inverseName="message" inverseEntity="Prompt"/>

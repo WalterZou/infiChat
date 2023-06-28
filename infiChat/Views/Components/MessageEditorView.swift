@@ -78,7 +78,7 @@ struct MessageEditorView: View {
             .padding(.vertical, 10)
             
             HStack {
-                Button(action: {}, label: {
+                Button(action: { chatData.createNewChat() }, label: {
                     Image(systemName: "eraser")
                 }).buttonStyle(.plain)
                 // 输入框：TextEditor 拓展支持 placeholder
