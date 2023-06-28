@@ -9,7 +9,7 @@ import MarkdownUI
 import SwiftUI
 
 #if os(iOS)
-import UIKit
+    import UIKit
 #endif
 
 struct MessageView: View {
@@ -20,11 +20,13 @@ struct MessageView: View {
         VStack { // 控制消息的左右对齐
             VStack(alignment: .leading) {
                 Markdown {
-                    self.getContent()
+                    self.message.content ?? ""
                 }
                 .markdownTextStyle {
                     ForegroundColor(self.getForegroundColor())
                 }
+
+                Text(String(describing: self.message.id))
             }
             .padding(10)
             .background(self.getBackground())
@@ -32,7 +34,6 @@ struct MessageView: View {
                 if self.isAssitant() {
                     Button {
                         self.chatData.regenerateAssitantMessage(self.message)
-
                     } label: {
                         Label("Regenerate", systemImage: "arrow.counterclockwise")
                     }
@@ -43,14 +44,14 @@ struct MessageView: View {
                         Label("Rewrite", systemImage: "square.and.pencil")
                     }
                 }
-#if os(iOS)
-                Button {
-                    let pasteBoard = UIPasteboard.general
-                    pasteBoard.string = self.message.content
-                } label: {
-                    Label("Copy", systemImage: "doc.on.doc")
-                }
-#endif
+                #if os(iOS)
+                    Button {
+                        let pasteBoard = UIPasteboard.general
+                        pasteBoard.string = self.message.content
+                    } label: {
+                        Label("Copy", systemImage: "doc.on.doc")
+                    }
+                #endif
             }
         }
         .padding(.horizontal, 15)

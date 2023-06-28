@@ -11,7 +11,7 @@ import SwiftUI
 struct MessageEditorView: View {
     @State private var selectedPrompt: [Prompt] = []
     @State private var filteredPrompts: [Prompt] = []
-    @ObservedObject var chatData: ChatDataController
+    @StateObject var chatData: ChatDataController
     @FocusState private var focusedField: Field?
    
     enum Field {
@@ -82,6 +82,7 @@ struct MessageEditorView: View {
                     Image(systemName: "eraser")
                 }).buttonStyle(.plain)
                 // 输入框：TextEditor 拓展支持 placeholder
+              
                 ZStack(alignment: .leading) {
                     TextEditor(text: $chatData.typingMessage)
                         .scrollIndicators(.hidden)
@@ -106,10 +107,10 @@ struct MessageEditorView: View {
                                 }
                             }
                         }
+              
                     if chatData.typingMessage.isEmpty {
                         TextField("/查找命令，Enter提交，Shift+Enter换行", text: $chatData.typingMessage)
                             .accentColor(Color("PrimaryColor"))
-                            .foregroundColor(Color("PlaceholderColor"))
                             .focused($focusedField, equals: .placeholder)
                             .onAppear {
                                 focusedField = .placeholder

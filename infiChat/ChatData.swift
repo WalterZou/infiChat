@@ -7,58 +7,10 @@
 import CoreData
 import Foundation
 import OpenAI
-import SwiftUI
-
-extension UserDefaults {
-    enum UserDefaultsKeys: String {
-        case apiToken
-        case messageStartFrom
-        case contextMessageCount
-    }
-
-    // 使用泛型避免代码重复
-    func getValue<T>(forKey key: UserDefaultsKeys) -> T? {
-        return object(forKey: key.rawValue) as? T
-    }
-
-    // 使用泛型避免代码重复
-    func setValue<T>(_ value: T?, forKey key: UserDefaultsKeys) {
-        set(value, forKey: key.rawValue)
-    }
-
-    // 重构后的apiToken属性
-    var apiToken: String {
-        get {
-            return getValue(forKey: .apiToken) ?? ""
-        }
-        set {
-            setValue(newValue, forKey: .apiToken)
-        }
-    }
-
-    // 重构后的messageStartFrom属性
-    var messageStartFrom: Date? {
-        get {
-            return getValue(forKey: .messageStartFrom) ?? Date(timeIntervalSince1970: 0)
-        }
-        set {
-            setValue(newValue, forKey: .messageStartFrom)
-        }
-    }
-
-    // 重构后的contextMessageCount属性
-    var contextMessageCount: Int {
-        get {
-            return getValue(forKey: .contextMessageCount) ?? 0
-        }
-        set {
-            setValue(newValue, forKey: .contextMessageCount)
-        }
-    }
-}
 
 public final class ChatDataController: ObservableObject {
     let viewContext: NSManagedObjectContext
+    let container: NSPersistentContainer
     @Published var messages: [Message]
     @Published var prompts: [Prompt]
     @Published var isResponding = false
@@ -68,6 +20,7 @@ public final class ChatDataController: ObservableObject {
 
     init() {
         self.viewContext = PersistenceController.preview.container.viewContext
+        self.container = PersistenceController.preview.container
         self.messages = []
         self.prompts = []
         initialize()
@@ -108,6 +61,7 @@ public final class ChatDataController: ObservableObject {
     }
 
     private func deleteStoredMessages(from message: Message) {
+        let viewContext = container.newBackgroundContext()
         let fetchRequest: NSFetchRequest<Message> = Message.fetchRequest()
         fetchRequest.predicate = NSPredicate(format: "created >= %@", message.created! as NSDate)
 
@@ -145,7 +99,7 @@ public final class ChatDataController: ObservableObject {
         resultMessage.created = Date()
         resultMessage.externalId = ""
         resultMessage.prompt = nil
-
+        messages.append(resultMessage)
         isResponding = true // 开启获取回答响应中状态
 
         openAI.chatsStream(query: query) { partialResult in
@@ -157,8 +111,6 @@ public final class ChatDataController: ObservableObject {
                         resultMessage.content = (resultMessage.content ?? "") + (choice.delta.content ?? "")
                     } else {
                         resultMessage.externalId = result.id
-                        resultMessage.created = Date(timeIntervalSince1970: result.created)
-                        self.messages.append(resultMessage)
                     }
                 }
             case .failure:
@@ -170,11 +122,12 @@ public final class ChatDataController: ObservableObject {
             self.respondingMessage = ""
             self.isResponding = false
             do {
-                try self.viewContext.save()
+                if self.viewContext.hasChanges {
+                    try self.viewContext.save()
+                }
             } catch {
                 print("Failed to save result messages: \(error)")
             }
-            print("Completion", self.isResponding)
         }
     }
 
