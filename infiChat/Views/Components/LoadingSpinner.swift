@@ -15,8 +15,8 @@ struct LoadingSpinner: View {
     var body: some View {
         HStack(spacing: 3) {
             ForEach(0 ..< dotCount, id: \.self) { _ in
-                Circle()
-                    .frame(width: 5, height: 5)
+                Rectangle()
+                    .frame(width: 3, height: 3)
                     .foregroundColor(Color("MsgTextColor"))
             }
             Spacer()
@@ -39,7 +39,6 @@ struct LoadingSpinner: View {
                     dotCount = 1
                 }
             }
-            print("scheduledTimer", dotCount)
         }
     }
 

@@ -17,6 +17,7 @@ public final class ChatDataController: ObservableObject {
     @Published var typingMessage = ""
     @Published var respondingMessage = ""
     @Published var errorMessage = ""
+    @Published var respondingMessageId = UUID()
 
     init() {
         self.viewContext = PersistenceController.preview.container.viewContext
@@ -93,25 +94,26 @@ public final class ChatDataController: ObservableObject {
         let query = ChatQuery(model: .gpt3_5Turbo_16k, messages: contextMessages)
 
         let resultMessage = Message(context: viewContext)
-        resultMessage.id = UUID()
+        respondingMessageId = UUID()
+        resultMessage.id = respondingMessageId
         resultMessage.content = ""
         resultMessage.role = "assistant"
         resultMessage.created = Date()
         resultMessage.externalId = ""
         resultMessage.prompt = nil
         messages.append(resultMessage)
+
         isResponding = true // 开启获取回答响应中状态
 
-        openAI.chatsStream(query: query) { partialResult in
+        openAI.chatsStream(query: query) { [self] partialResult in
             switch partialResult {
             case .success(let result):
+                resultMessage.externalId = result.id
                 for choice in result.choices {
-                    self.respondingMessage = self.respondingMessage + (choice.delta.content ?? "")
-                    if result.id == resultMessage.externalId {
-                        resultMessage.content = (resultMessage.content ?? "") + (choice.delta.content ?? "")
-                    } else {
-                        resultMessage.externalId = result.id
-                    }
+                    let content = (resultMessage.content ?? "") + (choice.delta.content ?? "")
+                    resultMessage.content = content
+                    self.respondingMessage = resultMessage.content ?? ""
+                    print(resultMessage)
                 }
             case .failure:
                 self.respondingMessage = ""

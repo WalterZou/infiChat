@@ -17,12 +17,12 @@ struct PersistenceController {
 //        // 添加 Message 测试数据
         let userMessage = Message(context: viewContext)
         userMessage.id = UUID()
-        userMessage.content = "标题和SKU名字不符合，这种是什么情况导致的呀？"
+        userMessage.content = "Swift UI"
         userMessage.role = "user"
         userMessage.created = Date()
         let assistantMessage = Message(context: viewContext)
         assistantMessage.id = UUID()
-        assistantMessage.content = "请注意，这只是一个示例，您可以根据您的需求自定义测试数据。另外，如果您的应用程序中有很多数据，您可能需要编写一些辅助方法来生成测试数据，以便在预览中使用。"
+        assistantMessage.content = "SwiftUI帮助您使用Swift的强大功能，在所有Apple平台上构建出色的应用程序，而只需编写相对较少的代码。您可以使用同一套工具和API，为任何Apple设备上的所有用户带来更好的体验。"
         assistantMessage.role = "assistant"
         assistantMessage.created = Date()
         // 添加 Prompts 测试数据

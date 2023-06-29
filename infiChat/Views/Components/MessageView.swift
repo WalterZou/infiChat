@@ -13,20 +13,21 @@ import SwiftUI
 #endif
 
 struct MessageView: View {
-    @ObservedObject var message: Message
+    @State var message: Message
     @ObservedObject var chatData: ChatDataController
 
     var body: some View {
         VStack { // 控制消息的左右对齐
             VStack(alignment: .leading) {
+//                if self.showLoadingSpinner() {
+//                    LoadingSpinner()
+//                }
                 Markdown {
                     self.message.content ?? ""
                 }
                 .markdownTextStyle {
                     ForegroundColor(self.getForegroundColor())
                 }
-
-                Text(String(describing: self.message.id))
             }
             .padding(10)
             .background(self.getBackground())
@@ -58,13 +59,9 @@ struct MessageView: View {
         .frame(maxWidth: .infinity, alignment: self.getMessageAlignment())
     }
 
-    private func getContent() -> String {
-        guard let content = self.message.content else {
-            return ""
-        }
-
-        return self.chatData.isResponding ? content + "●" : content
-    }
+//    private func showLoadingSpinner() -> Bool {
+//        return self.chatData.respondingMessageId == self.message.id && ((self.message.content?.isEmpty) != nil) && self.chatData.isResponding
+//    }
 
     private func isAssitant() -> Bool {
         return self.message.role == "assistant"
