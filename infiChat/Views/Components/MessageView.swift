@@ -13,20 +13,26 @@ import SwiftUI
 #endif
 
 struct MessageView: View {
-    @State var message: Message
+    @ObservedObject var message: Message
     @ObservedObject var chatData: ChatDataController
 
     var body: some View {
         VStack { // 控制消息的左右对齐
             VStack(alignment: .leading) {
-//                if self.showLoadingSpinner() {
-//                    LoadingSpinner()
-//                }
-                Markdown {
-                    self.message.content ?? ""
+                if self.showLoadingSpinner() {
+                    LoadingSpinner()
                 }
-                .markdownTextStyle {
-                    ForegroundColor(self.getForegroundColor())
+
+                if let content = message.content {
+                    Markdown(content)
+                        .markdownTextStyle {
+                            ForegroundColor(getForegroundColor())
+                        }
+                }
+
+                if self.hasError() {
+                    Text(self.chatData.respondError ?? "")
+                        .foregroundColor(.red)
                 }
             }
             .padding(10)
@@ -34,7 +40,9 @@ struct MessageView: View {
             .contextMenu {
                 if self.isAssitant() {
                     Button {
-                        self.chatData.regenerateAssitantMessage(self.message)
+                        Task {
+                            await self.chatData.regenerateAssitantMessage(self.message)
+                        }
                     } label: {
                         Label("Regenerate", systemImage: "arrow.counterclockwise")
                     }
@@ -59,26 +67,34 @@ struct MessageView: View {
         .frame(maxWidth: .infinity, alignment: self.getMessageAlignment())
     }
 
-//    private func showLoadingSpinner() -> Bool {
-//        return self.chatData.respondingMessageId == self.message.id && ((self.message.content?.isEmpty) != nil) && self.chatData.isResponding
-//    }
+    private func showLoadingSpinner() -> Bool {
+        if let respondingMessageId = chatData.respondingMessage?.id, let content = message.content {
+            return message.id == respondingMessageId && content.isEmpty && chatData.isResponding
+        } else { return false }
+    }
+
+    private func hasError() -> Bool {
+        if let respondingMessageId = chatData.respondingMessage?.id, let respondError = chatData.respondError {
+            return message.id == respondingMessageId && !respondError.isEmpty
+        } else { return false }
+    }
 
     private func isAssitant() -> Bool {
-        return self.message.role == "assistant"
+        return message.role == "assistant"
     }
 
     private func getForegroundColor() -> Color {
-        return Color(self.isAssitant() ? "MsgTextColor" : "PrimaryBGTextColor")
+        return Color(isAssitant() ? "MsgTextColor" : "PrimaryBGTextColor")
     }
 
     private func getMessageAlignment() -> Alignment {
-        return self.isAssitant() ? .leading : .trailing
+        return isAssitant() ? .leading : .trailing
     }
 
     private func getBackground() -> RoundedCorners {
-        let color = Color(self.isAssitant() ? "MsgBGColor" : "PrimaryColor")
-        let tr = self.isAssitant() ? 10 : 0
-        let tl = self.isAssitant() ? 0 : 10
+        let color = Color(isAssitant() ? "MsgBGColor" : "PrimaryColor")
+        let tr = isAssitant() ? 10 : 0
+        let tl = isAssitant() ? 0 : 10
         return RoundedCorners(color: color, tl: CGFloat(tl), tr: CGFloat(tr), bl: 10, br: 10)
     }
 
@@ -95,12 +111,12 @@ struct MessageView: View {
                     let w = geometry.size.width
                     let h = geometry.size.height
 
-                    let tr = min(min(self.tr, h/2), w/2)
-                    let tl = min(min(self.tl, h/2), w/2)
-                    let bl = min(min(self.bl, h/2), w/2)
-                    let br = min(min(self.br, h/2), w/2)
+                    let tr = min(min(self.tr, h / 2), w / 2)
+                    let tl = min(min(self.tl, h / 2), w / 2)
+                    let bl = min(min(self.bl, h / 2), w / 2)
+                    let br = min(min(self.br, h / 2), w / 2)
 
-                    path.move(to: CGPoint(x: w/2.0, y: 0))
+                    path.move(to: CGPoint(x: w / 2.0, y: 0))
                     path.addLine(to: CGPoint(x: w - tr, y: 0))
                     path.addArc(center: CGPoint(x: w - tr, y: tr), radius: tr, startAngle: Angle(degrees: -90), endAngle: Angle(degrees: 0), clockwise: false)
                     path.addLine(to: CGPoint(x: w, y: h - br))

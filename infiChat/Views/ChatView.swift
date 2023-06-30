@@ -18,7 +18,6 @@ struct ChatView: View {
                 MessageEditorView(chatData: chatData)
             }
             .background(Color("PageBGColor"))
-
             .toolbar {
                 ToolbarItem(placement: .automatic) {
                     Menu(content: {
@@ -35,7 +34,10 @@ struct ChatView: View {
                             Label("New Chat", systemImage: "eraser")
                         }
                     }) {
-                        Label("Actions", systemImage: "ellipsis")
+                        Image(systemName: "ellipsis")
+                            .frame(width: 36, height: 36)
+                            .background(Color("ContentBGColor").opacity(0.8))
+                            .cornerRadius(5)
                     }
                 }
             }

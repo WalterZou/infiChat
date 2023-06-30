@@ -8,6 +8,7 @@ import CoreData
 import Foundation
 import OpenAI
 
+@MainActor
 public final class ChatDataController: ObservableObject {
     let viewContext: NSManagedObjectContext
     let container: NSPersistentContainer
@@ -15,15 +16,14 @@ public final class ChatDataController: ObservableObject {
     @Published var prompts: [Prompt]
     @Published var isResponding = false
     @Published var typingMessage = ""
-    @Published var respondingMessage = ""
-    @Published var errorMessage = ""
-    @Published var respondingMessageId = UUID()
+    @Published var respondingMessage: Message?
+    @Published var respondError: String?
 
     init() {
-        self.viewContext = PersistenceController.preview.container.viewContext
-        self.container = PersistenceController.preview.container
-        self.messages = []
-        self.prompts = []
+        viewContext = PersistenceController.preview.container.viewContext
+        container = PersistenceController.preview.container
+        messages = []
+        prompts = []
         initialize()
     }
 
@@ -76,61 +76,66 @@ public final class ChatDataController: ObservableObject {
         }
     }
 
-    private func requestChatStream() {
-        let apiToken = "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"
-        let openAI = OpenAI(apiToken: apiToken)
+    private func initializeQuery() -> ChatQuery {
         let contextMessageCount = 3
-        let latestMessage = messages.last
-
+        let lastMessage = messages.last
         var contextMessages = messages.suffix(contextMessageCount + 1).map { message in
             Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)
         }
 
-        if let promptContent = latestMessage?.prompt?.content, !promptContent.isEmpty {
+        if let promptContent = lastMessage?.prompt?.content, !promptContent.isEmpty {
             let systemMessage = Chat(role: .system, content: promptContent)
             contextMessages.insert(systemMessage, at: 0)
         }
 
-        let query = ChatQuery(model: .gpt3_5Turbo_16k, messages: contextMessages)
+        return ChatQuery(model: .gpt3_5Turbo_16k, messages: contextMessages)
+    }
 
-        let resultMessage = Message(context: viewContext)
-        respondingMessageId = UUID()
-        resultMessage.id = respondingMessageId
-        resultMessage.content = ""
-        resultMessage.role = "assistant"
-        resultMessage.created = Date()
-        resultMessage.externalId = ""
-        resultMessage.prompt = nil
-        messages.append(resultMessage)
+    private func requestChatStream() async {
+        let apiToken = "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"
+        let openAI = OpenAI(apiToken: apiToken)
+        let query = initializeQuery()
+        respondingMessage = createMessage(role: "assistant")
+        messages.append(respondingMessage!)
+        isResponding = true
+        typingMessage = ""
+        respondError = ""
 
-        isResponding = true // 开启获取回答响应中状态
-
-        openAI.chatsStream(query: query) { [self] partialResult in
-            switch partialResult {
-            case .success(let result):
-                resultMessage.externalId = result.id
+        do {
+            for try await result in openAI.chatsStream(query: query) {
+                guard isResponding else { return }
+                let lastMessageIndex = messages.count - 1
                 for choice in result.choices {
-                    let content = (resultMessage.content ?? "") + (choice.delta.content ?? "")
-                    resultMessage.content = content
-                    self.respondingMessage = resultMessage.content ?? ""
-                    print(resultMessage)
+                    let updatedContent = (respondingMessage?.content ?? "") + (choice.delta.content ?? "")
+                    respondingMessage?.externalId = result.id
+                    respondingMessage?.created = Date(timeIntervalSince1970: TimeInterval(result.created))
+                    respondingMessage?.content = updatedContent
+                    messages[lastMessageIndex] = respondingMessage!
+
+                    if choice.finishReason != nil {
+                        isResponding = false
+                        if viewContext.hasChanges {
+                            try? viewContext.save()
+                        }
+                    }
                 }
-            case .failure:
-                self.respondingMessage = ""
-                self.isResponding = false
-                self.errorMessage = "ChatSteam Interupted"
             }
-        } completion: { _ in
-            self.respondingMessage = ""
-            self.isResponding = false
-            do {
-                if self.viewContext.hasChanges {
-                    try self.viewContext.save()
-                }
-            } catch {
-                print("Failed to save result messages: \(error)")
-            }
+
+        } catch {
+            isResponding = false
+            respondError = error.localizedDescription
         }
+    }
+
+    private func createMessage(content: String? = "", role: String, prompt: Prompt? = nil) -> Message {
+        let message = Message(context: viewContext)
+        message.id = UUID()
+        message.content = content
+        message.role = role
+        message.created = Date()
+        message.externalId = ""
+        message.prompt = prompt
+        return message
     }
 
     private func removeMessages(from message: Message) {
@@ -139,24 +144,16 @@ public final class ChatDataController: ObservableObject {
         messages.removeSubrange(messageIndex ..< messages.count)
     }
 
-    func fetchChatResult(_ messageContent: String?, prompt: Prompt?) {
-        if let messageContent = messageContent {
-            let userMessage = Message(context: viewContext)
-            userMessage.id = UUID()
-            userMessage.content = messageContent
-            userMessage.role = "user"
-            userMessage.created = Date()
-            userMessage.externalId = ""
-            userMessage.prompt = prompt
-            messages.append(userMessage)
-        }
-
-        requestChatStream()
+    func fetchChatResult(_ messageContent: String?, prompt _: Prompt?) async {
+        guard messageContent != nil else { return }
+        let userMessage = createMessage(content: messageContent, role: "user")
+        messages.append(userMessage)
+        await requestChatStream()
     }
 
-    func regenerateAssitantMessage(_ message: Message) {
+    func regenerateAssitantMessage(_ message: Message) async {
         removeMessages(from: message)
-        requestChatStream()
+        await requestChatStream()
     }
 
     func rewriteUserMessage(_ message: Message) {

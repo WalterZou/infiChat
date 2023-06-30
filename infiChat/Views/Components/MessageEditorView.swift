@@ -19,11 +19,11 @@ struct MessageEditorView: View {
         case placeholder
     }
     
-    func isSelected(_ prompt: Prompt) -> Bool {
+    private func isSelected(_ prompt: Prompt) -> Bool {
         return !selectedPrompt.isEmpty && selectedPrompt.first?.id == prompt.id
     }
     
-    func getPromptColors(_ prompt: Prompt, _ colorType: String?) -> Color? {
+    private func getPromptColors(_ prompt: Prompt, _ colorType: String?) -> Color? {
         let isSelected = isSelected(prompt)
  
         let color: String = {
@@ -38,6 +38,16 @@ struct MessageEditorView: View {
         }()
     
         return Color(color)
+    }
+    
+    private func sendMessage() {
+        Task {
+            await chatData.fetchChatResult(chatData.typingMessage, prompt: selectedPrompt.first)
+        }
+    }
+    
+    private func isDisabled() -> Bool {
+        return !chatData.isResponding && chatData.typingMessage.isEmpty
     }
 
     var body: some View {
@@ -130,17 +140,19 @@ struct MessageEditorView: View {
                 // 提交按钮
                 VStack {
                     Button(action: {
-                        chatData.fetchChatResult(chatData.typingMessage, prompt: selectedPrompt.first)
-                        chatData.typingMessage = ""
-                        
+                        if chatData.isResponding {
+                            chatData.isResponding = false
+                        } else {
+                            sendMessage()
+                        }
                     }, label: {
-                        Image(systemName: "arrow.up.circle.fill")
+                        Image(systemName: chatData.isResponding ? "stop.circle.fill" : "arrow.up.circle.fill")
                             .resizable()
                             .frame(width: 30, height: 30)
                             .foregroundColor(Color("PrimaryColor"))
                     })
                     .buttonStyle(.plain)
-                    .disabled(chatData.isResponding)
+                    .disabled(isDisabled())
                 }
             }
             .padding(.horizontal, 15)
