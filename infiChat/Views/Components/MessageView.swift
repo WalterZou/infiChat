@@ -31,8 +31,15 @@ struct MessageView: View {
                 }
 
                 if self.hasError() {
-                    Text(self.chatData.respondError ?? "")
-                        .foregroundColor(.red)
+                    HStack {
+                        Text(self.chatData.respondError ?? "")
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.system(size: 14))
+                    }
+                    .foregroundColor(.red)
+                    .onTapGesture {
+                        self.regenerateAssitantMessage()
+                    }
                 }
             }
             .padding(10)
@@ -40,9 +47,7 @@ struct MessageView: View {
             .contextMenu {
                 if self.isAssitant() {
                     Button {
-                        Task {
-                            await self.chatData.regenerateAssitantMessage(self.message)
-                        }
+                        self.regenerateAssitantMessage()
                     } label: {
                         Label("Regenerate", systemImage: "arrow.counterclockwise")
                     }
@@ -96,6 +101,12 @@ struct MessageView: View {
         let tr = isAssitant() ? 10 : 0
         let tl = isAssitant() ? 0 : 10
         return RoundedCorners(color: color, tl: CGFloat(tl), tr: CGFloat(tr), bl: 10, br: 10)
+    }
+
+    private func regenerateAssitantMessage() {
+        Task {
+            await self.chatData.regenerateAssitantMessage(self.message)
+        }
     }
 
     struct RoundedCorners: View {
