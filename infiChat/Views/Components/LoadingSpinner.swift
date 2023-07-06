@@ -27,7 +27,7 @@ struct LoadingSpinner: View {
         .onDisappear {
             self.stopTimer()
         }
-        .frame(width: 30, height: 16)
+        .frame(width: 25, height: 16)
     }
 
     private func startTimer() {

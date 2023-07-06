@@ -7,45 +7,63 @@
 import CoreData
 import OpenAI
 import SwiftUI
+#if os(macOS)
+    import AppKit
+#endif
 
 struct MessageEditorView: View {
     @State private var selectedPrompt: [Prompt] = []
     @State private var filteredPrompts: [Prompt] = []
     @StateObject var chatData: ChatDataController
     @FocusState private var focusedField: Field?
-   
+
     enum Field {
         case textEditor
         case placeholder
     }
-    
+
     private func isSelected(_ prompt: Prompt) -> Bool {
         return !selectedPrompt.isEmpty && selectedPrompt.first?.id == prompt.id
     }
-    
+
     private func getPromptColors(_ prompt: Prompt, _ colorType: String?) -> Color? {
         let isSelected = isSelected(prompt)
- 
+        let promptMode = chatData.promptMode
+
         let color: String = {
             switch colorType {
             case "FG":
-                return isSelected ? "PrimaryBGTextColor" : "SecondaryFGColor"
+                return !isSelected ? "SecondaryFGColor" : promptMode == .userInputWithSystemMessageAndContext ? "PrimaryBGTextColor" : "PrimaryColor"
             case "BD":
-                return isSelected ? "PrimaryColor" : "SecondaryFGColor"
+                return !isSelected ? "SecondaryFGColor" : "PrimaryColor"
             default:
-                return isSelected ? "PrimaryColor" : "PageBGColor"
+                return isSelected && promptMode == .userInputWithSystemMessageAndContext ? "PrimaryColor" : "PageBGColor"
             }
         }()
-    
+
         return Color(color)
     }
-    
-    private func sendMessage() {
-        Task {
-            await chatData.fetchChatResult(chatData.typingMessage, prompt: selectedPrompt.first)
+
+    private func togglePromptMode(_ prompt: Prompt) {
+        switch chatData.promptMode {
+        case .userInputOnly:
+            chatData.promptMode = .userInputWithSystemMessage
+            selectedPrompt = [prompt]
+        case .userInputWithSystemMessage:
+            chatData.promptMode = isSelected(prompt) ? .userInputWithSystemMessageAndContext : .userInputOnly
+            selectedPrompt = [prompt]
+        case .userInputWithSystemMessageAndContext:
+            chatData.promptMode = isSelected(prompt) ? .userInputOnly : .userInputWithSystemMessage
+            selectedPrompt = isSelected(prompt) ? [] : [prompt]
         }
     }
-    
+
+    private func sendMessage() {
+        Task {
+            await chatData.fetchChatResult(chatData.typingMessage, selectedPrompt.first)
+        }
+    }
+
     private func isDisabled() -> Bool {
         return !chatData.isResponding && chatData.typingMessage.isEmpty
     }
@@ -74,37 +92,44 @@ struct MessageEditorView: View {
                             )
                             .cornerRadius(12)
                             .onTapGesture {
-                                if isSelected(prompt) {
-                                    selectedPrompt.removeAll()
-                                } else {
-                                    selectedPrompt = [prompt]
-                                }
+                                togglePromptMode(prompt)
                             }
+//                            .onTapGesture {
+//                                selectedPrompt = isSelected(prompt) ? [] : [prompt]
+//                                chatData.promptMode = isSelected(prompt) ? .userInputOnly : .userInputWithSystemMessage
+//                            }
+//                            .onTapGesture(count: 2) {
+//                                print("长按了")
+//                                selectedPrompt = isSelected(prompt) ? [] : [prompt]
+//                                chatData.promptMode = isSelected(prompt) ? .userInputOnly : .userInputWithSystemMessageAndContext
+//                            }
                         }
                     }
                 }
             }
             .padding(.horizontal, 15)
             .padding(.vertical, 10)
-            
+
             HStack {
-                Button(action: { chatData.createNewChat() }, label: {
-                    Image(systemName: "eraser")
-                }).buttonStyle(.plain)
-                // 输入框：TextEditor 拓展支持 placeholder
-              
                 ZStack(alignment: .leading) {
                     TextEditor(text: $chatData.typingMessage)
                         .scrollIndicators(.hidden)
                         .scrollContentBackground(.hidden)
                         .autocorrectionDisabled()
                         .accentColor(Color("PrimaryColor"))
-                        .font(.system(size: 14))
                         .frame(maxHeight: 200)
                         .fixedSize(horizontal: false, vertical: true)
                         .focused($focusedField, equals: .textEditor)
                         .onAppear {
                             focusedField = .textEditor
+                            #if os(macOS)
+                                NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
+                                    if nsevent.keyCode == 36, !nsevent.modifierFlags.contains(.option) {
+                                        sendMessage()
+                                    }
+                                    return nsevent
+                                }
+                            #endif
                         }
                         .onChange(of: chatData.typingMessage) { newValue in
                             focusedField = .textEditor
@@ -117,7 +142,6 @@ struct MessageEditorView: View {
                                 }
                             }
                         }
-              
                     if chatData.typingMessage.isEmpty {
                         TextField("/查找命令，Enter提交，Shift+Enter换行", text: $chatData.typingMessage)
                             .accentColor(Color("PrimaryColor"))
@@ -126,6 +150,7 @@ struct MessageEditorView: View {
                                 focusedField = .placeholder
                             }
                             .textFieldStyle(.plain)
+                            .padding(.leading, 5)
                     }
                 }
                 #if os(macOS)
@@ -136,7 +161,7 @@ struct MessageEditorView: View {
                 .background(Color("TextEditorBGColor"))
                 .cornerRadius(20)
                 .font(.system(size: 14))
-                
+
                 // 提交按钮
                 VStack {
                     Button(action: {
@@ -157,7 +182,7 @@ struct MessageEditorView: View {
             }
             .padding(.horizontal, 15)
         }
-    
+
         #if os(macOS)
         .padding(.bottom, 20)
         #endif

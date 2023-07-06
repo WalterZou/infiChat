@@ -18,6 +18,13 @@ public final class ChatDataController: ObservableObject {
     @Published var typingMessage = ""
     @Published var respondingMessage: Message?
     @Published var respondError: String?
+    @Published var promptMode: PromptMode = .userInputOnly
+
+    enum PromptMode {
+        case userInputOnly
+        case userInputWithSystemMessage
+        case userInputWithSystemMessageAndContext
+    }
 
     init() {
         viewContext = PersistenceController.preview.container.viewContext
@@ -79,14 +86,22 @@ public final class ChatDataController: ObservableObject {
     private func initializeQuery() -> ChatQuery {
         let contextMessageCount = 3
         let lastMessage = messages.last
-        var contextMessages = messages.suffix(contextMessageCount + 1).map { message in
+        var contextMessages = messages.suffix(contextMessageCount).map { message in
             Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)
         }
-
         if let promptContent = lastMessage?.prompt?.content, !promptContent.isEmpty {
             let systemMessage = Chat(role: .system, content: promptContent)
-            contextMessages.insert(systemMessage, at: 0)
+            let userMessage = Chat(role: .user, content: lastMessage?.content)
+            switch promptMode {
+            case .userInputWithSystemMessage:
+                contextMessages = [systemMessage, userMessage]
+            case .userInputWithSystemMessageAndContext:
+                contextMessages.insert(systemMessage, at: 0)
+            case .userInputOnly:
+                break
+            }
         }
+        print("lastMessage\n", messages.last as Any, "\n contextMessages\n", contextMessages)
 
         return ChatQuery(model: .gpt3_5Turbo_16k, messages: contextMessages)
     }
@@ -144,9 +159,9 @@ public final class ChatDataController: ObservableObject {
         messages.removeSubrange(messageIndex ..< messages.count)
     }
 
-    func fetchChatResult(_ messageContent: String?, prompt _: Prompt?) async {
+    func fetchChatResult(_ messageContent: String?, _ prompt: Prompt?) async {
         guard messageContent != nil else { return }
-        let userMessage = createMessage(content: messageContent, role: "user")
+        let userMessage = createMessage(content: messageContent, role: "user", prompt: prompt)
         messages.append(userMessage)
         await requestChatStream()
     }

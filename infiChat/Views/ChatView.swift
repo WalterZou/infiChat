@@ -19,27 +19,56 @@ struct ChatView: View {
             }
             .background(Color("PageBGColor"))
             .toolbar {
-                ToolbarItem(placement: .automatic) {
-                    Menu(content: {
+                #if os(iOS)
+                    ToolbarItem(placement: .automatic) {
+                        Menu(content: {
+                            Button(action: {}) {
+                                Label("Prompts", systemImage: "sparkles")
+                            }
+                            Button(action: {}) {
+                                Label("History", systemImage: "clock.arrow.circlepath")
+                            }
+                            Button(action: {}) {
+                                Label("Settings", systemImage: "gear")
+                            }
+                            Button(action: { chatData.createNewChat() }) {
+                                Label("New Chat", systemImage: "eraser")
+                            }
+                        }) {
+                            Image(systemName: "ellipsis")
+                                .frame(width: 36, height: 36)
+                                .background(Color("ContentBGColor").opacity(0.8))
+                                .cornerRadius(5)
+                        }
+                    }
+                #endif
+                #if os(macOS)
+                    ToolbarItem {
+                        Button(action: { chatData.createNewChat() }) {
+                            Label("NewChat", systemImage: "eraser")
+                        }
+                        .help("NewChat")
+                    }
+                    ToolbarItem {
                         Button(action: {}) {
                             Label("Prompts", systemImage: "sparkles")
                         }
+                        .help("Prompts")
+                    }
+                    ToolbarItem {
                         Button(action: {}) {
                             Label("History", systemImage: "clock.arrow.circlepath")
                         }
-                        Button(action: {}) {
-                            Label("Settings", systemImage: "gear")
-                        }
-                        Button(action: { chatData.createNewChat() }) {
-                            Label("New Chat", systemImage: "eraser")
-                        }
-                    }) {
-                        Image(systemName: "ellipsis")
-                            .frame(width: 36, height: 36)
-                            .background(Color("ContentBGColor").opacity(0.8))
-                            .cornerRadius(5)
+                        .help("History")
                     }
-                }
+                    ToolbarItem {
+                        Button(action: {}) {
+                            Label("Settings", systemImage: "gearshape")
+                        }
+                        .help("Settings")
+                    }
+
+                #endif
             }
         }
     }
