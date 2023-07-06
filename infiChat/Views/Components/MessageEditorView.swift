@@ -68,6 +68,30 @@ struct MessageEditorView: View {
         return !chatData.isResponding && chatData.typingMessage.isEmpty
     }
 
+    private func filterPrompt(_ newValue: String) {
+        if newValue.hasPrefix("/") {
+            let trimmedValue = newValue.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            if !trimmedValue.isEmpty {
+                filteredPrompts = chatData.prompts.filter { prompt in
+                    if let name = prompt.name {
+                        return name.localizedCaseInsensitiveContains(trimmedValue) || name.localizedStandardContains(trimmedValue) || romanized(name).localizedCaseInsensitiveContains(trimmedValue)
+                    } else {
+                        return false
+                    }
+                }
+            } else {
+                filteredPrompts = Array(chatData.prompts)
+            }
+        }
+    }
+
+    private func romanized(_ string: String) -> String {
+        let stringReference = NSMutableString(string: string) as CFMutableString
+        CFStringTransform(stringReference, nil, kCFStringTransformToLatin, false)
+        CFStringTransform(stringReference, nil, kCFStringTransformStripCombiningMarks, false)
+        return stringReference as String
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             // 快捷 SystemPrompt
@@ -116,7 +140,9 @@ struct MessageEditorView: View {
                             #if os(macOS)
                                 NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
                                     if nsevent.keyCode == 36, !nsevent.modifierFlags.contains(.option) {
-                                        sendMessage()
+                                        if !nsevent.modifierFlags.contains(.shift) {
+                                            sendMessage()
+                                        }
                                     }
                                     return nsevent
                                 }
@@ -124,15 +150,9 @@ struct MessageEditorView: View {
                         }
                         .onChange(of: chatData.typingMessage) { newValue in
                             focusedField = .textEditor
-                            if newValue.hasPrefix("/") {
-                                let trimmedValue = newValue.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-                                if !trimmedValue.isEmpty {
-                                    filteredPrompts = chatData.prompts.filter { ($0.name ?? "").localizedCaseInsensitiveContains(trimmedValue) }
-                                } else {
-                                    filteredPrompts = Array(chatData.prompts)
-                                }
-                            }
+                            filterPrompt(newValue)
                         }
+
                     if chatData.typingMessage.isEmpty {
                         TextField("/查找命令，Enter提交，Shift+Enter换行", text: $chatData.typingMessage)
                             .accentColor(Color("PrimaryColor"))

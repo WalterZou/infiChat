@@ -101,8 +101,6 @@ public final class ChatDataController: ObservableObject {
                 break
             }
         }
-        print("lastMessage\n", messages.last as Any, "\n contextMessages\n", contextMessages)
-
         return ChatQuery(model: .gpt3_5Turbo_16k, messages: contextMessages)
     }
 
