@@ -94,15 +94,6 @@ struct MessageEditorView: View {
                             .onTapGesture {
                                 togglePromptMode(prompt)
                             }
-//                            .onTapGesture {
-//                                selectedPrompt = isSelected(prompt) ? [] : [prompt]
-//                                chatData.promptMode = isSelected(prompt) ? .userInputOnly : .userInputWithSystemMessage
-//                            }
-//                            .onTapGesture(count: 2) {
-//                                print("长按了")
-//                                selectedPrompt = isSelected(prompt) ? [] : [prompt]
-//                                chatData.promptMode = isSelected(prompt) ? .userInputOnly : .userInputWithSystemMessageAndContext
-//                            }
                         }
                     }
                 }
