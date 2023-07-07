@@ -9,7 +9,10 @@ import MarkdownUI
 import SwiftUI
 
 #if os(iOS)
-    import UIKit
+import UIKit
+#endif
+#if os(macOS)
+import AppKit
 #endif
 
 struct MessageView: View {
@@ -28,6 +31,7 @@ struct MessageView: View {
                         .markdownTextStyle {
                             ForegroundColor(getForegroundColor())
                         }
+                        .textSelection(.enabled)
                 }
 
                 if self.hasError() {
@@ -58,14 +62,22 @@ struct MessageView: View {
                         Label("Rewrite", systemImage: "square.and.pencil")
                     }
                 }
-                #if os(iOS)
-                    Button {
-                        let pasteBoard = UIPasteboard.general
-                        pasteBoard.string = self.message.content
-                    } label: {
-                        Label("Copy", systemImage: "doc.on.doc")
-                    }
-                #endif
+#if os(iOS)
+                Button {
+                    let pasteBoard = UIPasteboard.general
+                    pasteBoard.string = self.message.content
+                } label: {
+                    Label("Copy", systemImage: "doc.on.doc")
+                }
+#elseif os(macOS)
+                Button {
+                    let pasteBoard = NSPasteboard.general
+                    pasteBoard.clearContents()
+                    pasteBoard.setString(self.message.content ?? "", forType: .string)
+                } label: {
+                    Label("Copy", systemImage: "doc.on.doc")
+                }
+#endif
             }
         }
         .padding(.horizontal, 15)
