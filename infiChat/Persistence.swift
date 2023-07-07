@@ -30,7 +30,7 @@ struct PersistenceController {
         [
             ["翻译", "请将下面内容进行翻译位中文"],
             ["总结", "请用中文总结下面内容"],
-            ["Swift", "请回答下面关于 Swift 开发相关的问题"],
+            ["Swift", "你是一个 Swift 开发大师，请用中文回答下面关于 Swift 开发相关的问题"],
             ["小红书", "请将下面的内容用小红书风格的风格改写"]
         ].forEach { item in
             let prompt = Prompt(context: viewContext)

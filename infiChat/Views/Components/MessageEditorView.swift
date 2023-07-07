@@ -14,7 +14,7 @@ import SwiftUI
 struct MessageEditorView: View {
     @State private var selectedPrompt: [Prompt] = []
     @State private var filteredPrompts: [Prompt] = []
-    @StateObject var chatData: ChatDataController
+    @StateObject var chatData: ChatData
     @FocusState private var focusedField: Field?
 
     enum Field {

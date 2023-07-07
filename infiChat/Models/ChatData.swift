@@ -9,7 +9,7 @@ import Foundation
 import OpenAI
 
 @MainActor
-public final class ChatDataController: ObservableObject {
+public final class ChatData: ObservableObject {
     let viewContext: NSManagedObjectContext
     let container: NSPersistentContainer
     @Published var messages: [Message]
@@ -84,7 +84,7 @@ public final class ChatDataController: ObservableObject {
     }
 
     private func initializeQuery() -> ChatQuery {
-        let contextMessageCount = 3
+        let contextMessageCount = 10
         let lastMessage = messages.last
         var contextMessages = messages.suffix(contextMessageCount).map { message in
             Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)

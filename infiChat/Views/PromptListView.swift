@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PromptListView: View {
-    @ObservedObject var chatData: ChatDataController
+    @ObservedObject var chatData: ChatData
     var body: some View {
         List(chatData.prompts) { prompt in
             VStack {

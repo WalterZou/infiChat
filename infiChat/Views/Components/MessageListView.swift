@@ -25,7 +25,7 @@ extension View {
 }
 
 struct MessageListView: View {
-    @ObservedObject var chatData: ChatDataController
+    @ObservedObject var chatData: ChatData
     @State private var contentHeight: CGFloat = 0
     @State private var isScrollable = false
     @State private var deltaHeight: CGFloat = 0

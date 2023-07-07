@@ -17,7 +17,7 @@ import AppKit
 
 struct MessageView: View {
     @ObservedObject var message: Message
-    @ObservedObject var chatData: ChatDataController
+    @ObservedObject var chatData: ChatData
 
     var body: some View {
         VStack { // 控制消息的左右对齐
@@ -30,6 +30,7 @@ struct MessageView: View {
                     Markdown(content)
                         .markdownTextStyle {
                             ForegroundColor(getForegroundColor())
+                            FontSize(16)
                         }
                         .textSelection(.enabled)
                 }

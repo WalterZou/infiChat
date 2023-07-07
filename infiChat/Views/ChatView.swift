@@ -9,7 +9,7 @@ import CoreData
 import SwiftUI
 
 struct ChatView: View {
-    @ObservedObject var chatData = ChatDataController()
+    @ObservedObject var chatData = ChatData()
 
     var body: some View {
         NavigationStack {
