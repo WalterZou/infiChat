@@ -4,8 +4,6 @@
 //
 //  Created by Walter on 2023/6/16.
 //
-
-import CoreData
 import SwiftUI
 
 struct ChatView: View {
@@ -22,12 +20,15 @@ struct ChatView: View {
                 #if os(iOS)
                     ToolbarItem(placement: .automatic) {
                         Menu(content: {
-                            Button(action: {}) {
+                            NavigationLink {
+                                PromptsView(chatData: chatData)
+                            } label: {
                                 Label("Prompts", systemImage: "sparkles")
                             }
                             Button(action: {}) {
                                 Label("History", systemImage: "clock.arrow.circlepath")
                             }
+
                             Button(action: {}) {
                                 Label("Settings", systemImage: "gear")
                             }
@@ -50,7 +51,9 @@ struct ChatView: View {
                         .help("NewChat")
                     }
                     ToolbarItem {
-                        Button(action: {}) {
+                        NavigationLink {
+                            PromptsView(chatData: chatData)
+                        } label: {
                             Label("Prompts", systemImage: "sparkles")
                         }
                         .help("Prompts")
@@ -76,7 +79,7 @@ struct ChatView: View {
 
 struct ChatView_Previews: PreviewProvider {
     static var previews: some View {
-        ChatView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext).previewDevice(PreviewDevice(rawValue: "iPhone 14 Pro Max"))
+        ChatView().previewDevice(PreviewDevice(rawValue: "iPhone 14 Pro Max"))
         ChatView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext).previewDevice(PreviewDevice(rawValue: "Macbook Pro 16"))
     }
 }
