@@ -45,6 +45,8 @@ struct MessageEditorView: View {
     }
 
     private func togglePromptMode(_ prompt: Prompt) {
+        if chatData.typingMessage.hasPrefix("/") { chatData.typingMessage = ""
+        }
         switch chatData.promptMode {
         case .userInputOnly:
             chatData.promptMode = .userInputWithSystemMessage
@@ -101,7 +103,7 @@ struct MessageEditorView: View {
                 } label: {
                     Image(systemName: "sparkles")
                         .foregroundColor(Color("SecondaryFGColor"))
-                }
+                }.buttonStyle(.plain)
                 ScrollView([.horizontal]) {
                     HStack(spacing: 10) {
                         ForEach(filteredPrompts) { prompt in
@@ -114,7 +116,7 @@ struct MessageEditorView: View {
                             .background(getPromptColors(prompt, "BG"))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .stroke(getPromptColors(prompt, "BD")!, lineWidth: 1)
+                                    .stroke(getPromptColors(prompt, "BD")!, lineWidth: isSelected(prompt) ? 3 : 1)
                             )
                             .cornerRadius(12)
                             .onTapGesture {

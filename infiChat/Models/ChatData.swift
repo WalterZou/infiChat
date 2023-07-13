@@ -148,18 +148,19 @@ public final class ChatData: ObservableObject {
         do {
             for try await result in openAI.chatsStream(query: query) {
                 guard isResponding else { return }
-                let lastMessageIndex = messages.count - 1
-                for choice in result.choices {
-                    let updatedContent = (respondingMessage?.content ?? "") + (choice.delta.content ?? "")
-                    respondingMessage?.externalId = result.id
-                    respondingMessage?.created = Date(timeIntervalSince1970: TimeInterval(result.created))
-                    respondingMessage?.content = updatedContent
-                    messages[lastMessageIndex] = respondingMessage!
+                if let index = messages.firstIndex(where: { $0.id == respondingMessage?.id }) {
+                    for choice in result.choices {
+                        let updatedContent = (respondingMessage?.content ?? "") + (choice.delta.content ?? "")
+                        respondingMessage?.externalId = result.id
+                        respondingMessage?.created = Date(timeIntervalSince1970: TimeInterval(result.created))
+                        respondingMessage?.content = updatedContent
+                        messages[index] = respondingMessage!
 
-                    if choice.finishReason != nil {
-                        isResponding = false
-                        if viewContext.hasChanges {
-                            try? viewContext.save()
+                        if choice.finishReason != nil {
+                            isResponding = false
+                            if viewContext.hasChanges {
+                                try? viewContext.save()
+                            }
                         }
                     }
                 }
@@ -222,8 +223,6 @@ public final class ChatData: ObservableObject {
     }
 
     func deleteConversation(_ conversationId: UUID) {
-        // 先停止响应，以防删除过程中仍然写入导致崩溃
-        isResponding = false
         let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
         fetchRequest.predicate = NSPredicate(format: "id = %@", conversationId as CVarArg)
 
