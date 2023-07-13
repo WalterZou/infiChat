@@ -11,45 +11,40 @@ import SwiftUI
 extension UserDefaults {
     enum UserDefaultsKeys: String {
         case apiToken
-        case messageStartFrom
+        case gptModel
         case contextMessageCount
         case conversationId
     }
 
-    // 使用泛型避免代码重复
     func getValue<T>(forKey key: UserDefaultsKeys) -> T? {
         return object(forKey: key.rawValue) as? T
     }
 
-    // 使用泛型避免代码重复
     func setValue<T>(_ value: T?, forKey key: UserDefaultsKeys) {
         set(value, forKey: key.rawValue)
     }
 
-    // 重构后的apiToken属性
     var apiToken: String {
         get {
-            return getValue(forKey: .apiToken) ?? ""
+            return getValue(forKey: .apiToken) ?? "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"
         }
         set {
             setValue(newValue, forKey: .apiToken)
         }
     }
 
-    // 重构后的messageStartFrom属性
-    var messageStartFrom: Date? {
+    var gptModel: String {
         get {
-            return getValue(forKey: .messageStartFrom) ?? Date(timeIntervalSince1970: 0)
+            return getValue(forKey: .gptModel) ?? .gpt3_5Turbo_16k
         }
         set {
-            setValue(newValue, forKey: .messageStartFrom)
+            setValue(newValue, forKey: .gptModel)
         }
     }
 
-    // 重构后的contextMessageCount属性
     var contextMessageCount: Int {
         get {
-            return getValue(forKey: .contextMessageCount) ?? 0
+            return getValue(forKey: .contextMessageCount) ?? 10
         }
         set {
             setValue(newValue, forKey: .contextMessageCount)
