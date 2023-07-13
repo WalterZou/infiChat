@@ -96,10 +96,12 @@ struct MessageEditorView: View {
         VStack(spacing: 0) {
             // 快捷 SystemPrompt
             HStack {
-                Button(action: {}, label: {
+                NavigationLink {
+                    PromptsView(chatData: chatData)
+                } label: {
                     Image(systemName: "sparkles")
                         .foregroundColor(Color("SecondaryFGColor"))
-                }).buttonStyle(.plain)
+                }
                 ScrollView([.horizontal]) {
                     HStack(spacing: 10) {
                         ForEach(filteredPrompts) { prompt in

@@ -13,6 +13,7 @@ public final class ChatData: ObservableObject {
     let viewContext: NSManagedObjectContext
     let container: NSPersistentContainer
     @Published var messages: [Message]
+    @Published var conversation: Conversation?
     @Published var prompts: [Prompt]
     @Published var isResponding = false
     @Published var typingMessage = ""
@@ -31,21 +32,37 @@ public final class ChatData: ObservableObject {
         container = PersistenceController.preview.container
         messages = []
         prompts = []
+
         initialize()
     }
 
     private func initialize() {
-        messages = fetchStoredMessages()
+        setCoversation()
         prompts = fetchStoredPrompts()
     }
 
-    private func fetchStoredMessages() -> [Message] {
-        let fetchRequest: NSFetchRequest<Message> = Message.fetchRequest()
-        let messageStartFrom = UserDefaults.standard.messageStartFrom
+    func setCoversation(_ conversationId: UUID? = nil) {
+        if let conversationId = conversationId {
+            conversation = fetchStoredConversationById(conversationId)
+        } else if let conversationId = UserDefaults.standard.conversationId {
+            conversation = fetchStoredConversationById(conversationId)
+        } else {
+            conversation = fetchStoredConversations(1).first
+        }
 
+        if conversation == nil {
+            createNewConversation()
+        }
+
+        let conversationMessages = conversation?.messages?.allObjects as? [Message] ?? []
+        messages = conversationMessages.sorted(by: { ($0.created ?? Date.distantPast) < ($1.created ?? Date.distantPast) })
+    }
+
+    func fetchStoredConversations(_ limit: Int? = nil) -> [Conversation] {
+        let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
         let sortDescriptor = NSSortDescriptor(key: "created", ascending: true)
-        fetchRequest.predicate = NSPredicate(format: "created > %@", messageStartFrom! as NSDate)
         fetchRequest.sortDescriptors = [sortDescriptor]
+        if let limit = limit { fetchRequest.fetchLimit = limit }
         do {
             let results = try viewContext.fetch(fetchRequest)
             return results
@@ -55,7 +72,21 @@ public final class ChatData: ObservableObject {
         }
     }
 
-    private func fetchStoredPrompts() -> [Prompt] {
+    private func fetchStoredConversationById(_ conversationId: UUID) -> Conversation? {
+        let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
+        let sortDescriptor = NSSortDescriptor(key: "created", ascending: true)
+        fetchRequest.predicate = NSPredicate(format: "id = %@", conversationId as CVarArg)
+        fetchRequest.sortDescriptors = [sortDescriptor]
+        do {
+            let results = try viewContext.fetch(fetchRequest)
+            return results.first
+        } catch {
+            print("Failed to fetch stored conversation:", error)
+            return nil
+        }
+    }
+
+    func fetchStoredPrompts() -> [Prompt] {
         let fetchRequest: NSFetchRequest<Prompt> = Prompt.fetchRequest()
         let sortDescriptor = NSSortDescriptor(key: "name", ascending: true)
         fetchRequest.sortDescriptors = [sortDescriptor]
@@ -108,7 +139,7 @@ public final class ChatData: ObservableObject {
         let apiToken = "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"
         let openAI = OpenAI(apiToken: apiToken)
         let query = initializeQuery()
-        respondingMessage = createMessage(role: "assistant")
+        respondingMessage = newMessage(role: "assistant")
         messages.append(respondingMessage!)
         isResponding = true
         typingMessage = ""
@@ -140,7 +171,14 @@ public final class ChatData: ObservableObject {
         }
     }
 
-    private func createMessage(content: String? = "", role: String, prompt: Prompt? = nil) -> Message {
+    func newConversation() -> Conversation {
+        let conversation = Conversation(context: viewContext)
+        conversation.id = UUID()
+        conversation.created = Date()
+        return conversation
+    }
+
+    private func newMessage(content: String? = "", role: String, prompt: Prompt? = nil) -> Message {
         let message = Message(context: viewContext)
         message.id = UUID()
         message.content = content
@@ -148,6 +186,7 @@ public final class ChatData: ObservableObject {
         message.created = Date()
         message.externalId = ""
         message.prompt = prompt
+        message.conversation = conversation
         return message
     }
 
@@ -159,7 +198,7 @@ public final class ChatData: ObservableObject {
 
     func fetchChatResult(_ messageContent: String?, _ prompt: Prompt?) async {
         guard messageContent != nil else { return }
-        let userMessage = createMessage(content: messageContent, role: "user", prompt: prompt)
+        let userMessage = newMessage(content: messageContent, role: "user", prompt: prompt)
         messages.append(userMessage)
         await requestChatStream()
     }
@@ -174,8 +213,28 @@ public final class ChatData: ObservableObject {
         typingMessage = message.content ?? ""
     }
 
-    func createNewChat() {
-        UserDefaults.standard.messageStartFrom = Date()
+    func createNewConversation() {
+        conversation = newConversation()
         messages = []
+        if viewContext.hasChanges {
+            try? viewContext.save()
+        }
+    }
+
+    func deleteConversation(_ conversationId: UUID) {
+        // 先停止响应，以防删除过程中仍然写入导致崩溃
+        isResponding = false
+        let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
+        fetchRequest.predicate = NSPredicate(format: "id = %@", conversationId as CVarArg)
+
+        do {
+            let results = try viewContext.fetch(fetchRequest)
+            if let conversation = results.first {
+                viewContext.delete(conversation)
+                try viewContext.save()
+            }
+        } catch {
+            print("Failed to delete conversation:", error)
+        }
     }
 }

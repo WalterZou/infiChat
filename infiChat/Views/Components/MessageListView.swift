@@ -31,39 +31,48 @@ struct MessageListView: View {
     @State private var deltaHeight: CGFloat = 0
 
     var body: some View {
-        GeometryReader { geometry in
-            ScrollViewReader { scroll in
-                ScrollView {
-                    LazyVStack(spacing: 15) {
-                        ForEach(chatData.messages) { message in
-                            MessageView(
-                                message: message,
-                                chatData: chatData
-                            )
-                            .id(message.id)
+        if !chatData.messages.isEmpty {
+            GeometryReader { geometry in
+                ScrollViewReader { scroll in
+                    ScrollView {
+                        VStack(spacing: 15) {
+                            ForEach(chatData.messages) { message in
+                                MessageView(
+                                    message: message,
+                                    chatData: chatData
+                                )
+                                .id(message.id)
+                            }
                         }
-                    }
-                    .readSize { size in
-                        contentHeight = size.height
-                        isScrollable = size.height > geometry.size.height
-                    }
-                    .padding(.vertical, 20)
-                    Spacer()
-                        .padding(.top, 20)
-                        .id("BottomAnchor")
-                }
 
-                .onChange(of: contentHeight) { _ in
-                    guard isScrollable else { return }
-                    if (contentHeight - deltaHeight) > 20 {
-                        deltaHeight = contentHeight
+                        .readSize { size in
+                            contentHeight = size.height
+                            isScrollable = size.height > geometry.size.height
+                        }
+                        .padding(.vertical, 20)
+                        Spacer()
+                            .padding(.top, 20)
+                            .id("BottomAnchor")
                     }
+                    .onChange(of: contentHeight) { _ in
+                        guard isScrollable else { return }
+                        if (contentHeight - deltaHeight) > 20 {
+                            deltaHeight = contentHeight
+                        }
 
-                    withAnimation {
-                        scroll.scrollTo("BottomAnchor")
+                        withAnimation {
+                            scroll.scrollTo("BottomAnchor")
+                        }
                     }
                 }
             }
+        } else {
+            Spacer()
+            VStack {
+                Image("infiChat").font(.system(size: 64))
+                Text("Chat Infinitely").font(.system(size: 10))
+            }
+            Spacer()
         }
     }
 }

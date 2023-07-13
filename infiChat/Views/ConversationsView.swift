@@ -1,0 +1,130 @@
+//
+//  ConversationsView.swift
+//  infiChat
+//
+//  Created by Walter on 2023/7/12.
+//
+
+import SwiftUI
+
+struct ConversationItem: Equatable, Identifiable {
+    var id: UUID
+    var name: String
+    var content: String
+    var count: Int
+    var created: String
+}
+
+struct ConversationsView: View {
+    @ObservedObject var chatData: ChatData
+    @State var conversations: [ConversationItem] = []
+    @State var toDeletedConversationId: UUID?
+    @State var isShowingDialog = false
+    @Environment(\.presentationMode) var presentationMode
+
+    func getConversations() {
+        conversations = chatData.fetchStoredConversations().lazy.compactMap { conversation in
+            let id = conversation.id ?? UUID()
+            let created = dateFormat(conversation.created!)
+            var name = ""
+            var content = ""
+            var count = 0
+            if var messages = conversation.messages?.allObjects as? [Message], !messages.isEmpty {
+                messages.sort(by: { $0.created! < $1.created! })
+                count = messages.count
+                name = messages.first?.content ?? ""
+                if messages.count > 1 {
+                    content = messages[1].content ?? ""
+                }
+            }
+            return ConversationItem(
+                id: id, name: name, content: content, count: count, created: created
+            )
+        }
+    }
+
+    func dateFormat(_ date: Date) -> String {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+
+        let dateString = dateFormatter.string(from: date)
+        return dateString
+    }
+
+    private func closeSheet() {
+        presentationMode.wrappedValue.dismiss()
+    }
+
+    func deleteConversation() {
+        if let conversationId = toDeletedConversationId, let index = conversations.firstIndex(where: { $0.id == conversationId }) {
+            conversations.remove(at: index)
+            chatData.deleteConversation(conversationId)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack {
+                if !conversations.isEmpty {
+                    List(conversations) { conversation in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(conversation.name)
+                                    .lineLimit(1)
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(conversation.content)
+                                        .lineLimit(2)
+
+                                    Text(conversation.created)
+                                }
+                                .font(.system(size: 12))
+                                .foregroundColor(Color("SecondaryFGColor"))
+                            }
+                            Text(String(conversation.count)).frame(width: 50, height: 50)
+                                .background(Color("MsgBGColor"))
+                                .foregroundColor(Color("MsgTextColor"))
+                                .cornerRadius(25)
+                        }
+                        .onTapGesture {
+                            chatData.setCoversation(conversation.id)
+                            closeSheet()
+                        }
+                        .contextMenu {
+                            Button {
+                                toDeletedConversationId = conversation.id
+                                isShowingDialog = true
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
+                    }
+
+                } else {
+                    Text("Empty")
+                }
+            }
+            .confirmationDialog(
+                "Sure?",
+                isPresented: $isShowingDialog
+            ) {
+                Button("Yes", role: .destructive) {
+                    deleteConversation()
+                }
+                Button("Cancel", role: .cancel) {
+                    isShowingDialog = false
+                }
+            }
+            .onAppear {
+                getConversations()
+            }
+        }
+        .navigationTitle("History")
+    }
+}
+
+struct ConversationsView_Previews: PreviewProvider {
+    static var chatData = ChatData()
+    static var previews: some View {
+        ConversationsView(chatData: chatData).previewDevice("iPhone 14 Pro Max")
+    }
+}

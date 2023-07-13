@@ -34,6 +34,7 @@ struct PromptEditView: View {
             newPrompt.id = UUID()
             newPrompt.name = promptName
             newPrompt.content = promptContent
+            chatData.prompts.insert(newPrompt, at: 0)
         }
         if viewContext.hasChanges {
             try? viewContext.save()
@@ -78,7 +79,7 @@ struct PromptEditView: View {
                             .scrollContentBackground(.hidden)
                             .autocorrectionDisabled()
                             .accentColor(Color("PrimaryColor"))
-                            .frame(minWidth: 300, minHeight: 200)
+                            .frame(minWidth: 300, minHeight: 200, maxHeight: 400)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(0)
                     }

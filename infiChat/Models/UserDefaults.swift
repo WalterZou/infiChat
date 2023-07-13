@@ -13,6 +13,7 @@ extension UserDefaults {
         case apiToken
         case messageStartFrom
         case contextMessageCount
+        case conversationId
     }
 
     // 使用泛型避免代码重复
@@ -52,6 +53,15 @@ extension UserDefaults {
         }
         set {
             setValue(newValue, forKey: .contextMessageCount)
+        }
+    }
+
+    var conversationId: UUID? {
+        get {
+            return getValue(forKey: .conversationId) ?? nil
+        }
+        set {
+            setValue(newValue, forKey: .conversationId)
         }
     }
 }

@@ -25,15 +25,17 @@ struct ChatView: View {
                             } label: {
                                 Label("Prompts", systemImage: "sparkles")
                             }
-                            Button(action: {}) {
+                            NavigationLink {
+                                ConversationsView(chatData: chatData)
+                            } label: {
                                 Label("History", systemImage: "clock.arrow.circlepath")
                             }
 
                             Button(action: {}) {
                                 Label("Settings", systemImage: "gear")
                             }
-                            Button(action: { chatData.createNewChat() }) {
-                                Label("New Chat", systemImage: "eraser")
+                            Button(action: { chatData.createNewConversation() }) {
+                                Label("New Chat", systemImage: "plus")
                             }
                         }) {
                             Image(systemName: "ellipsis")
@@ -45,7 +47,7 @@ struct ChatView: View {
                 #endif
                 #if os(macOS)
                     ToolbarItem {
-                        Button(action: { chatData.createNewChat() }) {
+                        Button(action: { chatData.createNewConversation() }) {
                             Label("NewChat", systemImage: "eraser")
                         }
                         .help("NewChat")
@@ -59,7 +61,9 @@ struct ChatView: View {
                         .help("Prompts")
                     }
                     ToolbarItem {
-                        Button(action: {}) {
+                        NavigationLink {
+                            ConversationsView(chatData: chatData)
+                        } label: {
                             Label("History", systemImage: "clock.arrow.circlepath")
                         }
                         .help("History")
