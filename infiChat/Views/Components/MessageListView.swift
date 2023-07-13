@@ -44,7 +44,6 @@ struct MessageListView: View {
                                 .id(message.id)
                             }
                         }
-
                         .readSize { size in
                             contentHeight = size.height
                             isScrollable = size.height > geometry.size.height
@@ -58,10 +57,9 @@ struct MessageListView: View {
                         guard isScrollable else { return }
                         if (contentHeight - deltaHeight) > 20 {
                             deltaHeight = contentHeight
-                        }
-
-                        withAnimation {
-                            scroll.scrollTo("BottomAnchor")
+                            withAnimation(.easeInOut(duration: 0.2)){
+                                scroll.scrollTo("BottomAnchor")
+                            }
                         }
                     }
                 }
