@@ -13,7 +13,9 @@ struct PersistenceController {
     static var preview: PersistenceController = {
         let result = PersistenceController(inMemory: true)
         let viewContext = result.container.viewContext
-
+        let conversation = Conversation(context: viewContext)
+        conversation.id = UUID()
+        conversation.created = Date()
 //        // 添加 Message 测试数据
         let userMessage = Message(context: viewContext)
         userMessage.id = UUID()
@@ -38,6 +40,9 @@ struct PersistenceController {
             prompt.content = item[1]
             prompt.name = item[0]
         }
+
+        conversation.addToMessages(userMessage)
+        conversation.addToMessages(assistantMessage)
 
         do {
             try viewContext.save()
