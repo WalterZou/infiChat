@@ -7,24 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D1030A632A3C6DB600081F34 /* OpenAI in Frameworks */ = {isa = PBXBuildFile; productRef = D1030A622A3C6DB600081F34 /* OpenAI */; };
 		D10A35342A4030E000C15F2F /* MessageEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10A35332A4030E000C15F2F /* MessageEditorView.swift */; };
 		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
 		D11BB3C42A4BFDB50072D021 /* MessageListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C32A4BFDB50072D021 /* MessageListView.swift */; };
 		D139E5982A49A3A000FF6C4B /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D15B38C02A49A05700B43975 /* UIKit.framework */; platformFilter = ios; };
 		D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B632A3C3F4E00A96209 /* ChatView.swift */; };
 		D18F9B6D2A3C622900A96209 /* MessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B6C2A3C622900A96209 /* MessageView.swift */; };
-		D18F9B702A3C687B00A96209 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = D18F9B6F2A3C687B00A96209 /* MarkdownUI */; };
 		D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19548942A3C066C00B22865 /* infiChatApp.swift */; };
 		D19548972A3C066C00B22865 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19548962A3C066C00B22865 /* Persistence.swift */; };
 		D195489A2A3C066C00B22865 /* infiChat.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = D19548982A3C066C00B22865 /* infiChat.xcdatamodeld */; };
 		D195489E2A3C066F00B22865 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D195489D2A3C066F00B22865 /* Assets.xcassets */; };
 		D19548A22A3C066F00B22865 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D19548A12A3C066F00B22865 /* Preview Assets.xcassets */; };
+		D1C165C62A5FDF8900D84B6B /* OpenAI in Frameworks */ = {isa = PBXBuildFile; productRef = D1C165C52A5FDF8900D84B6B /* OpenAI */; };
 		D1C4BDE42A5516BD007C3123 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1C4BDE32A5516BD007C3123 /* AppKit.framework */; platformFilters = (macos, ); };
 		D1CEB7F92A5CF10D000D4052 /* PromptsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7F82A5CF10D000D4052 /* PromptsView.swift */; };
 		D1CEB7FB2A5CF1F3000D4052 /* PromptEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7FA2A5CF1F3000D4052 /* PromptEditView.swift */; };
 		D1CEB7FD2A5E8C95000D4052 /* ConversationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7FC2A5E8C95000D4052 /* ConversationsView.swift */; };
 		D1D5EE372A4307A800D3AE5B /* ChatData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D5EE362A4307A800D3AE5B /* ChatData.swift */; };
+		D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */ = {isa = PBXBuildFile; productRef = D1D9362C2A5FDC1700981EB2 /* MarkdownView */; };
 		D1DE14882A4C317F00909CD6 /* UserDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DE14872A4C317F00909CD6 /* UserDefaults.swift */; };
 /* End PBXBuildFile section */
 
@@ -55,10 +55,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D1030A632A3C6DB600081F34 /* OpenAI in Frameworks */,
 				D1C4BDE42A5516BD007C3123 /* AppKit.framework in Frameworks */,
 				D139E5982A49A3A000FF6C4B /* UIKit.framework in Frameworks */,
-				D18F9B702A3C687B00A96209 /* MarkdownUI in Frameworks */,
+				D1C165C62A5FDF8900D84B6B /* OpenAI in Frameworks */,
+				D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -163,8 +163,8 @@
 			);
 			name = infiChat;
 			packageProductDependencies = (
-				D18F9B6F2A3C687B00A96209 /* MarkdownUI */,
-				D1030A622A3C6DB600081F34 /* OpenAI */,
+				D1D9362C2A5FDC1700981EB2 /* MarkdownView */,
+				D1C165C52A5FDF8900D84B6B /* OpenAI */,
 			);
 			productName = infiChat;
 			productReference = D19548912A3C066C00B22865 /* infiChat.app */;
@@ -195,8 +195,8 @@
 			);
 			mainGroup = D19548882A3C066C00B22865;
 			packageReferences = (
-				D18F9B6E2A3C687B00A96209 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
-				D1030A612A3C6DB600081F34 /* XCRemoteSwiftPackageReference "OpenAI" */,
+				D1D9362B2A5FDC1700981EB2 /* XCRemoteSwiftPackageReference "MarkdownView" */,
+				D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */,
 			);
 			productRefGroup = D19548922A3C066C00B22865 /* Products */;
 			projectDirPath = "";
@@ -458,34 +458,34 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		D1030A612A3C6DB600081F34 /* XCRemoteSwiftPackageReference "OpenAI" */ = {
+		D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/MacPaw/OpenAI";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.2.1;
+				minimumVersion = 0.2.3;
 			};
 		};
-		D18F9B6E2A3C687B00A96209 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
+		D1D9362B2A5FDC1700981EB2 /* XCRemoteSwiftPackageReference "MarkdownView" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/gonzalezreal/swift-markdown-ui";
+			repositoryURL = "https://github.com/LiYanan2004/MarkdownView";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
+				minimumVersion = 1.0.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		D1030A622A3C6DB600081F34 /* OpenAI */ = {
+		D1C165C52A5FDF8900D84B6B /* OpenAI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = D1030A612A3C6DB600081F34 /* XCRemoteSwiftPackageReference "OpenAI" */;
+			package = D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */;
 			productName = OpenAI;
 		};
-		D18F9B6F2A3C687B00A96209 /* MarkdownUI */ = {
+		D1D9362C2A5FDC1700981EB2 /* MarkdownView */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = D18F9B6E2A3C687B00A96209 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */;
-			productName = MarkdownUI;
+			package = D1D9362B2A5FDC1700981EB2 /* XCRemoteSwiftPackageReference "MarkdownView" */;
+			productName = MarkdownView;
 		};
 /* End XCSwiftPackageProductDependency section */
 

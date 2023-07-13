@@ -5,7 +5,7 @@
 //  Created by Walter on 2023/6/16.
 //
 
-import MarkdownUI
+import MarkdownView
 import SwiftUI
 
 #if os(iOS)
@@ -16,7 +16,7 @@ import AppKit
 #endif
 
 struct MessageView: View {
-    @ObservedObject var message: Message
+    @StateObject var message: Message
     @ObservedObject var chatData: ChatData
 
     var body: some View {
@@ -27,12 +27,9 @@ struct MessageView: View {
                 }
 
                 if let content = message.content {
-                    Markdown(content)
-                        .markdownTextStyle {
-                            ForegroundColor(getForegroundColor())
-                            FontSize(16)
-                        }
-                        .textSelection(.enabled)
+                    MarkdownView(text: content)
+                        .foregroundColor(getForegroundColor())
+                        .font(.system(size: 16))
                 }
 
                 if self.hasError() {
