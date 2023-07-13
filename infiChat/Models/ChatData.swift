@@ -60,7 +60,7 @@ public final class ChatData: ObservableObject {
 
     func fetchStoredConversations(_ limit: Int? = nil) -> [Conversation] {
         let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
-        let sortDescriptor = NSSortDescriptor(key: "created", ascending: true)
+        let sortDescriptor = NSSortDescriptor(key: "created", ascending: false)
         fetchRequest.sortDescriptors = [sortDescriptor]
         if let limit = limit { fetchRequest.fetchLimit = limit }
         do {
