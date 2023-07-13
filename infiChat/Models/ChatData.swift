@@ -115,12 +115,13 @@ public final class ChatData: ObservableObject {
     }
 
     private func initializeQuery() -> ChatQuery {
-        let contextMessageCount = 10
+        let contextMessageCount = UserDefaults.standard.contextMessageCount
+        let gptModel = UserDefaults.standard.gptModel
         let lastMessage = messages.last
         var contextMessages = messages.suffix(contextMessageCount).map { message in
             Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)
         }
-        if let promptContent = lastMessage?.prompt?.content, !promptContent.isEmpty {
+        if let promptContent = messages.last?.prompt?.content, !promptContent.isEmpty {
             let systemMessage = Chat(role: .system, content: promptContent)
             let userMessage = Chat(role: .user, content: lastMessage?.content)
             switch promptMode {
@@ -132,11 +133,11 @@ public final class ChatData: ObservableObject {
                 break
             }
         }
-        return ChatQuery(model: .gpt3_5Turbo_16k, messages: contextMessages)
+        return ChatQuery(model: gptModel, messages: contextMessages)
     }
 
     private func requestChatStream() async {
-        let apiToken = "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"
+        let apiToken = UserDefaults.standard.apiToken
         let openAI = OpenAI(apiToken: apiToken)
         let query = initializeQuery()
         respondingMessage = newMessage(role: "assistant")
