@@ -23,24 +23,29 @@ struct ConversationsView: View {
     @Environment(\.presentationMode) var presentationMode
 
     func getConversations() {
-        conversations = chatData.fetchStoredConversations().lazy.compactMap { conversation in
+        let fetchedConversations = chatData.fetchStoredConversations()
+
+        let conversationItems = fetchedConversations.map { conversation -> ConversationItem in
             let id = conversation.id ?? UUID()
             let created = dateFormat(conversation.created!)
-            var name = ""
-            var content = ""
+            var name = "new conversation"
+            var content = "No Content"
             var count = 0
-            if var messages = conversation.messages?.allObjects as? [Message], !messages.isEmpty {
-                messages.sort(by: { $0.created! < $1.created! })
+
+            if let messages = conversation.messages?.allObjects as? [Message], !messages.isEmpty {
                 count = messages.count
-                name = messages.first?.content ?? ""
+                name = messages.max(by: { $0.created! < $1.created! })?.content ?? ""
                 if messages.count > 1 {
                     content = messages[1].content ?? ""
                 }
             }
+
             return ConversationItem(
                 id: id, name: name, content: content, count: count, created: created
             )
         }
+
+        conversations = conversationItems
     }
 
     func dateFormat(_ date: Date) -> String {
@@ -80,6 +85,7 @@ struct ConversationsView: View {
                                 .font(.system(size: 12))
                                 .foregroundColor(Color("SecondaryFGColor"))
                             }
+                            Spacer(minLength: 20)
                             Text(String(conversation.count)).frame(width: 50, height: 50)
                                 .background(Color("MsgBGColor"))
                                 .foregroundColor(Color("MsgTextColor"))
