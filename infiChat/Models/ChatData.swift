@@ -215,10 +215,16 @@ public final class ChatData: ObservableObject {
     }
 
     func createNewConversation() {
+        guard let messagesCount = conversation?.messages?.count, messagesCount > 0 else { return }
         conversation = newConversation()
-        messages = []
+        messages.removeAll()
+
         if viewContext.hasChanges {
-            try? viewContext.save()
+            do {
+                try viewContext.save()
+            } catch {
+                // Handle the error appropriately
+            }
         }
     }
 
