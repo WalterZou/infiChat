@@ -19,6 +19,7 @@ public final class ChatData: ObservableObject {
     @Published var typingMessage = ""
     @Published var respondingMessage: Message?
     @Published var respondError: String?
+    @Published var focusedPrompt: Prompt?
     @Published var promptMode: PromptMode = .userInputOnly
 
     enum PromptMode {
@@ -124,13 +125,10 @@ public final class ChatData: ObservableObject {
         if let promptContent = messages.last?.prompt?.content, !promptContent.isEmpty {
             let systemMessage = Chat(role: .system, content: promptContent)
             let userMessage = Chat(role: .user, content: lastMessage?.content)
-            switch promptMode {
-            case .userInputWithSystemMessage:
-                contextMessages = [systemMessage, userMessage]
-            case .userInputWithSystemMessageAndContext:
+            if focusedPrompt != nil {
                 contextMessages.insert(systemMessage, at: 0)
-            case .userInputOnly:
-                break
+            } else {
+                contextMessages = [systemMessage, userMessage]
             }
         }
         return ChatQuery(model: gptModel, messages: contextMessages)

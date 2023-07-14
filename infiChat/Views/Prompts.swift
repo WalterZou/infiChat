@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct PromptsView: View {
+struct Prompts: View {
     @StateObject var chatData: ChatData
     @State private var isShowingSheet = false
     @State private var selectedPrompt: Prompt? = nil
@@ -96,6 +96,6 @@ struct PromptsView: View {
 struct PromptsView_Previews: PreviewProvider {
     static var chatData = ChatData()
     static var previews: some View {
-        PromptsView(chatData: chatData).previewDevice("iPhone 14 Pro Max")
+        Prompts(chatData: chatData).previewDevice("iPhone 14 Pro Max")
     }
 }

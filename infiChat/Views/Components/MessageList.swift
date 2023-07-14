@@ -24,7 +24,7 @@ extension View {
     }
 }
 
-struct MessageListView: View {
+struct MessageList: View {
     @ObservedObject var chatData: ChatData
     @State private var contentHeight: CGFloat = 0
     @State private var isScrollable = false
@@ -37,7 +37,7 @@ struct MessageListView: View {
                     ScrollView {
                         VStack(spacing: 15) {
                             ForEach(chatData.messages) { message in
-                                MessageView(
+                                MessageItem(
                                     message: message,
                                     chatData: chatData
                                 )
@@ -57,7 +57,7 @@ struct MessageListView: View {
                         guard isScrollable else { return }
                         if (contentHeight - deltaHeight) > 20 {
                             deltaHeight = contentHeight
-                            withAnimation(.easeInOut(duration: 0.2)){
+                            withAnimation(.easeInOut(duration: 0.2)) {
                                 scroll.scrollTo("BottomAnchor")
                             }
                         }
@@ -70,6 +70,7 @@ struct MessageListView: View {
                 Image("infiChat").font(.system(size: 64))
                 Text("Chat Infinitely").font(.system(size: 10))
             }
+            .foregroundColor(Color("SecondaryFGColor"))
             Spacer()
         }
     }

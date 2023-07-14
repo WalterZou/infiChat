@@ -7,13 +7,13 @@
 import SwiftUI
 
 struct ChatView: View {
-    @ObservedObject var chatData = ChatData()
+    @ObservedObject var chatData: ChatData
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                MessageListView(chatData: chatData)
-                MessageEditorView(chatData: chatData)
+                MessageList(chatData: chatData)
+                MessageEditor(chatData: chatData)
             }
             .background(Color("PageBGColor"))
             .toolbar {
@@ -21,12 +21,12 @@ struct ChatView: View {
                     ToolbarItem(placement: .automatic) {
                         Menu(content: {
                             NavigationLink {
-                                PromptsView(chatData: chatData)
+                                Prompts(chatData: chatData)
                             } label: {
                                 Label("Prompts", systemImage: "sparkles")
                             }
                             NavigationLink {
-                                ConversationsView(chatData: chatData)
+                                ChatHistory(chatData: chatData)
                             } label: {
                                 Label("History", systemImage: "clock.arrow.circlepath")
                             }
@@ -54,7 +54,7 @@ struct ChatView: View {
                     }
                     ToolbarItem {
                         NavigationLink {
-                            PromptsView(chatData: chatData)
+                            Prompts(chatData: chatData)
                         } label: {
                             Label("Prompts", systemImage: "sparkles")
                         }
@@ -62,7 +62,7 @@ struct ChatView: View {
                     }
                     ToolbarItem {
                         NavigationLink {
-                            ConversationsView(chatData: chatData)
+                            ChatHistory(chatData: chatData)
                         } label: {
                             Label("History", systemImage: "clock.arrow.circlepath")
                         }
@@ -82,8 +82,9 @@ struct ChatView: View {
 }
 
 struct ChatView_Previews: PreviewProvider {
+    static var chatData = ChatData()
     static var previews: some View {
-        ChatView().previewDevice(PreviewDevice(rawValue: "iPhone 14 Pro Max"))
-        ChatView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext).previewDevice(PreviewDevice(rawValue: "Macbook Pro 16"))
+        ChatView(chatData: chatData).previewDevice(PreviewDevice(rawValue: "iPhone 14 Pro Max"))
+        ChatView(chatData: chatData).environment(\.managedObjectContext, PersistenceController.preview.container.viewContext).previewDevice(PreviewDevice(rawValue: "Macbook Pro 16"))
     }
 }

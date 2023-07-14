@@ -1,5 +1,5 @@
 //
-//  MessageView.swift
+//  MessageItem.swift
 //  infiChat
 //
 //  Created by Walter on 2023/6/16.
@@ -15,7 +15,7 @@ import UIKit
 import AppKit
 #endif
 
-struct MessageView: View {
+struct MessageItem: View {
     @StateObject var message: Message
     @ObservedObject var chatData: ChatData
 
@@ -28,6 +28,7 @@ struct MessageView: View {
 
                 if let content = message.content {
                     MarkdownView(text: content)
+                        .textSelection(.enabled)
                         .foregroundColor(getForegroundColor())
                         .font(.system(size: 16))
                 }
