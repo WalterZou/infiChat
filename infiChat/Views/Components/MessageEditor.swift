@@ -72,6 +72,7 @@ struct MessageEditor: View {
                 .font(.system(size: 14))
             }
             .padding(.horizontal, 15)
+            .padding(.vertical, 5)
             // 快捷 SystemPrompt
             HStack {
                 if let focusedPrompt = chatData.focusedPrompt {
