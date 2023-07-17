@@ -9,10 +9,10 @@ import OpenAI
 import SwiftUI
 
 struct Settings: View {
-    @State private var gptModel: Model = UserDefaults.standard.gptModel
-    @State private var contextMessageCount: Int = UserDefaults.standard.contextMessageCount
-    @State private var apiToken: String = UserDefaults.standard.apiToken
-
+    @AppStorage("gptModel") private var gptModel: Model = UserDefaults.standard.gptModel
+    @AppStorage("contextMessageCount") private var contextMessageCount: Int = UserDefaults.standard.contextMessageCount
+    @AppStorage("apiToken") private var apiToken: String = UserDefaults.standard.apiToken
+    @AppStorage("shortcut") private var shortcut: String = UserDefaults.standard.appShortcu
     private let availableModels: [Model] = [.gpt3_5Turbo, .gpt3_5Turbo_16k, .gpt4, .gpt4_32k]
 
     class APIKeyFormatter: Formatter {
@@ -37,44 +37,46 @@ struct Settings: View {
             guard apiKey.count >= 15 else { return apiKey }
             let startIndex = apiKey.index(apiKey.startIndex, offsetBy: 10)
             let endIndex = apiKey.index(apiKey.endIndex, offsetBy: -5)
-            let encryptedPart = "..."
-//            let encryptedPart = String(repeating: "*", count: apiKey.count - 10)
+            #if os(iOS)
+                let encryptedPart = "..."
+            #elseif os(macOS)
+                let encryptedPart = String(repeating: "*", count: apiKey.count - 10)
+            #endif
             return apiKey.replacingCharacters(in: startIndex ..< endIndex, with: encryptedPart)
         }
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
-//                Section("Display") {
-//                    Picker("Font Size", selection: $contextMessageCount) {
-//                        ForEach(10 ..< 28, id: \.self) { count in
-//                            Text(String(count))
-//                        }
-//                    }
-//                }
                 Section("Chat") {
-                    Picker("Model", selection: $gptModel) {
-                        ForEach(availableModels, id: \.self) { model in
-                            Text(verbatim: model)
-                        }
-                    }
                     HStack {
-                        Text("API Key")
+                        #if os(iOS)
+                            Text("API Key")
+                        #endif
                         TextField(
-                            "Input Your Open AI API Key",
+                            "API Key",
                             value: $apiToken,
                             formatter: APIKeyFormatter()
                         )
+                        #if os(iOS)
                         .foregroundColor(Color("PlaceholderColor"))
                         .multilineTextAlignment(.trailing)
-                        if !apiToken.isEmpty {
-                            Image(systemName: "xmark.circle")
-                                .foregroundColor(Color("PlaceholderColor"))
-                                .font(.system(size: 12))
-                                .onTapGesture {
-                                    apiToken = ""
-                                }
+                        #endif
+                        #if os(iOS)
+                            if !apiToken.isEmpty {
+                                Image(systemName: "xmark.circle")
+                                    .foregroundColor(Color("PlaceholderColor"))
+                                    .font(.system(size: 12))
+                                    .onTapGesture {
+                                        apiToken = ""
+                                    }
+                            }
+                        #endif
+                    }
+                    Picker("Model", selection: $gptModel) {
+                        ForEach(availableModels, id: \.self) { model in
+                            Text(verbatim: model)
                         }
                     }
                     Picker("Context Messages", selection: $contextMessageCount) {
@@ -83,7 +85,38 @@ struct Settings: View {
                         }
                     }
                 }
+
+                Section("System") {
+                    HStack {
+                        #if os(iOS)
+                            Text("Shortcut")
+                        #endif
+                        TextField(
+                            "Shortcut Key",
+                            text: $shortcut
+                        )
+                        #if os(iOS)
+                        .foregroundColor(Color("PlaceholderColor"))
+                        .multilineTextAlignment(.trailing)
+                        #endif
+                        #if os(iOS)
+                            if !shortcut.isEmpty {
+                                Image(systemName: "xmark.circle")
+                                    .foregroundColor(Color("PlaceholderColor"))
+                                    .font(.system(size: 12))
+                                    .onTapGesture {
+                                        shortcut = ""
+                                    }
+                            }
+                        #endif
+                    }
+                }
+
+                Spacer()
             }
+            #if os(macOS)
+            .padding(20)
+            #endif
             .navigationTitle("Settings")
         }
     }

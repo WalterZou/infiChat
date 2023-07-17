@@ -16,6 +16,10 @@ extension UserDefaults {
         case conversationId
     }
 
+    enum ShortcutKey: String {
+        case appShortcut
+    }
+
     func getValue<T>(forKey key: UserDefaultsKeys) -> T? {
         return object(forKey: key.rawValue) as? T
     }
@@ -57,6 +61,15 @@ extension UserDefaults {
         }
         set {
             setValue(newValue, forKey: .conversationId)
+        }
+    }
+
+    var appShortcut: String {
+        get {
+            return string(forKey: ShortcutKey.appShortcut.rawValue) ?? "Cmd+Shift+A"
+        }
+        set {
+            set(newValue, forKey: ShortcutKey.appShortcut.rawValue)
         }
     }
 }
