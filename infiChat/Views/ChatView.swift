@@ -20,6 +20,9 @@ struct ChatView: View {
                 #if os(iOS)
                     ToolbarItem(placement: .automatic) {
                         Menu(content: {
+                            Button(action: { chatData.createNewConversation() }) {
+                                Label("New Chat", systemImage: "plus")
+                            }
                             NavigationLink {
                                 Prompts(chatData: chatData)
                             } label: {
@@ -30,13 +33,12 @@ struct ChatView: View {
                             } label: {
                                 Label("History", systemImage: "clock.arrow.circlepath")
                             }
-
-                            Button(action: {}) {
+                            NavigationLink {
+                                Settings()
+                            } label: {
                                 Label("Settings", systemImage: "gear")
                             }
-                            Button(action: { chatData.createNewConversation() }) {
-                                Label("New Chat", systemImage: "plus")
-                            }
+
                         }) {
                             Image(systemName: "ellipsis")
                                 .frame(width: 36, height: 36)
@@ -69,8 +71,10 @@ struct ChatView: View {
                         .help("History")
                     }
                     ToolbarItem {
-                        Button(action: {}) {
-                            Label("Settings", systemImage: "gearshape")
+                        NavigationLink {
+                            Settings()
+                        } label: {
+                            Label("Settings", systemImage: "gear")
                         }
                         .help("Settings")
                     }
