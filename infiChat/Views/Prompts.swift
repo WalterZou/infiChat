@@ -15,25 +15,18 @@ struct Prompts: View {
     @State private var promptContent = ""
     @State private var sheetTitle = "New Prompt"
 
-    func didDismiss() {}
-    func openSheet(_ prompt: Prompt? = nil) {
-        selectedPrompt = prompt
-        sheetTitle = (selectedPrompt != nil) ? "Edit Prompt" : "New Prompt"
-        isShowingSheet = true
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             #if os(iOS)
-            Button(action: { openSheet() }) {
-                Label("New Prompt", systemImage: "plus")
-            }
-            .frame(height: 40)
-            .frame(maxWidth: .infinity)
-            .background(Color("PageBGColor"))
-            .cornerRadius(20)
-            .padding(.top, 20)
-            .padding(.horizontal, 20)
+                Button(action: { openSheet() }) {
+                    Label("New Prompt", systemImage: "plus")
+                }
+                .frame(height: 40)
+                .frame(maxWidth: .infinity)
+                .background(Color("PageBGColor"))
+                .cornerRadius(20)
+                .padding(.top, 20)
+                .padding(.horizontal, 20)
 
             #endif
             List {
@@ -60,12 +53,17 @@ struct Prompts: View {
                         openSheet(prompt)
                     }
                 }
-                .onDelete { chatData.prompts.remove(atOffsets: $0) }
-                .onMove { chatData.prompts.move(fromOffsets: $0, toOffset: $1) }
+                .onDelete {
+                    chatData.prompts.remove(atOffsets: $0)
+                    savePromptsOrder()
+                }
+                .onMove {
+                    chatData.prompts.move(fromOffsets: $0, toOffset: $1)
+                    savePromptsOrder()
+                }
             }
             .sheet(
-                isPresented: $isShowingSheet,
-                onDismiss: didDismiss
+                isPresented: $isShowingSheet
             ) {
                 PromptEditView(
                     chatData: chatData,
@@ -75,21 +73,32 @@ struct Prompts: View {
 
             .toolbar {
                 #if os(iOS)
-                EditButton()
+                    EditButton()
                 #endif
 
                 #if os(macOS)
-                ToolbarItem {
-                    Button(action: { openSheet() }) {
-                        Label("New Prompt", systemImage: "plus")
+                    ToolbarItem {
+                        Button(action: { openSheet() }) {
+                            Label("New Prompt", systemImage: "plus")
+                        }
+                        .help("New Prompt")
                     }
-                    .help("New Prompt")
-                }
                 #endif
             }
         }
         .navigationTitle("Prompts")
         .background(Color("ContentBGColor"))
+    }
+
+    func openSheet(_ prompt: Prompt? = nil) {
+        selectedPrompt = prompt
+        sheetTitle = (selectedPrompt != nil) ? "Edit Prompt" : "New Prompt"
+        isShowingSheet = true
+    }
+
+    func savePromptsOrder() {
+        let promptsOrder = chatData.prompts.compactMap { $0.id }
+        UserDefaults.standard.promptsOrder = promptsOrder
     }
 }
 

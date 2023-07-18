@@ -89,15 +89,28 @@ public final class ChatData: ObservableObject {
 
     func fetchStoredPrompts() -> [Prompt] {
         let fetchRequest: NSFetchRequest<Prompt> = Prompt.fetchRequest()
-        let sortDescriptor = NSSortDescriptor(key: "name", ascending: true)
-        fetchRequest.sortDescriptors = [sortDescriptor]
+        var results: [Prompt] = []
+
         do {
-            let results = try viewContext.fetch(fetchRequest)
-            return results
+            results = try viewContext.fetch(fetchRequest)
         } catch {
-            print("Failed to fetch stored messages:", error)
+            print("Failed to fetch stored prompts:", error)
             return []
         }
+
+        let promptsOrder = UserDefaults.standard.promptsOrder
+        if !promptsOrder.isEmpty {
+            results.sort { prompt1, prompt2 -> Bool in
+                if let index1 = promptsOrder.firstIndex(where: { $0 == prompt1.id }),
+                   let index2 = promptsOrder.firstIndex(where: { $0 == prompt2.id })
+                {
+                    return index1 < index2
+                } else {
+                    return false
+                }
+            }
+        }
+        return results
     }
 
     private func deleteStoredMessages(from message: Message) {
