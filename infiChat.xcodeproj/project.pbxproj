@@ -21,13 +21,13 @@
 		D197E9082A6699FF00C9A55A /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D197E9072A6699FF00C9A55A /* KeyboardShortcuts */; };
 		D197E90E2A66A47D00C9A55A /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1C4BDE32A5516BD007C3123 /* AppKit.framework */; platformFilters = (macos, ); };
 		D197E9112A66A48000C9A55A /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D15B38C02A49A05700B43975 /* UIKit.framework */; platformFilter = ios; };
+		D197E9142A66AA1F00C9A55A /* UserDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = D197E9132A66AA1F00C9A55A /* UserDefaults.swift */; };
 		D1C165C62A5FDF8900D84B6B /* OpenAI in Frameworks */ = {isa = PBXBuildFile; productRef = D1C165C52A5FDF8900D84B6B /* OpenAI */; };
 		D1CEB7F92A5CF10D000D4052 /* Prompts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7F82A5CF10D000D4052 /* Prompts.swift */; };
 		D1CEB7FB2A5CF1F3000D4052 /* PromptEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7FA2A5CF1F3000D4052 /* PromptEditView.swift */; };
 		D1CEB7FD2A5E8C95000D4052 /* ChatHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7FC2A5E8C95000D4052 /* ChatHistory.swift */; };
 		D1D5EE372A4307A800D3AE5B /* ChatData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D5EE362A4307A800D3AE5B /* ChatData.swift */; };
 		D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */ = {isa = PBXBuildFile; productRef = D1D9362C2A5FDC1700981EB2 /* MarkdownView */; };
-		D1DE14882A4C317F00909CD6 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DE14872A4C317F00909CD6 /* Constants.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -59,12 +59,12 @@
 		D195489F2A3C066F00B22865 /* infiChat.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = infiChat.entitlements; sourceTree = "<group>"; };
 		D19548A12A3C066F00B22865 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		D197E9092A669BFA00C9A55A /* Carbon.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
+		D197E9132A66AA1F00C9A55A /* UserDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaults.swift; sourceTree = "<group>"; };
 		D1C4BDE32A5516BD007C3123 /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
 		D1CEB7F82A5CF10D000D4052 /* Prompts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prompts.swift; sourceTree = "<group>"; };
 		D1CEB7FA2A5CF1F3000D4052 /* PromptEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptEditView.swift; sourceTree = "<group>"; };
 		D1CEB7FC2A5E8C95000D4052 /* ChatHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatHistory.swift; sourceTree = "<group>"; };
 		D1D5EE362A4307A800D3AE5B /* ChatData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatData.swift; sourceTree = "<group>"; };
-		D1DE14872A4C317F00909CD6 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -161,7 +161,7 @@
 			isa = PBXGroup;
 			children = (
 				D1D5EE362A4307A800D3AE5B /* ChatData.swift */,
-				D1DE14872A4C317F00909CD6 /* Constants.swift */,
+				D197E9132A66AA1F00C9A55A /* UserDefaults.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -257,9 +257,9 @@
 				D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */,
 				D1CEB7FD2A5E8C95000D4052 /* ChatHistory.swift in Sources */,
 				D1CEB7FB2A5CF1F3000D4052 /* PromptEditView.swift in Sources */,
-				D1DE14882A4C317F00909CD6 /* Constants.swift in Sources */,
 				D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */,
 				D18F9B6D2A3C622900A96209 /* MessageItem.swift in Sources */,
+				D197E9142A66AA1F00C9A55A /* UserDefaults.swift in Sources */,
 				D19548972A3C066C00B22865 /* Persistence.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
