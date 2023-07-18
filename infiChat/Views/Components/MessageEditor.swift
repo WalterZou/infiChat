@@ -41,18 +41,17 @@ struct MessageEditor: View {
                         .onChange(of: chatData.typingMessage) { _ in
                             focusedField = .textEditor
                         }
-
-                    Button(action: {
-                        chatData.typingMessage = ""
-                    }, label: {
-                        Image(systemName: "xmark.circle")
-                    })
-                    .buttonStyle(.plain)
-                    .padding(3)
-                    .foregroundColor(Color("SecondaryFGColor").opacity(0.6))
-                    .background(Color("TextEditorBGColor"))
-                    .disabled(chatData.typingMessage.isEmpty)
-
+                    if !chatData.typingMessage.isEmpty {
+                        Button(action: {
+                            chatData.typingMessage = ""
+                        }, label: {
+                            Image(systemName: "xmark.circle")
+                        })
+                        .buttonStyle(.plain)
+                        .padding(3)
+                        .foregroundColor(Color("SecondaryFGColor").opacity(0.6))
+                        .background(Color("TextEditorBGColor"))
+                    }
                     if chatData.typingMessage.isEmpty {
                         TextField("Message", text: $chatData.typingMessage)
                             .accentColor(Color("PrimaryColor"))
@@ -109,11 +108,12 @@ struct MessageEditor: View {
                                 .padding(.horizontal, 10)
                                 .font(.system(size: 12))
                                 .frame(height: 26, alignment: .leading)
+                                .foregroundColor(Color("SecondaryFGColor"))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 13)
-                                        .stroke(Color("SecondaryFGColor").opacity(isDisabled() ? 0.3 : 1), lineWidth: 1)
+                                        .stroke(Color("SecondaryFGColor"), lineWidth: 1)
                                 )
-                                .disabled(isDisabled())
+                                .help("Click to quick submit, doubule-click to enter focus-mode")
                                 .onTapGesture(count: 2) {
                                     togglePromptMode(prompt)
                                 }
@@ -168,6 +168,7 @@ struct MessageEditor: View {
     }
 
     private func sendMessage(_ prompt: Prompt? = nil) {
+        guard !chatData.typingMessage.isEmpty else { return }
         Task {
             await chatData.fetchChatResult(chatData.typingMessage, prompt)
         }
