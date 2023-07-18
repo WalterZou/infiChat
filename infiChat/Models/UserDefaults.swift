@@ -14,10 +14,7 @@ extension UserDefaults {
         case gptModel
         case contextMessageCount
         case conversationId
-    }
-
-    enum ShortcutKey: String {
-        case appShortcut
+        case promptsOrder
     }
 
     func getValue<T>(forKey key: UserDefaultsKeys) -> T? {
@@ -64,12 +61,19 @@ extension UserDefaults {
         }
     }
 
-    var appShortcut: String {
+    var promptsOrder: [UUID] {
         get {
-            return string(forKey: ShortcutKey.appShortcut.rawValue) ?? "Cmd+Shift+A"
+            guard let data = data(forKey: UserDefaultsKeys.promptsOrder.rawValue),
+                  let promptsOrder = try? JSONDecoder().decode([UUID].self, from: data)
+            else {
+                return []
+            }
+            return promptsOrder
         }
         set {
-            set(newValue, forKey: ShortcutKey.appShortcut.rawValue)
+            if let data = try? JSONEncoder().encode(newValue) {
+                set(data, forKey: UserDefaultsKeys.promptsOrder.rawValue)
+            }
         }
     }
 }

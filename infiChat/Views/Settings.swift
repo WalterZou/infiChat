@@ -12,7 +12,9 @@ struct Settings: View {
     @AppStorage("gptModel") private var gptModel: Model = UserDefaults.standard.gptModel
     @AppStorage("contextMessageCount") private var contextMessageCount: Int = UserDefaults.standard.contextMessageCount
     @AppStorage("apiToken") private var apiToken: String = UserDefaults.standard.apiToken
-    @AppStorage("shortcut") private var shortcut: String = UserDefaults.standard.appShortcut
+
+    @State private var appShortcut = "CMD+A"
+
     private let availableModels: [Model] = [.gpt3_5Turbo, .gpt3_5Turbo_16k, .gpt4, .gpt4_32k]
 
     class APIKeyFormatter: Formatter {
@@ -91,7 +93,7 @@ struct Settings: View {
                     #if os(macOS)
                         TextField(
                             "Shortcut Key",
-                            text: $shortcut
+                            text: $appShortcut
                         )
                     #endif
                 }

@@ -18,7 +18,6 @@
 		D195489A2A3C066C00B22865 /* infiChat.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = D19548982A3C066C00B22865 /* infiChat.xcdatamodeld */; };
 		D195489E2A3C066F00B22865 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D195489D2A3C066F00B22865 /* Assets.xcassets */; };
 		D19548A22A3C066F00B22865 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D19548A12A3C066F00B22865 /* Preview Assets.xcassets */; };
-		D197E9082A6699FF00C9A55A /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D197E9072A6699FF00C9A55A /* KeyboardShortcuts */; };
 		D197E90E2A66A47D00C9A55A /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1C4BDE32A5516BD007C3123 /* AppKit.framework */; platformFilters = (macos, ); };
 		D197E9112A66A48000C9A55A /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D15B38C02A49A05700B43975 /* UIKit.framework */; platformFilter = ios; };
 		D197E9142A66AA1F00C9A55A /* UserDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = D197E9132A66AA1F00C9A55A /* UserDefaults.swift */; };
@@ -72,7 +71,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D197E9082A6699FF00C9A55A /* KeyboardShortcuts in Frameworks */,
 				D197E90E2A66A47D00C9A55A /* AppKit.framework in Frameworks */,
 				D1C165C62A5FDF8900D84B6B /* OpenAI in Frameworks */,
 				D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */,
@@ -186,7 +184,6 @@
 			packageProductDependencies = (
 				D1D9362C2A5FDC1700981EB2 /* MarkdownView */,
 				D1C165C52A5FDF8900D84B6B /* OpenAI */,
-				D197E9072A6699FF00C9A55A /* KeyboardShortcuts */,
 			);
 			productName = infiChat;
 			productReference = D19548912A3C066C00B22865 /* infiChat.app */;
@@ -219,7 +216,6 @@
 			packageReferences = (
 				D1D9362B2A5FDC1700981EB2 /* XCRemoteSwiftPackageReference "MarkdownView" */,
 				D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */,
-				D197E9062A6699FF00C9A55A /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
 			);
 			productRefGroup = D19548922A3C066C00B22865 /* Products */;
 			projectDirPath = "";
@@ -486,14 +482,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		D197E9062A6699FF00C9A55A /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
-			};
-		};
 		D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/MacPaw/OpenAI";
@@ -513,11 +501,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		D197E9072A6699FF00C9A55A /* KeyboardShortcuts */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = D197E9062A6699FF00C9A55A /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
-			productName = KeyboardShortcuts;
-		};
 		D1C165C52A5FDF8900D84B6B /* OpenAI */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */;
