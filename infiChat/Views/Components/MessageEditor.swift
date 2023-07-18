@@ -99,12 +99,9 @@ struct MessageEditor: View {
                     ScrollView([.horizontal]) {
                         HStack(spacing: 10) {
                             ForEach(chatData.prompts) { prompt in
-                                Button(action: {
-                                    sendMessage(prompt)
-                                }) {
+                                HStack {
                                     Text(prompt.name ?? "")
                                 }
-                                .buttonStyle(.plain)
                                 .padding(.horizontal, 10)
                                 .font(.system(size: 12))
                                 .frame(height: 26, alignment: .leading)
@@ -113,10 +110,15 @@ struct MessageEditor: View {
                                     RoundedRectangle(cornerRadius: 13)
                                         .stroke(Color("SecondaryFGColor"), lineWidth: 1)
                                 )
-                                .help("Click to quick submit, doubule-click to enter focus-mode")
-                                .onTapGesture(count: 2) {
-                                    togglePromptMode(prompt)
+                                .onTapGesture {
+                                    sendMessage(prompt)
                                 }
+                                .simultaneousGesture(
+                                    TapGesture(count: 2)
+                                        .onEnded {
+                                            togglePromptMode(prompt)
+                                        }
+                                )
                                 .onLongPressGesture {
                                     togglePromptMode(prompt)
                                 }
