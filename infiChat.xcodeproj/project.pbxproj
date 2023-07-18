@@ -11,7 +11,6 @@
 		D11B4CF52A650B29007692F7 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11B4CF42A650B29007692F7 /* Settings.swift */; };
 		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
 		D11BB3C42A4BFDB50072D021 /* MessageList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C32A4BFDB50072D021 /* MessageList.swift */; };
-		D139E5982A49A3A000FF6C4B /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D15B38C02A49A05700B43975 /* UIKit.framework */; platformFilter = ios; };
 		D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B632A3C3F4E00A96209 /* ChatView.swift */; };
 		D18F9B6D2A3C622900A96209 /* MessageItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B6C2A3C622900A96209 /* MessageItem.swift */; };
 		D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19548942A3C066C00B22865 /* infiChatApp.swift */; };
@@ -19,14 +18,16 @@
 		D195489A2A3C066C00B22865 /* infiChat.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = D19548982A3C066C00B22865 /* infiChat.xcdatamodeld */; };
 		D195489E2A3C066F00B22865 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D195489D2A3C066F00B22865 /* Assets.xcassets */; };
 		D19548A22A3C066F00B22865 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D19548A12A3C066F00B22865 /* Preview Assets.xcassets */; };
+		D197E9082A6699FF00C9A55A /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D197E9072A6699FF00C9A55A /* KeyboardShortcuts */; };
+		D197E90E2A66A47D00C9A55A /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1C4BDE32A5516BD007C3123 /* AppKit.framework */; platformFilters = (macos, ); };
+		D197E9112A66A48000C9A55A /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D15B38C02A49A05700B43975 /* UIKit.framework */; platformFilter = ios; };
 		D1C165C62A5FDF8900D84B6B /* OpenAI in Frameworks */ = {isa = PBXBuildFile; productRef = D1C165C52A5FDF8900D84B6B /* OpenAI */; };
-		D1C4BDE42A5516BD007C3123 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1C4BDE32A5516BD007C3123 /* AppKit.framework */; platformFilters = (macos, ); };
 		D1CEB7F92A5CF10D000D4052 /* Prompts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7F82A5CF10D000D4052 /* Prompts.swift */; };
 		D1CEB7FB2A5CF1F3000D4052 /* PromptEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7FA2A5CF1F3000D4052 /* PromptEditView.swift */; };
 		D1CEB7FD2A5E8C95000D4052 /* ChatHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7FC2A5E8C95000D4052 /* ChatHistory.swift */; };
 		D1D5EE372A4307A800D3AE5B /* ChatData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D5EE362A4307A800D3AE5B /* ChatData.swift */; };
 		D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */ = {isa = PBXBuildFile; productRef = D1D9362C2A5FDC1700981EB2 /* MarkdownView */; };
-		D1DE14882A4C317F00909CD6 /* UserDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DE14872A4C317F00909CD6 /* UserDefaults.swift */; };
+		D1DE14882A4C317F00909CD6 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DE14872A4C317F00909CD6 /* Constants.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -57,12 +58,13 @@
 		D195489D2A3C066F00B22865 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D195489F2A3C066F00B22865 /* infiChat.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = infiChat.entitlements; sourceTree = "<group>"; };
 		D19548A12A3C066F00B22865 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		D197E9092A669BFA00C9A55A /* Carbon.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
 		D1C4BDE32A5516BD007C3123 /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
 		D1CEB7F82A5CF10D000D4052 /* Prompts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prompts.swift; sourceTree = "<group>"; };
 		D1CEB7FA2A5CF1F3000D4052 /* PromptEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptEditView.swift; sourceTree = "<group>"; };
 		D1CEB7FC2A5E8C95000D4052 /* ChatHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatHistory.swift; sourceTree = "<group>"; };
 		D1D5EE362A4307A800D3AE5B /* ChatData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatData.swift; sourceTree = "<group>"; };
-		D1DE14872A4C317F00909CD6 /* UserDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaults.swift; sourceTree = "<group>"; };
+		D1DE14872A4C317F00909CD6 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -70,10 +72,11 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D1C4BDE42A5516BD007C3123 /* AppKit.framework in Frameworks */,
-				D139E5982A49A3A000FF6C4B /* UIKit.framework in Frameworks */,
+				D197E9082A6699FF00C9A55A /* KeyboardShortcuts in Frameworks */,
+				D197E90E2A66A47D00C9A55A /* AppKit.framework in Frameworks */,
 				D1C165C62A5FDF8900D84B6B /* OpenAI in Frameworks */,
 				D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */,
+				D197E9112A66A48000C9A55A /* UIKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -83,6 +86,7 @@
 		D15B38BF2A49A05600B43975 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				D197E9092A669BFA00C9A55A /* Carbon.framework */,
 				D1C4BDE32A5516BD007C3123 /* AppKit.framework */,
 				D15B38C02A49A05700B43975 /* UIKit.framework */,
 			);
@@ -157,7 +161,7 @@
 			isa = PBXGroup;
 			children = (
 				D1D5EE362A4307A800D3AE5B /* ChatData.swift */,
-				D1DE14872A4C317F00909CD6 /* UserDefaults.swift */,
+				D1DE14872A4C317F00909CD6 /* Constants.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -182,6 +186,7 @@
 			packageProductDependencies = (
 				D1D9362C2A5FDC1700981EB2 /* MarkdownView */,
 				D1C165C52A5FDF8900D84B6B /* OpenAI */,
+				D197E9072A6699FF00C9A55A /* KeyboardShortcuts */,
 			);
 			productName = infiChat;
 			productReference = D19548912A3C066C00B22865 /* infiChat.app */;
@@ -214,6 +219,7 @@
 			packageReferences = (
 				D1D9362B2A5FDC1700981EB2 /* XCRemoteSwiftPackageReference "MarkdownView" */,
 				D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */,
+				D197E9062A6699FF00C9A55A /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
 			);
 			productRefGroup = D19548922A3C066C00B22865 /* Products */;
 			projectDirPath = "";
@@ -251,7 +257,7 @@
 				D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */,
 				D1CEB7FD2A5E8C95000D4052 /* ChatHistory.swift in Sources */,
 				D1CEB7FB2A5CF1F3000D4052 /* PromptEditView.swift in Sources */,
-				D1DE14882A4C317F00909CD6 /* UserDefaults.swift in Sources */,
+				D1DE14882A4C317F00909CD6 /* Constants.swift in Sources */,
 				D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */,
 				D18F9B6D2A3C622900A96209 /* MessageItem.swift in Sources */,
 				D19548972A3C066C00B22865 /* Persistence.swift in Sources */,
@@ -375,7 +381,6 @@
 		D19548A62A3C066F00B22865 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = infiChat/infiChat.entitlements;
@@ -385,9 +390,10 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"infiChat/Preview Content\"";
 				DEVELOPMENT_TEAM = VCS8V6QQ74;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = infiChat;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -403,6 +409,7 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
 				MARKETING_VERSION = 1.0;
+				NEW_SETTING = "";
 				PRODUCT_BUNDLE_IDENTIFIER = WalterZou.infiChat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -416,7 +423,6 @@
 		D19548A72A3C066F00B22865 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = infiChat/infiChat.entitlements;
@@ -426,9 +432,10 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"infiChat/Preview Content\"";
 				DEVELOPMENT_TEAM = VCS8V6QQ74;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = infiChat;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -444,6 +451,7 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
 				MARKETING_VERSION = 1.0;
+				NEW_SETTING = "";
 				PRODUCT_BUNDLE_IDENTIFIER = WalterZou.infiChat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -478,6 +486,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		D197E9062A6699FF00C9A55A /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
 		D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/MacPaw/OpenAI";
@@ -497,6 +513,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		D197E9072A6699FF00C9A55A /* KeyboardShortcuts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D197E9062A6699FF00C9A55A /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
+			productName = KeyboardShortcuts;
+		};
 		D1C165C52A5FDF8900D84B6B /* OpenAI */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */;

@@ -12,14 +12,15 @@ struct Settings: View {
     @AppStorage("gptModel") private var gptModel: Model = UserDefaults.standard.gptModel
     @AppStorage("contextMessageCount") private var contextMessageCount: Int = UserDefaults.standard.contextMessageCount
     @AppStorage("apiToken") private var apiToken: String = UserDefaults.standard.apiToken
-    @AppStorage("shortcut") private var shortcut: String = UserDefaults.standard.appShortcu
+    @AppStorage("shortcut") private var shortcut: String = UserDefaults.standard.appShortcut
     private let availableModels: [Model] = [.gpt3_5Turbo, .gpt3_5Turbo_16k, .gpt4, .gpt4_32k]
 
     class APIKeyFormatter: Formatter {
-        override func getObjectValue(_ obj: AutoreleasingUnsafeMutablePointer<AnyObject?>?,
-                                     for string: String,
-                                     errorDescription _: AutoreleasingUnsafeMutablePointer<NSString?>?) -> Bool
-        {
+        override func getObjectValue(
+            _ obj: AutoreleasingUnsafeMutablePointer<AnyObject?>?,
+            for string: String,
+            errorDescription _: AutoreleasingUnsafeMutablePointer<NSString?>?
+        ) -> Bool {
             obj?.pointee = string as AnyObject
             return true
         }
@@ -87,32 +88,16 @@ struct Settings: View {
                 }
 
                 Section("System") {
-                    HStack {
-                        #if os(iOS)
-                            Text("Shortcut")
-                        #endif
+                    #if os(macOS)
                         TextField(
                             "Shortcut Key",
                             text: $shortcut
                         )
-                        #if os(iOS)
-                        .foregroundColor(Color("PlaceholderColor"))
-                        .multilineTextAlignment(.trailing)
-                        #endif
-                        #if os(iOS)
-                            if !shortcut.isEmpty {
-                                Image(systemName: "xmark.circle")
-                                    .foregroundColor(Color("PlaceholderColor"))
-                                    .font(.system(size: 12))
-                                    .onTapGesture {
-                                        shortcut = ""
-                                    }
-                            }
-                        #endif
-                    }
+                    #endif
                 }
-
-                Spacer()
+                #if os(macOS)
+                    Spacer()
+                #endif
             }
             #if os(macOS)
             .padding(20)
