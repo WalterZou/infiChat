@@ -8,17 +8,7 @@
 import SwiftUI
 #if os(macOS)
     import AppKit
-
-    class AppDelegate: NSObject, NSApplicationDelegate {
-        var chatData: ChatData?
-        func applicationDidBecomeActive(_: Notification) {
-            let pasteBoard = NSPasteboard.general
-            if let clipboardString = pasteBoard.string(forType: .string) {
-                chatData?.typingMessage = clipboardString
-                pasteBoard.clearContents()
-            }
-        }
-    }
+    import HotKey
 #endif
 
 @main
@@ -27,7 +17,19 @@ struct infiChatApp: App {
     @ObservedObject var chatData = ChatData()
 
     #if os(macOS)
-        let appDelegate = AppDelegate()
+        let hotKey: HotKey
+        init() {
+            hotKey = HotKey(key: .space, modifiers: [.command, .option])
+            hotKey.keyDownHandler = { [chatData] in
+                NSApplication.shared.activate(ignoringOtherApps: true)
+                let pasteBoard = NSPasteboard.general
+                if let clipboardString = pasteBoard.string(forType: .string) {
+                    chatData.typingMessage = clipboardString
+                    pasteBoard.clearContents()
+                }
+            }
+        }
+
     #endif
 
     var body: some Scene {
@@ -35,12 +37,7 @@ struct infiChatApp: App {
             ChatView()
                 .environmentObject(chatData)
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
-                .onAppear {
-                    #if os(macOS)
-                        NSApplication.shared.delegate = appDelegate
-                        appDelegate.chatData = chatData
-                    #endif
-                }
+                .onAppear {}
         }
     }
 }

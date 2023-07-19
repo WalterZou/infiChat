@@ -13,8 +13,6 @@ struct Settings: View {
     @AppStorage("contextMessageCount") private var contextMessageCount: Int = UserDefaults.standard.contextMessageCount
     @AppStorage("apiToken") private var apiToken: String = UserDefaults.standard.apiToken
 
-    @State private var appShortcut = "CMD+A"
-
     private let availableModels: [Model] = [.gpt3_5Turbo, .gpt3_5Turbo_16k, .gpt4, .gpt4_32k]
 
     var body: some View {
@@ -23,7 +21,7 @@ struct Settings: View {
                 Section("Chat") {
                     HStack {
                         #if os(iOS)
-                            Text("API Key")
+                        Text("API Key")
                         #endif
                         TextField(
                             "API Key",
@@ -34,14 +32,14 @@ struct Settings: View {
                         .multilineTextAlignment(.trailing)
                         #endif
                         #if os(iOS)
-                            if !apiToken.isEmpty {
-                                Image(systemName: "xmark.circle")
-                                    .foregroundColor(Color("PlaceholderColor"))
-                                    .font(.system(size: 12))
-                                    .onTapGesture {
-                                        apiToken = ""
-                                    }
-                            }
+                        if !apiToken.isEmpty {
+                            Image(systemName: "xmark.circle")
+                                .foregroundColor(Color("PlaceholderColor"))
+                                .font(.system(size: 12))
+                                .onTapGesture {
+                                    apiToken = ""
+                                }
+                        }
                         #endif
                     }
                     Picker("Model", selection: $gptModel) {
@@ -58,14 +56,11 @@ struct Settings: View {
 
                 Section("System") {
                     #if os(macOS)
-                        TextField(
-                            "Shortcut Key",
-                            text: $appShortcut
-                        )
+//                        KeyboardShortcuts.Recorder("Switch to infiChat:", name: .activeApp)
                     #endif
                 }
                 #if os(macOS)
-                    Spacer()
+                Spacer()
                 #endif
             }
             #if os(macOS)
