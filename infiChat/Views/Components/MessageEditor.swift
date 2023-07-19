@@ -12,7 +12,7 @@ import SwiftUI
 #endif
 
 struct MessageEditor: View {
-    @StateObject var chatData: ChatData
+    @EnvironmentObject var chatData: ChatData
     @FocusState private var focusedField: Field?
     @SceneStorage("shortcutTipHasShowed") private var shortcutTipHasShowed = false
 
@@ -72,6 +72,7 @@ struct MessageEditor: View {
             }
             .padding(.horizontal, 15)
             .padding(.vertical, 5)
+
             // 快捷 SystemPrompt
             HStack {
                 if let focusedPrompt = chatData.focusedPrompt {
@@ -91,7 +92,7 @@ struct MessageEditor: View {
                     Spacer()
                 } else {
                     NavigationLink {
-                        Prompts(chatData: chatData)
+                        Prompts()
                     } label: {
                         Image(systemName: "sparkles")
                             .foregroundColor(Color("SecondaryFGColor"))

@@ -30,15 +30,15 @@ struct PersistenceController {
         // 添加 Prompts 测试数据
 
         [
-            ["翻译", "请将下面内容进行翻译位中文"],
-            ["总结", "请用中文总结下面内容"],
-            ["Swift", "你是一个 Swift 开发大师，请用中文回答下面关于 Swift 开发相关的问题"],
-            ["小红书", "请将下面的内容用小红书风格的风格改写"]
+            ["DA4BA7AB-60DA-40BA-8ABA-9B6897795409", "翻译", "请将下面内容进行翻译位中文"],
+            ["774F1D4B-2E8B-4CAE-84F4-B5396DD5D1F2", "总结", "请用中文总结下面内容"],
+            ["E0D0A7D8-88A7-464A-8B1D-EDC96DE1EE5C", "Swift", "你是一个 Swift 开发大师，请用中文回答下面关于 Swift 开发相关的问题"],
+            ["F6EE03C5-3CFB-4DDE-BAA6-034D6D53B4DE", "小红书", "请将下面的内容用小红书风格的风格改写"]
         ].forEach { item in
             let prompt = Prompt(context: viewContext)
-            prompt.id = UUID()
-            prompt.content = item[1]
-            prompt.name = item[0]
+            prompt.id = UUID(uuidString: item[0])
+            prompt.content = item[2]
+            prompt.name = item[1]
         }
 
         conversation.addToMessages(userMessage)

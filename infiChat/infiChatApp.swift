@@ -11,7 +11,7 @@ import SwiftUI
 
     class AppDelegate: NSObject, NSApplicationDelegate {
         var chatData: ChatData?
-        func applicationDidBecomeActive(_ notification: Notification) {
+        func applicationDidBecomeActive(_: Notification) {
             let pasteBoard = NSPasteboard.general
             if let clipboardString = pasteBoard.string(forType: .string) {
                 chatData?.typingMessage = clipboardString
@@ -24,17 +24,16 @@ import SwiftUI
 @main
 struct infiChatApp: App {
     let persistenceController = PersistenceController.shared
-    @StateObject var chatData = ChatData()
+    @ObservedObject var chatData = ChatData()
+
     #if os(macOS)
         let appDelegate = AppDelegate()
-
-        init() {
-            appDelegate.chatData = chatData
-        }
     #endif
+
     var body: some Scene {
         WindowGroup {
-            ChatView(chatData: chatData)
+            ChatView()
+                .environmentObject(chatData)
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 .onAppear {
                     #if os(macOS)

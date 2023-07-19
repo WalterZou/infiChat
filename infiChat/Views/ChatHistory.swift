@@ -16,7 +16,7 @@ struct ConversationItem: Equatable, Identifiable {
 }
 
 struct ChatHistory: View {
-    @ObservedObject var chatData: ChatData
+    @EnvironmentObject var chatData: ChatData
     @State var conversations: [ConversationItem] = []
     @State var toDeletedConversationId: UUID?
     @State var isShowingDialog = false
@@ -129,8 +129,7 @@ struct ChatHistory: View {
 }
 
 struct ConversationsView_Previews: PreviewProvider {
-    static var chatData = ChatData()
     static var previews: some View {
-        ChatHistory(chatData: chatData).previewDevice("iPhone 14 Pro Max")
+        ChatHistory().environmentObject(ChatData()).previewDevice("iPhone 14 Pro Max")
     }
 }
