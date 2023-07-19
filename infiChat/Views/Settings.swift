@@ -17,38 +17,6 @@ struct Settings: View {
 
     private let availableModels: [Model] = [.gpt3_5Turbo, .gpt3_5Turbo_16k, .gpt4, .gpt4_32k]
 
-    class APIKeyFormatter: Formatter {
-        override func getObjectValue(
-            _ obj: AutoreleasingUnsafeMutablePointer<AnyObject?>?,
-            for string: String,
-            errorDescription _: AutoreleasingUnsafeMutablePointer<NSString?>?
-        ) -> Bool {
-            obj?.pointee = string as AnyObject
-            return true
-        }
-
-        override func string(for obj: Any?) -> String? {
-            guard let apiKey = obj as? String else { return nil }
-            return formatAPIKey(apiKey)
-        }
-
-        override func editingString(for obj: Any) -> String? {
-            return obj as? String
-        }
-
-        private func formatAPIKey(_ apiKey: String) -> String {
-            guard apiKey.count >= 15 else { return apiKey }
-            let startIndex = apiKey.index(apiKey.startIndex, offsetBy: 10)
-            let endIndex = apiKey.index(apiKey.endIndex, offsetBy: -5)
-            #if os(iOS)
-                let encryptedPart = "..."
-            #elseif os(macOS)
-                let encryptedPart = String(repeating: "*", count: apiKey.count - 10)
-            #endif
-            return apiKey.replacingCharacters(in: startIndex ..< endIndex, with: encryptedPart)
-        }
-    }
-
     var body: some View {
         NavigationStack {
             Form {
@@ -59,8 +27,7 @@ struct Settings: View {
                         #endif
                         TextField(
                             "API Key",
-                            value: $apiToken,
-                            formatter: APIKeyFormatter()
+                            text: $apiToken
                         )
                         #if os(iOS)
                         .foregroundColor(Color("PlaceholderColor"))

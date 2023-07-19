@@ -14,6 +14,7 @@ import SwiftUI
 struct MessageEditor: View {
     @StateObject var chatData: ChatData
     @FocusState private var focusedField: Field?
+    @SceneStorage("shortcutTipHasShowed") private var shortcutTipHasShowed = false
 
     enum Field {
         case textEditor
@@ -33,7 +34,6 @@ struct MessageEditor: View {
                         .frame(maxHeight: 400)
                         .fixedSize(horizontal: false, vertical: true)
                         .focused($focusedField, equals: .textEditor)
-
                         .onAppear {
                             focusedField = .textEditor
                             setupKeyDownEvent()
