@@ -14,7 +14,7 @@ import SwiftUI
 struct MessageEditor: View {
     @EnvironmentObject var chatData: ChatData
     @FocusState private var focusedField: Field?
-    @SceneStorage("shortcutTipHasShowed") private var shortcutTipHasShowed = false
+    @AppStorage("apiToken") var apiToken = UserDefaults.standard.apiToken
 
     enum Field {
         case textEditor
@@ -23,6 +23,18 @@ struct MessageEditor: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if apiToken.isEmpty {
+                NavigationLink {
+                    Settings()
+                } label: {
+                    HStack {
+                        Text("Set your API key first")
+                        Image(systemName: "chevron.right.circle")
+                    }
+                    .foregroundColor(Color("PrimaryColor"))
+                    .frame(minHeight: 40)
+                }
+            }
             HStack {
                 ZStack(alignment: .trailing) {
                     TextEditor(text: $chatData.typingMessage)
@@ -34,6 +46,7 @@ struct MessageEditor: View {
                         .frame(maxHeight: 400)
                         .fixedSize(horizontal: false, vertical: true)
                         .focused($focusedField, equals: .textEditor)
+
                         .onAppear {
                             focusedField = .textEditor
                             setupKeyDownEvent()
@@ -41,6 +54,7 @@ struct MessageEditor: View {
                         .onChange(of: chatData.typingMessage) { _ in
                             focusedField = .textEditor
                         }
+
                     if !chatData.typingMessage.isEmpty {
                         Button(action: {
                             chatData.typingMessage = ""
@@ -52,18 +66,19 @@ struct MessageEditor: View {
                         .foregroundColor(Color("SecondaryFGColor").opacity(0.6))
                         .background(Color("TextEditorBGColor"))
                     }
+
                     if chatData.typingMessage.isEmpty {
                         TextField("Message", text: $chatData.typingMessage)
                             .accentColor(Color("PrimaryColor"))
                             .textFieldStyle(.plain)
                             .padding(.leading, 5)
+                            .disabled(apiToken.isEmpty)
                             .focused($focusedField, equals: .placeholder)
                             .onAppear {
                                 focusedField = .placeholder
                             }
                     }
                 }
-
                 .padding(.horizontal, 15)
                 .frame(minHeight: 40)
                 .background(Color("TextEditorBGColor"))
@@ -126,6 +141,7 @@ struct MessageEditor: View {
                             }
                         }
                     }
+                    .scrollIndicators(.never)
                 }
                 // 提交按钮
                 VStack {
