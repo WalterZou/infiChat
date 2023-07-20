@@ -12,8 +12,19 @@ struct Settings: View {
     @AppStorage("gptModel") private var gptModel: Model = UserDefaults.standard.gptModel
     @AppStorage("contextMessageCount") private var contextMessageCount: Int = UserDefaults.standard.contextMessageCount
     @AppStorage("apiToken") private var apiToken: String = UserDefaults.standard.apiToken
-
-    private let availableModels: [Model] = [.gpt3_5Turbo, .gpt3_5Turbo_16k, .gpt4, .gpt4_32k]
+    @State private var hotKey: String = "Command+Option+Space"
+    private let availableModels: [Model] = [
+        .gpt3_5Turbo,
+        .gpt3_5Turbo_16k,
+        .gpt4,
+        .gpt4_32k,
+    ]
+    private let avalableHotKeys: [String] = [
+        "Command+Option+Space",
+        "Command+Shift+Space",
+        "Command+Space",
+        "Option+Space",
+    ]
 
     var body: some View {
         NavigationStack {
@@ -21,50 +32,65 @@ struct Settings: View {
                 Section("Chat") {
                     HStack {
                         #if os(iOS)
-                        Text("API Key")
+                        Label("API Key", systemImage: "key.viewfinder")
+                        TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
+                            .foregroundColor(Color("PlaceholderColor"))
+                            .multilineTextAlignment(.trailing)
                         #endif
-                        TextField(
-                            "API Key",
-                            text: $apiToken
-                        )
-                        #if os(iOS)
-                        .foregroundColor(Color("PlaceholderColor"))
-                        .multilineTextAlignment(.trailing)
+                        #if os(macOS)
+                        TextField(text: $apiToken, label: {
+                            Label("API Key", systemImage: "key.viewfinder")
+                        }).textFieldStyle(.roundedBorder)
                         #endif
-                        #if os(iOS)
-                        if !apiToken.isEmpty {
+                        if apiToken.isEmpty {
+                            Image(systemName: "exclamationmark.circle.fill")
+                                .foregroundColor(.red)
+                                .font(.system(size: 16))
+                        } else {
                             Image(systemName: "xmark.circle")
-                                .foregroundColor(Color("PlaceholderColor"))
+                                .foregroundColor(Color("SecondaryFGColor"))
                                 .font(.system(size: 12))
                                 .onTapGesture {
                                     apiToken = ""
                                 }
                         }
-                        #endif
                     }
-                    Picker("Model", selection: $gptModel) {
-                        ForEach(availableModels, id: \.self) { model in
-                            Text(verbatim: model)
+                    HStack {
+                        Picker(selection: $gptModel) {
+                            ForEach(availableModels, id: \.self) { model in
+                                Text(verbatim: model)
+                            }
+                        } label: {
+                            Label("Model", systemImage: "cube.transparent")
                         }
                     }
-                    Picker("Context Messages", selection: $contextMessageCount) {
-                        ForEach(0 ..< 101, id: \.self) { count in
-                            Text(String(count))
+                    HStack {
+                        Picker(selection: $contextMessageCount) {
+                            ForEach(0 ..< 51, id: \.self) { count in
+                                Text(String(count))
+                            }
+                        } label: {
+                            Label("Memory", systemImage: "brain.head.profile")
                         }
                     }
                 }
 
-                Section("System") {
-                    #if os(macOS)
-//                        KeyboardShortcuts.Recorder("Switch to infiChat:", name: .activeApp)
-                    #endif
-                }
                 #if os(macOS)
+                Spacer().frame(height: 30)
+                Section("System") {
+                    Picker(selection: $hotKey, content: {
+                        ForEach(avalableHotKeys, id: \.self) { hotkey in
+                            Text(hotkey)
+                        }
+                    }, label: {
+                        Label("Hotkey", systemImage: "keyboard")
+                    })
+                }
                 Spacer()
                 #endif
             }
             #if os(macOS)
-            .padding(20)
+            .padding(30)
             #endif
             .navigationTitle("Settings")
         }
