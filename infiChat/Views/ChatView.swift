@@ -5,7 +5,6 @@
 //  Created by Walter on 2023/6/16.
 //
 import AxisSheet
-import PanModal
 import SwiftUI
 
 struct ChatView: View {
