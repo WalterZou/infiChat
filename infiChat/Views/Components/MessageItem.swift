@@ -46,7 +46,8 @@ struct MessageItem: View {
                 }
             }
             .padding(10)
-            .background(self.getBackground())
+            .background(Color(isAssitant() ? "MsgBGColor" : "PrimaryColor"))
+            .cornerRadius(tl: isAssitant() ? 0 : 10, tr: isAssitant() ? 10 : 0, bl: 10, br: 10)
             .contextMenu {
                 if self.isAssitant() {
                     Button {
@@ -107,18 +108,9 @@ struct MessageItem: View {
         return isAssitant() ? .leading : .trailing
     }
 
-    private func getBackground() -> RoundedCorners {
-        let color = Color(isAssitant() ? "MsgBGColor" : "PrimaryColor")
-        let tr = isAssitant() ? 10 : 0
-        let tl = isAssitant() ? 0 : 10
-        return RoundedCorners(color: color, tl: CGFloat(tl), tr: CGFloat(tr), bl: 10, br: 10)
-    }
-
     private func regenerateAssitantMessage() {
         Task {
             await self.chatData.regenerateAssitantMessage(self.message)
         }
     }
-
-    
 }

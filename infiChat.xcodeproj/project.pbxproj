@@ -12,8 +12,7 @@
 		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
 		D11BB3C42A4BFDB50072D021 /* MessageList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C32A4BFDB50072D021 /* MessageList.swift */; };
 		D15CC9012A6A41F5009B0282 /* AxisSheet in Frameworks */ = {isa = PBXBuildFile; productRef = D15CC9002A6A41F5009B0282 /* AxisSheet */; };
-		D15CC9032A6A51E8009B0282 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15CC9022A6A51E8009B0282 /* Constants.swift */; };
-		D15CC9062A6A6A19009B0282 /* PanModal in Frameworks */ = {isa = PBXBuildFile; productRef = D15CC9052A6A6A19009B0282 /* PanModal */; };
+		D15CC9032A6A51E8009B0282 /* RoundedCorners.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */; };
 		D18F438C2A67B9A900DC5854 /* HotKey in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D18F438B2A67B9A900DC5854 /* HotKey */; };
 		D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B632A3C3F4E00A96209 /* ChatView.swift */; };
 		D18F9B6D2A3C622900A96209 /* MessageItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B6C2A3C622900A96209 /* MessageItem.swift */; };
@@ -52,7 +51,7 @@
 		D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingSpinner.swift; sourceTree = "<group>"; };
 		D11BB3C32A4BFDB50072D021 /* MessageList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageList.swift; sourceTree = "<group>"; };
 		D15B38C02A49A05700B43975 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS16.4.sdk/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
-		D15CC9022A6A51E8009B0282 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+		D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundedCorners.swift; sourceTree = "<group>"; };
 		D18F9B632A3C3F4E00A96209 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		D18F9B6C2A3C622900A96209 /* MessageItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageItem.swift; sourceTree = "<group>"; };
 		D19548912A3C066C00B22865 /* infiChat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = infiChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -82,7 +81,6 @@
 				D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */,
 				D1ABCDA12A67AFC20057F883 /* AppKit.framework in Frameworks */,
 				D15CC9012A6A41F5009B0282 /* AxisSheet in Frameworks */,
-				D15CC9062A6A6A19009B0282 /* PanModal in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -145,6 +143,7 @@
 			children = (
 				D19548942A3C066C00B22865 /* infiChatApp.swift */,
 				D19548962A3C066C00B22865 /* Persistence.swift */,
+				D1C5B7B22A6A9CBE0038915D /* Extensions */,
 				D1DE14862A4C315F00909CD6 /* Models */,
 				D18F9B652A3C58E100A96209 /* Views */,
 				D195489D2A3C066F00B22865 /* Assets.xcassets */,
@@ -163,12 +162,19 @@
 			path = "Preview Content";
 			sourceTree = "<group>";
 		};
+		D1C5B7B22A6A9CBE0038915D /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */,
+				D197E9132A66AA1F00C9A55A /* UserDefaults.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
 		D1DE14862A4C315F00909CD6 /* Models */ = {
 			isa = PBXGroup;
 			children = (
 				D1D5EE362A4307A800D3AE5B /* ChatData.swift */,
-				D197E9132A66AA1F00C9A55A /* UserDefaults.swift */,
-				D15CC9022A6A51E8009B0282 /* Constants.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -195,7 +201,6 @@
 				D1C165C52A5FDF8900D84B6B /* OpenAI */,
 				D18F438B2A67B9A900DC5854 /* HotKey */,
 				D15CC9002A6A41F5009B0282 /* AxisSheet */,
-				D15CC9052A6A6A19009B0282 /* PanModal */,
 			);
 			productName = infiChat;
 			productReference = D19548912A3C066C00B22865 /* infiChat.app */;
@@ -230,7 +235,6 @@
 				D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */,
 				D18F438A2A67B9A900DC5854 /* XCRemoteSwiftPackageReference "HotKey" */,
 				D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */,
-				D15CC9042A6A6A19009B0282 /* XCRemoteSwiftPackageReference "PanModal" */,
 			);
 			productRefGroup = D19548922A3C066C00B22865 /* Products */;
 			projectDirPath = "";
@@ -263,7 +267,7 @@
 				D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */,
 				D10A35342A4030E000C15F2F /* MessageEditor.swift in Sources */,
 				D11B4CF52A650B29007692F7 /* Settings.swift in Sources */,
-				D15CC9032A6A51E8009B0282 /* Constants.swift in Sources */,
+				D15CC9032A6A51E8009B0282 /* RoundedCorners.swift in Sources */,
 				D195489A2A3C066C00B22865 /* infiChat.xcdatamodeld in Sources */,
 				D11BB3C42A4BFDB50072D021 /* MessageList.swift in Sources */,
 				D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */,
@@ -508,14 +512,6 @@
 				minimumVersion = 0.5.2;
 			};
 		};
-		D15CC9042A6A6A19009B0282 /* XCRemoteSwiftPackageReference "PanModal" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/slackhq/PanModal";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
-			};
-		};
 		D18F438A2A67B9A900DC5854 /* XCRemoteSwiftPackageReference "HotKey" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/soffes/HotKey";
@@ -547,11 +543,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */;
 			productName = AxisSheet;
-		};
-		D15CC9052A6A6A19009B0282 /* PanModal */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = D15CC9042A6A6A19009B0282 /* XCRemoteSwiftPackageReference "PanModal" */;
-			productName = PanModal;
 		};
 		D18F438B2A67B9A900DC5854 /* HotKey */ = {
 			isa = XCSwiftPackageProductDependency;
