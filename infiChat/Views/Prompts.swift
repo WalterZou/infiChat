@@ -17,17 +17,20 @@ struct Prompts: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            Button(action: { openSheet() }) {
+                Label("New Prompt", systemImage: "plus")
+            }
+            .buttonStyle(.plain)
+            .frame(height: 40)
+            .frame(maxWidth: .infinity)
+            .background(Color("PrimaryColor"))
+            .foregroundColor(Color("PrimaryBGTextColor"))
+            .cornerRadius(20)
             #if os(iOS)
-                Button(action: { openSheet() }) {
-                    Label("New Prompt", systemImage: "plus")
-                }
-                .frame(height: 40)
-                .frame(maxWidth: .infinity)
-                .background(Color("PageBGColor"))
-                .cornerRadius(20)
-                .padding(.top, 20)
+                .padding(.top, 10)
                 .padding(.horizontal, 20)
-
+            #elseif os(macOS)
+                .padding(.bottom, 15)
             #endif
             List {
                 ForEach(chatData.prompts) { prompt in
@@ -62,6 +65,7 @@ struct Prompts: View {
                     savePromptsOrder()
                 }
             }
+            .background(Color("ContentBGColor"))
             .sheet(
                 isPresented: $isShowingSheet
             ) {
@@ -75,20 +79,13 @@ struct Prompts: View {
                 #if os(iOS)
                     EditButton()
                 #endif
-
-                #if os(macOS)
-                    ToolbarItem(placement: .primaryAction) {
-                        Button(action: { openSheet() }) {
-                            Label("New Prompt", systemImage: "plus")
-                        }
-                        .help("New Prompt")
-                    }
-                #endif
             }
         }
-
         .navigationTitle("Prompts")
-        .background(Color("ContentBGColor"))
+        #if os(macOS)
+            .padding(15)
+            .cornerRadius(15)
+        #endif
     }
 
     func openSheet(_ prompt: Prompt? = nil) {
