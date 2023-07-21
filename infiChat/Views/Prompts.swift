@@ -77,7 +77,7 @@ struct Prompts: View {
                 #endif
 
                 #if os(macOS)
-                    ToolbarItem {
+                    ToolbarItem(placement: .primaryAction) {
                         Button(action: { openSheet() }) {
                             Label("New Prompt", systemImage: "plus")
                         }
@@ -86,6 +86,7 @@ struct Prompts: View {
                 #endif
             }
         }
+
         .navigationTitle("Prompts")
         .background(Color("ContentBGColor"))
     }

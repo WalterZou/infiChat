@@ -27,73 +27,70 @@ struct Settings: View {
     ]
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("Chat") {
-                    HStack {
-                        #if os(iOS)
+        Form {
+            Section("Chat") {
+                HStack {
+                    #if os(iOS)
+                    Label("API Key", systemImage: "key.viewfinder")
+                    TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
+                        .foregroundColor(Color("PlaceholderColor"))
+                        .multilineTextAlignment(.trailing)
+                    #endif
+                    #if os(macOS)
+                    TextField(text: $apiToken, label: {
                         Label("API Key", systemImage: "key.viewfinder")
-                        TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
-                            .foregroundColor(Color("PlaceholderColor"))
-                            .multilineTextAlignment(.trailing)
-                        #endif
-                        #if os(macOS)
-                        TextField(text: $apiToken, label: {
-                            Label("API Key", systemImage: "key.viewfinder")
-                        }).textFieldStyle(.roundedBorder)
-                        #endif
-                        if apiToken.isEmpty {
-                            Image(systemName: "exclamationmark.circle.fill")
-                                .foregroundColor(.red)
-                                .font(.system(size: 16))
-                        } else {
-                            Image(systemName: "xmark.circle")
-                                .foregroundColor(Color("SecondaryFGColor"))
-                                .font(.system(size: 12))
-                                .onTapGesture {
-                                    apiToken = ""
-                                }
-                        }
-                    }
-                    HStack {
-                        Picker(selection: $gptModel) {
-                            ForEach(availableModels, id: \.self) { model in
-                                Text(verbatim: model)
+                    }).textFieldStyle(.roundedBorder)
+                    #endif
+                    if apiToken.isEmpty {
+                        Image(systemName: "exclamationmark.circle.fill")
+                            .foregroundColor(.red)
+                            .font(.system(size: 16))
+                    } else {
+                        Image(systemName: "xmark.circle")
+                            .foregroundColor(Color("SecondaryFGColor"))
+                            .font(.system(size: 12))
+                            .onTapGesture {
+                                apiToken = ""
                             }
-                        } label: {
-                            Label("Model", systemImage: "cube.transparent")
-                        }
-                    }
-                    HStack {
-                        Picker(selection: $contextMessageCount) {
-                            ForEach(0 ..< 51, id: \.self) { count in
-                                Text(String(count))
-                            }
-                        } label: {
-                            Label("Memory", systemImage: "brain.head.profile")
-                        }
                     }
                 }
-
-                #if os(macOS)
-                Spacer().frame(height: 30)
-                Section("System") {
-                    Picker(selection: $hotKey, content: {
-                        ForEach(avalableHotKeys, id: \.self) { hotkey in
-                            Text(hotkey)
+                HStack {
+                    Picker(selection: $gptModel) {
+                        ForEach(availableModels, id: \.self) { model in
+                            Text(verbatim: model)
                         }
-                    }, label: {
-                        Label("Hotkey", systemImage: "keyboard")
-                    })
+                    } label: {
+                        Label("Model", systemImage: "cube.transparent")
+                    }
                 }
-                Spacer()
-                #endif
+                HStack {
+                    Picker(selection: $contextMessageCount) {
+                        ForEach(0 ..< 51, id: \.self) { count in
+                            Text(String(count))
+                        }
+                    } label: {
+                        Label("Memory", systemImage: "brain.head.profile")
+                    }
+                }
             }
+
             #if os(macOS)
-            .padding(30)
+            Spacer().frame(height: 30)
+            Section("System") {
+                Picker(selection: $hotKey, content: {
+                    ForEach(avalableHotKeys, id: \.self) { hotkey in
+                        Text(hotkey)
+                    }
+                }, label: {
+                    Label("Hotkey", systemImage: "keyboard")
+                })
+            }
+            Spacer()
             #endif
-            .navigationTitle("Settings")
         }
+        #if os(macOS)
+        .padding(30)
+        #endif
     }
 }
 

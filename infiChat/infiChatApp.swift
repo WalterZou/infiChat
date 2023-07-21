@@ -35,6 +35,7 @@ struct infiChatApp: App {
     var body: some Scene {
         WindowGroup {
             ChatView()
+                .background(Color("PageBGColor"))
                 .environmentObject(chatData)
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 .onAppear {}

@@ -4,82 +4,146 @@
 //
 //  Created by Walter on 2023/6/16.
 //
+import AxisSheet
+import PanModal
 import SwiftUI
 
 struct ChatView: View {
     @EnvironmentObject var chatData: ChatData
+    @State private var sheetViewName: String = ""
+    private let constants = ASConstant(
+        axisMode: .bottom, size: 400,
+        presentationMode: .hide,
+        header: ASHeaderConstant(size: 50, cornerRadius: 20, backgroundColor: Color("ContentBGColor"))
+    )
+
+    func sheetIsPresented() -> Binding<Bool> {
+        Binding<Bool>(
+            get: { !self.sheetViewName.isEmpty },
+            set: { isPresented in
+                if !isPresented {
+                    self.sheetViewName = ""
+                }
+            }
+        )
+    }
+
+    func toogleSheet(_ sheetViewName: String) {
+        withAnimation {
+            self.sheetViewName = sheetViewName == self.sheetViewName ? "" : sheetViewName
+        }
+    }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                MessageList()
-                MessageEditor()
-            }
-            .background(Color("PageBGColor"))
-            .toolbar {
-                #if os(iOS)
+            #if os(iOS)
+                VStack(spacing: 0) {
+                    MessageList()
+                    MessageEditor()
+                }
+                .background(Color("PageBGColor"))
+
+                .toolbar {
                     ToolbarItem(placement: .automatic) {
-                        Menu(content: {
+                        Menu {
                             Button(action: { chatData.createNewConversation() }) {
-                                Label("New Chat", systemImage: "plus")
+                                Label("NewChat", systemImage: "plus.bubble")
                             }
+
                             NavigationLink {
                                 Prompts()
                             } label: {
                                 Label("Prompts", systemImage: "sparkles")
                             }
+
                             NavigationLink {
                                 ChatHistory()
                             } label: {
                                 Label("History", systemImage: "clock.arrow.circlepath")
                             }
+
                             NavigationLink {
                                 Settings()
                             } label: {
                                 Label("Settings", systemImage: "gear")
                             }
 
-                        }) {
+                        } label: {
                             Image(systemName: "ellipsis")
                                 .frame(width: 36, height: 36)
                                 .background(Color("ContentBGColor").opacity(0.8))
                                 .cornerRadius(5)
                         }
                     }
-                #endif
-                #if os(macOS)
+                }
+            #endif
+            #if os(macOS)
+                ZStack {
+                    VStack(spacing: 0) {
+                        MessageList()
+                        MessageEditor()
+                    }
+                    AxisSheet(
+                        isPresented: sheetIsPresented(),
+                        constants: constants,
+                        header: {
+                            HStack {
+                                Text(sheetViewName).font(.system(size: 18))
+                                Spacer()
+                                Image(systemName: "xmark.circle.fill")
+                                    .onTapGesture {
+                                        sheetViewName = ""
+                                    }
+                            }
+                            .padding(20)
+                        },
+                        content: {
+                            VStack {
+                                switch sheetViewName {
+                                case "Prompts":
+                                    Prompts()
+                                case "ChatHistory":
+                                    ChatHistory()
+                                default:
+                                    Settings()
+                                }
+                            }
+                            .background(.ultraThinMaterial)
+                        }
+                    )
+                }
+                .frame(minWidth: 500, minHeight: 500)
+                .toolbar {
                     ToolbarItem {
                         Button(action: { chatData.createNewConversation() }) {
-                            Label("NewChat", systemImage: "eraser")
+                            Label("NewChat", systemImage: "plus.bubble")
                         }
                         .help("NewChat")
                     }
                     ToolbarItem {
-                        NavigationLink {
-                            Prompts()
-                        } label: {
+                        Button(action: {
+                            toogleSheet("Prompts")
+                        }) {
                             Label("Prompts", systemImage: "sparkles")
                         }
                         .help("Prompts")
                     }
                     ToolbarItem {
-                        NavigationLink {
-                            ChatHistory()
-                        } label: {
+                        Button(action: {
+                            toogleSheet("ChatHistory")
+                        }) {
                             Label("History", systemImage: "clock.arrow.circlepath")
                         }
-                        .help("History")
                     }
                     ToolbarItem {
-                        NavigationLink {
-                            Settings()
-                        } label: {
+                        Button(action: {
+                            toogleSheet("Settings")
+                        }) {
                             Label("Settings", systemImage: "gear")
                         }
-                        .help("Settings")
                     }
-                #endif
-            }
+                }
+            #endif
         }
     }
 }
