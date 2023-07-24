@@ -10,6 +10,7 @@ import SwiftUI
 struct ChatView: View {
     @EnvironmentObject var chatData: ChatData
     @State private var sheetViewName: String = ""
+
     private let constants = ASConstant(
         axisMode: .bottom, size: 400,
         presentationMode: .hide,
@@ -41,11 +42,12 @@ struct ChatView: View {
                     MessageEditor()
                 }
                 .background(Color("PageBGColor"))
-
                 .toolbar {
                     ToolbarItem(placement: .automatic) {
                         Menu {
-                            Button(action: { chatData.createNewConversation() }) {
+                            Button(action: {
+                                chatData.createNewConversation()
+                            }) {
                                 Label("NewChat", systemImage: "plus.bubble")
                             }
 
@@ -111,6 +113,7 @@ struct ChatView: View {
                         }
                     )
                 }
+                .background(Color("PageBGColor"))
                 .frame(minWidth: 500, minHeight: 500)
                 .toolbar {
                     ToolbarItem {
