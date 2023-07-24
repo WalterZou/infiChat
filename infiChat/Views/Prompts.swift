@@ -34,26 +34,31 @@ struct Prompts: View {
             #endif
             List {
                 ForEach(chatData.prompts) { prompt in
-                    VStack(alignment: .leading) {
-                        HStack {
-                            Text(prompt.name ?? "")
-                            Spacer()
-                            Image(systemName: "square.and.pencil")
-                                .foregroundColor(Color("SecondaryFGColor"))
+                    HStack {
+                        #if os(macOS)
+                            Image(systemName: "line.3.horizontal").foregroundColor(Color("SecondaryFGColor").opacity(0.5))
+                        #endif
+                        VStack(alignment: .leading) {
+                            HStack {
+                                Text(prompt.name ?? "")
+                                Spacer()
+                            }
+                            HStack {
+                                Rectangle()
+                                    .frame(width: 4)
+                                    .foregroundColor(Color("SecondaryFGColor").opacity(0.2))
+                                Text(prompt.content!)
+                                    .lineLimit(2)
+                            }
+                            .font(.system(size: 14))
+                            .foregroundColor(Color("SecondaryFGColor"))
                         }
-                        HStack {
-                            Rectangle()
-                                .frame(width: 4)
-                                .foregroundColor(Color("MsgBGColor"))
-                            Text(prompt.content!)
-                                .lineLimit(2)
+                        .padding(.vertical, 10)
+                        .onTapGesture {
+                            openSheet(prompt)
                         }
-                        .font(.system(size: 14))
-                        .foregroundColor(Color("SecondaryFGColor"))
-                    }
-                    .padding(.vertical, 10)
-                    .onTapGesture {
-                        openSheet(prompt)
+                        Image(systemName: "chevron.right")
+                            .foregroundColor(Color("SecondaryFGColor").opacity(0.5))
                     }
                 }
                 .onDelete {
@@ -65,7 +70,7 @@ struct Prompts: View {
                     savePromptsOrder()
                 }
             }
-            .background(Color("ContentBGColor"))
+            .background(Color("PageBGColor"))
             .sheet(
                 isPresented: $isShowingSheet
             ) {
