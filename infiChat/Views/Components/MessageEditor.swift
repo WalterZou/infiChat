@@ -12,7 +12,7 @@ import SwiftUI
 #endif
 
 struct MessageEditor: View {
-    @EnvironmentObject var chatData: ChatData
+    @EnvironmentObject var appState: AppState
     @FocusState private var focusedField: Field?
     @AppStorage("apiToken") var apiToken = UserDefaults.standard.apiToken
 
@@ -37,7 +37,7 @@ struct MessageEditor: View {
             }
             HStack {
                 ZStack(alignment: .trailing) {
-                    TextEditor(text: $chatData.typingMessage)
+                    TextEditor(text: $appState.typingMessage)
                         .textFieldStyle(.plain)
                         .scrollIndicators(.never)
                         .scrollContentBackground(.hidden)
@@ -51,13 +51,13 @@ struct MessageEditor: View {
                             focusedField = .textEditor
                             setupKeyDownEvent()
                         }
-                        .onChange(of: chatData.typingMessage) { _ in
+                        .onChange(of: appState.typingMessage) { _ in
                             focusedField = .textEditor
                         }
 
-                    if !chatData.typingMessage.isEmpty {
+                    if !appState.typingMessage.isEmpty {
                         Button(action: {
-                            chatData.typingMessage = ""
+                            appState.typingMessage = ""
                         }, label: {
                             Image(systemName: "xmark.circle")
                         })
@@ -67,8 +67,8 @@ struct MessageEditor: View {
                         .background(Color("TextEditorBGColor"))
                     }
 
-                    if chatData.typingMessage.isEmpty {
-                        TextField("Message", text: $chatData.typingMessage)
+                    if appState.typingMessage.isEmpty {
+                        TextField("Message", text: $appState.typingMessage)
                             .accentColor(Color("PrimaryColor"))
                             .textFieldStyle(.plain)
                             .padding(.leading, 5)
@@ -90,7 +90,7 @@ struct MessageEditor: View {
 
             // 快捷 SystemPrompt
             HStack {
-                if let focusedPrompt = chatData.focusedPrompt {
+                if let focusedPrompt = appState.focusedPrompt {
                     HStack(spacing: 1) {
                         Image(systemName: "sparkles")
                         Text(focusedPrompt.name ?? "")
@@ -114,7 +114,7 @@ struct MessageEditor: View {
                     }.buttonStyle(.plain)
                     ScrollView([.horizontal]) {
                         HStack(spacing: 10) {
-                            ForEach(chatData.prompts) { prompt in
+                            ForEach(appState.prompts) { prompt in
                                 HStack {
                                     Text(prompt.name ?? "")
                                 }
@@ -146,13 +146,13 @@ struct MessageEditor: View {
                 // 提交按钮
                 VStack {
                     Button(action: {
-                        if chatData.isResponding {
-                            chatData.isResponding = false
+                        if appState.isResponding {
+                            appState.isResponding = false
                         } else {
-                            sendMessage(chatData.focusedPrompt)
+                            sendMessage(appState.focusedPrompt)
                         }
                     }, label: {
-                        Image(systemName: chatData.isResponding ? "stop.circle.fill" : "arrow.up.circle.fill")
+                        Image(systemName: appState.isResponding ? "stop.circle.fill" : "arrow.up.circle.fill")
                             .resizable()
                             .frame(width: 30, height: 30)
                             .foregroundColor(Color("PrimaryColor"))
@@ -164,7 +164,7 @@ struct MessageEditor: View {
             .padding(.horizontal, 15)
             .padding(.vertical, 10)
             .overlay {
-                if chatData.focusedPrompt != nil {
+                if appState.focusedPrompt != nil {
                     Text("Focus Mode")
                         .font(.system(size: 12))
                         .foregroundColor(Color("SecondaryFGColor"))
@@ -179,22 +179,22 @@ struct MessageEditor: View {
 
     private func togglePromptMode(_ prompt: Prompt? = nil) {
         withAnimation {
-            chatData.focusedPrompt = prompt
+            appState.focusedPrompt = prompt
         }
         if prompt != nil {
-            chatData.createNewConversation()
+            appState.createNewConversation()
         }
     }
 
     private func sendMessage(_ prompt: Prompt? = nil) {
-        guard !chatData.typingMessage.isEmpty else { return }
+        guard !appState.typingMessage.isEmpty else { return }
         Task {
-            await chatData.fetchChatResult(chatData.typingMessage, prompt)
+            await appState.fetchChatResult(appState.typingMessage, prompt)
         }
     }
 
     private func isDisabled() -> Bool {
-        return !chatData.isResponding && chatData.typingMessage.isEmpty
+        return !appState.isResponding && appState.typingMessage.isEmpty
     }
 
     private func setupKeyDownEvent() {
@@ -202,7 +202,7 @@ struct MessageEditor: View {
             NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
                 if nsevent.keyCode == 36, !nsevent.modifierFlags.contains(.option) {
                     if !nsevent.modifierFlags.contains(.shift) {
-                        sendMessage(chatData.focusedPrompt)
+                        sendMessage(appState.focusedPrompt)
                     }
                 }
                 return nsevent

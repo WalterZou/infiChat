@@ -7,6 +7,9 @@
 
 import OpenAI
 import SwiftUI
+#if os(macOS)
+import KeyboardShortcuts
+#endif
 
 struct Settings: View {
     @AppStorage("gptModel") private var gptModel: Model = UserDefaults.standard.gptModel
@@ -77,13 +80,10 @@ struct Settings: View {
             #if os(macOS)
             Spacer().frame(height: 30)
             Section("System") {
-                Picker(selection: $hotKey, content: {
-                    ForEach(avalableHotKeys, id: \.self) { hotkey in
-                        Text(hotkey)
-                    }
-                }, label: {
-                    Label("Hotkey", systemImage: "keyboard")
-                })
+                HStack {
+                    Image(systemName: "keyboard")
+                    KeyboardShortcuts.Recorder("HotKey", name: .activeApp)
+                }
             }
             Spacer()
             #endif

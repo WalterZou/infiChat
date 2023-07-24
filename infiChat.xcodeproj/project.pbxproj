@@ -11,6 +11,8 @@
 		D11B4CF52A650B29007692F7 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11B4CF42A650B29007692F7 /* Settings.swift */; };
 		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
 		D11BB3C42A4BFDB50072D021 /* MessageList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C32A4BFDB50072D021 /* MessageList.swift */; };
+		D15455C62A6E7CC600CBD47E /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D15455C52A6E7CC600CBD47E /* KeyboardShortcuts */; };
+		D15455C82A6E860D00CBD47E /* KeyboardShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15455C72A6E860D00CBD47E /* KeyboardShortcuts.swift */; };
 		D15CC9012A6A41F5009B0282 /* AxisSheet in Frameworks */ = {isa = PBXBuildFile; productRef = D15CC9002A6A41F5009B0282 /* AxisSheet */; };
 		D15CC9032A6A51E8009B0282 /* RoundedCorners.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */; };
 		D18F438C2A67B9A900DC5854 /* HotKey in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D18F438B2A67B9A900DC5854 /* HotKey */; };
@@ -28,7 +30,7 @@
 		D1CEB7F92A5CF10D000D4052 /* Prompts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7F82A5CF10D000D4052 /* Prompts.swift */; };
 		D1CEB7FB2A5CF1F3000D4052 /* PromptEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7FA2A5CF1F3000D4052 /* PromptEditView.swift */; };
 		D1CEB7FD2A5E8C95000D4052 /* ChatHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7FC2A5E8C95000D4052 /* ChatHistory.swift */; };
-		D1D5EE372A4307A800D3AE5B /* ChatData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D5EE362A4307A800D3AE5B /* ChatData.swift */; };
+		D1D5EE372A4307A800D3AE5B /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D5EE362A4307A800D3AE5B /* AppState.swift */; };
 		D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */ = {isa = PBXBuildFile; productRef = D1D9362C2A5FDC1700981EB2 /* MarkdownView */; };
 /* End PBXBuildFile section */
 
@@ -50,6 +52,7 @@
 		D11B4CF42A650B29007692F7 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingSpinner.swift; sourceTree = "<group>"; };
 		D11BB3C32A4BFDB50072D021 /* MessageList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageList.swift; sourceTree = "<group>"; };
+		D15455C72A6E860D00CBD47E /* KeyboardShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardShortcuts.swift; sourceTree = "<group>"; };
 		D15B38C02A49A05700B43975 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS16.4.sdk/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
 		D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundedCorners.swift; sourceTree = "<group>"; };
 		D18F9B632A3C3F4E00A96209 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
@@ -67,7 +70,7 @@
 		D1CEB7F82A5CF10D000D4052 /* Prompts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prompts.swift; sourceTree = "<group>"; };
 		D1CEB7FA2A5CF1F3000D4052 /* PromptEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptEditView.swift; sourceTree = "<group>"; };
 		D1CEB7FC2A5E8C95000D4052 /* ChatHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatHistory.swift; sourceTree = "<group>"; };
-		D1D5EE362A4307A800D3AE5B /* ChatData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatData.swift; sourceTree = "<group>"; };
+		D1D5EE362A4307A800D3AE5B /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -76,6 +79,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D18F438C2A67B9A900DC5854 /* HotKey in Frameworks */,
+				D15455C62A6E7CC600CBD47E /* KeyboardShortcuts in Frameworks */,
 				D1ABCDA32A67AFC50057F883 /* UIKit.framework in Frameworks */,
 				D1C165C62A5FDF8900D84B6B /* OpenAI in Frameworks */,
 				D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */,
@@ -143,8 +147,8 @@
 			children = (
 				D19548942A3C066C00B22865 /* infiChatApp.swift */,
 				D19548962A3C066C00B22865 /* Persistence.swift */,
+				D1D5EE362A4307A800D3AE5B /* AppState.swift */,
 				D1C5B7B22A6A9CBE0038915D /* Extensions */,
-				D1DE14862A4C315F00909CD6 /* Models */,
 				D18F9B652A3C58E100A96209 /* Views */,
 				D195489D2A3C066F00B22865 /* Assets.xcassets */,
 				D195489F2A3C066F00B22865 /* infiChat.entitlements */,
@@ -167,16 +171,9 @@
 			children = (
 				D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */,
 				D197E9132A66AA1F00C9A55A /* UserDefaults.swift */,
+				D15455C72A6E860D00CBD47E /* KeyboardShortcuts.swift */,
 			);
 			path = Extensions;
-			sourceTree = "<group>";
-		};
-		D1DE14862A4C315F00909CD6 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				D1D5EE362A4307A800D3AE5B /* ChatData.swift */,
-			);
-			path = Models;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -201,6 +198,7 @@
 				D1C165C52A5FDF8900D84B6B /* OpenAI */,
 				D18F438B2A67B9A900DC5854 /* HotKey */,
 				D15CC9002A6A41F5009B0282 /* AxisSheet */,
+				D15455C52A6E7CC600CBD47E /* KeyboardShortcuts */,
 			);
 			productName = infiChat;
 			productReference = D19548912A3C066C00B22865 /* infiChat.app */;
@@ -235,6 +233,7 @@
 				D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */,
 				D18F438A2A67B9A900DC5854 /* XCRemoteSwiftPackageReference "HotKey" */,
 				D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */,
+				D15455C42A6E7CC600CBD47E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
 			);
 			productRefGroup = D19548922A3C066C00B22865 /* Products */;
 			projectDirPath = "";
@@ -263,7 +262,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				D1CEB7F92A5CF10D000D4052 /* Prompts.swift in Sources */,
-				D1D5EE372A4307A800D3AE5B /* ChatData.swift in Sources */,
+				D1D5EE372A4307A800D3AE5B /* AppState.swift in Sources */,
+				D15455C82A6E860D00CBD47E /* KeyboardShortcuts.swift in Sources */,
 				D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */,
 				D10A35342A4030E000C15F2F /* MessageEditor.swift in Sources */,
 				D11B4CF52A650B29007692F7 /* Settings.swift in Sources */,
@@ -504,6 +504,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		D15455C42A6E7CC600CBD47E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
 		D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/jasudev/AxisSheet";
@@ -539,6 +547,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		D15455C52A6E7CC600CBD47E /* KeyboardShortcuts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D15455C42A6E7CC600CBD47E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
+			productName = KeyboardShortcuts;
+		};
 		D15CC9002A6A41F5009B0282 /* AxisSheet */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */;

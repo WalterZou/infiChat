@@ -25,21 +25,21 @@ extension View {
 }
 
 struct MessageList: View {
-    @EnvironmentObject var chatData: ChatData
+    @EnvironmentObject var appState: AppState
     @State private var contentHeight: CGFloat = 0
     @State private var isScrollable = false
     @State private var deltaHeight: CGFloat = 0
 
     var body: some View {
-        if !chatData.messages.isEmpty {
+        if !appState.messages.isEmpty {
             GeometryReader { geometry in
                 ScrollViewReader { scroll in
                     ScrollView {
                         VStack(spacing: 15) {
-                            ForEach(chatData.messages) { message in
+                            ForEach(appState.messages) { message in
                                 MessageItem(
                                     message: message,
-                                    chatData: chatData
+                                    appState: appState
                                 )
                                 .id(message.id)
                             }

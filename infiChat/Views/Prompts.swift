@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct Prompts: View {
-    @EnvironmentObject var chatData: ChatData
+    @EnvironmentObject var appState: AppState
     @State private var isShowingSheet = false
     @State private var selectedPrompt: Prompt? = nil
     @State private var promptName = ""
@@ -33,7 +33,7 @@ struct Prompts: View {
                 .padding(.bottom, 15)
             #endif
             List {
-                ForEach(chatData.prompts) { prompt in
+                ForEach(appState.prompts) { prompt in
                     HStack {
                         #if os(macOS)
                             Image(systemName: "line.3.horizontal").foregroundColor(Color("SecondaryFGColor").opacity(0.5))
@@ -62,11 +62,11 @@ struct Prompts: View {
                     }
                 }
                 .onDelete {
-                    chatData.prompts.remove(atOffsets: $0)
+                    appState.prompts.remove(atOffsets: $0)
                     savePromptsOrder()
                 }
                 .onMove {
-                    chatData.prompts.move(fromOffsets: $0, toOffset: $1)
+                    appState.prompts.move(fromOffsets: $0, toOffset: $1)
                     savePromptsOrder()
                 }
             }
@@ -75,7 +75,7 @@ struct Prompts: View {
                 isPresented: $isShowingSheet
             ) {
                 PromptEditView(
-                    chatData: chatData,
+                    appState: appState,
                     selectedPrompt: $selectedPrompt
                 )
             }
@@ -100,13 +100,13 @@ struct Prompts: View {
     }
 
     func savePromptsOrder() {
-        let promptsOrder = chatData.prompts.compactMap { $0.id }
+        let promptsOrder = appState.prompts.compactMap { $0.id }
         UserDefaults.standard.promptsOrder = promptsOrder
     }
 }
 
 struct PromptsView_Previews: PreviewProvider {
     static var previews: some View {
-        Prompts().environmentObject(ChatData()).previewDevice("iPhone 14 Pro Max")
+        Prompts().environmentObject(AppState()).previewDevice("iPhone 14 Pro Max")
     }
 }

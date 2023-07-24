@@ -16,14 +16,14 @@ struct ConversationItem: Equatable, Identifiable {
 }
 
 struct ChatHistory: View {
-    @EnvironmentObject var chatData: ChatData
+    @EnvironmentObject var appState: AppState
     @State var conversations: [ConversationItem] = []
     @State var toDeletedConversationId: UUID?
     @State var isShowingDialog = false
     @Environment(\.presentationMode) var presentationMode
 
     func getConversations() {
-        let fetchedConversations = chatData.fetchStoredConversations()
+        let fetchedConversations = appState.fetchStoredConversations()
 
         let conversationItems = fetchedConversations.map { conversation -> ConversationItem in
             let id = conversation.id ?? UUID()
@@ -63,7 +63,7 @@ struct ChatHistory: View {
     func deleteConversation() {
         if let conversationId = toDeletedConversationId, let index = conversations.firstIndex(where: { $0.id == conversationId }) {
             conversations.remove(at: index)
-            chatData.deleteConversation(conversationId)
+            appState.deleteConversation(conversationId)
         }
     }
 
@@ -92,7 +92,7 @@ struct ChatHistory: View {
                                 .cornerRadius(25)
                         }
                         .onTapGesture {
-                            chatData.setCoversation(conversation.id)
+                            appState.setCoversation(conversation.id)
                             closeSheet()
                         }
                         .contextMenu {
@@ -130,6 +130,6 @@ struct ChatHistory: View {
 
 struct ConversationsView_Previews: PreviewProvider {
     static var previews: some View {
-        ChatHistory().environmentObject(ChatData()).previewDevice("iPhone 14 Pro Max")
+        ChatHistory().environmentObject(AppState()).previewDevice("iPhone 14 Pro Max")
     }
 }

@@ -1,5 +1,5 @@
 //
-//  ChatData.swift
+//  AppState.swift
 //  infiChat
 //
 //  Created by Walter on 2023/6/21.
@@ -7,9 +7,13 @@
 import CoreData
 import Foundation
 import OpenAI
+#if os(macOS)
+import AppKit
+import KeyboardShortcuts
+#endif
 
 @MainActor
-public final class ChatData: ObservableObject {
+public final class AppState: ObservableObject {
     let viewContext: NSManagedObjectContext
     let container: NSPersistentContainer
     @Published var messages: [Message]
@@ -40,6 +44,20 @@ public final class ChatData: ObservableObject {
     private func initialize() {
         setCoversation()
         prompts = fetchStoredPrompts()
+        setHotkeyObverver()
+    }
+
+    private func setHotkeyObverver() {
+        #if os(macOS)
+        KeyboardShortcuts.onKeyDown(for: .activeApp, action: {
+            NSApplication.shared.activate(ignoringOtherApps: true)
+            let pasteBoard = NSPasteboard.general
+            if let clipboardString = pasteBoard.string(forType: .string) {
+                self.typingMessage = clipboardString
+                pasteBoard.clearContents()
+            }
+        })
+        #endif
     }
 
     func setCoversation(_ conversationId: UUID? = nil) {

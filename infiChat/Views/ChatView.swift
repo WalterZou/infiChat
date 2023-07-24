@@ -8,7 +8,7 @@ import AxisSheet
 import SwiftUI
 
 struct ChatView: View {
-    @EnvironmentObject var chatData: ChatData
+    @EnvironmentObject var appState: AppState
     @State private var sheetViewName: String = ""
 
     private let constants = ASConstant(
@@ -46,7 +46,7 @@ struct ChatView: View {
                     ToolbarItem(placement: .automatic) {
                         Menu {
                             Button(action: {
-                                chatData.createNewConversation()
+                                appState.createNewConversation()
                             }) {
                                 Label("NewChat", systemImage: "plus.bubble")
                             }
@@ -117,7 +117,7 @@ struct ChatView: View {
                 .frame(minWidth: 500, minHeight: 500)
                 .toolbar {
                     ToolbarItem {
-                        Button(action: { chatData.createNewConversation() }) {
+                        Button(action: { appState.createNewConversation() }) {
                             Label("NewChat", systemImage: "plus.bubble")
                         }
                         .help("NewChat")
@@ -152,7 +152,7 @@ struct ChatView: View {
 
 struct ChatView_Previews: PreviewProvider {
     static var previews: some View {
-        ChatView().environmentObject(ChatData()).previewDevice(PreviewDevice(rawValue: "iPhone 14 Pro Max"))
-        ChatView().environmentObject(ChatData()).environment(\.managedObjectContext, PersistenceController.preview.container.viewContext).previewDevice(PreviewDevice(rawValue: "Macbook Pro 16"))
+        ChatView().environmentObject(AppState()).previewDevice(PreviewDevice(rawValue: "iPhone 14 Pro Max"))
+        ChatView().environmentObject(AppState()).environment(\.managedObjectContext, PersistenceController.preview.container.viewContext).previewDevice(PreviewDevice(rawValue: "Macbook Pro 16"))
     }
 }

@@ -17,7 +17,7 @@ import AppKit
 
 struct MessageItem: View {
     @StateObject var message: Message
-    @ObservedObject var chatData: ChatData
+    @ObservedObject var appState: AppState
 
     var body: some View {
         VStack { // 控制消息的左右对齐
@@ -35,7 +35,7 @@ struct MessageItem: View {
 
                 if self.hasError() {
                     HStack {
-                        Text(self.chatData.respondError ?? "")
+                        Text(self.appState.respondError ?? "")
                         Image(systemName: "arrow.counterclockwise")
                             .font(.system(size: 14))
                     }
@@ -57,7 +57,7 @@ struct MessageItem: View {
                     }
                 } else {
                     Button {
-                        self.chatData.rewriteUserMessage(self.message)
+                        self.appState.rewriteUserMessage(self.message)
                     } label: {
                         Label("Rewrite", systemImage: "square.and.pencil")
                     }
@@ -85,13 +85,13 @@ struct MessageItem: View {
     }
 
     private func showLoadingSpinner() -> Bool {
-        if let respondingMessageId = chatData.respondingMessage?.id, let content = message.content {
-            return message.id == respondingMessageId && content.isEmpty && chatData.isResponding
+        if let respondingMessageId = appState.respondingMessage?.id, let content = message.content {
+            return message.id == respondingMessageId && content.isEmpty && appState.isResponding
         } else { return false }
     }
 
     private func hasError() -> Bool {
-        if let respondingMessageId = chatData.respondingMessage?.id, let respondError = chatData.respondError {
+        if let respondingMessageId = appState.respondingMessage?.id, let respondError = appState.respondError {
             return message.id == respondingMessageId && !respondError.isEmpty
         } else { return false }
     }
@@ -110,7 +110,7 @@ struct MessageItem: View {
 
     private func regenerateAssitantMessage() {
         Task {
-            await self.chatData.regenerateAssitantMessage(self.message)
+            await self.appState.regenerateAssitantMessage(self.message)
         }
     }
 }

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PromptEditView: View {
-    @StateObject var chatData: ChatData
+    @StateObject var appState: AppState
     @Binding var selectedPrompt: Prompt?
     @State private var promptName = ""
     @State private var promptContent = ""
@@ -16,7 +16,7 @@ struct PromptEditView: View {
     @Environment(\.presentationMode) var presentationMode
 
     private func getSeletedPromptIndex() -> Int? {
-        return chatData.prompts.firstIndex(where: { $0.id == self.selectedPrompt?.id })
+        return appState.prompts.firstIndex(where: { $0.id == self.selectedPrompt?.id })
     }
 
     private func closeSheet() {
@@ -24,17 +24,17 @@ struct PromptEditView: View {
     }
 
     private func savePrompt() {
-        let viewContext = chatData.viewContext
+        let viewContext = appState.viewContext
         if let seletedPromptIndex = getSeletedPromptIndex() {
             selectedPrompt?.name = promptName
             selectedPrompt?.content = promptContent
-            chatData.prompts[seletedPromptIndex] = selectedPrompt!
+            appState.prompts[seletedPromptIndex] = selectedPrompt!
         } else {
             let newPrompt = Prompt(context: viewContext)
             newPrompt.id = UUID()
             newPrompt.name = promptName
             newPrompt.content = promptContent
-            chatData.prompts.insert(newPrompt, at: 0)
+            appState.prompts.insert(newPrompt, at: 0)
         }
         if viewContext.hasChanges {
             try? viewContext.save()
@@ -118,10 +118,10 @@ struct PromptEditView: View {
 }
 
 // struct PromptEditView_Previews: PreviewProvider {
-//    static var chatData = ChatData()
+//    static var appState = AppState()
 //    @State var isPresenting = false
 //    static var previews: some View {
-//        PromptEditView(chatData: chatData, selectedPrompt: nil).previewDevice("iPhone 14 Pro Max")
-//        PromptEditView(chatData: chatData, selectedPrompt: nil).previewDevice("Macbook Pro 16")
+//        PromptEditView(appState: appState, selectedPrompt: nil).previewDevice("iPhone 14 Pro Max")
+//        PromptEditView(appState: appState, selectedPrompt: nil).previewDevice("Macbook Pro 16")
 //    }
 // }
