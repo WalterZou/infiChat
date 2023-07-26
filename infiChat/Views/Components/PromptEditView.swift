@@ -65,7 +65,7 @@ struct PromptEditView: View {
                     Text("Name")
                     VStack(spacing: 0) {
                         TextField("", text: $promptName)
-                            .accentColor(Color("PrimaryColor"))
+                            .accentColor(Color("AccentColor"))
                             .textFieldStyle(.plain)
                             .frame(minWidth: 300)
                     }
@@ -78,7 +78,7 @@ struct PromptEditView: View {
                             .scrollIndicators(.hidden)
                             .scrollContentBackground(.hidden)
                             .autocorrectionDisabled()
-                            .accentColor(Color("PrimaryColor"))
+                            .accentColor(Color("AccentColor"))
                             .frame(minWidth: 300, minHeight: 200, maxHeight: 400)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(0)

@@ -31,7 +31,7 @@ struct MessageEditor: View {
                         Text("Set your API key first")
                         Image(systemName: "chevron.right.circle")
                     }
-                    .foregroundColor(Color("PrimaryColor"))
+                    .foregroundColor(Color("AccentColor"))
                     .frame(minHeight: 40)
                 }
             }
@@ -42,7 +42,7 @@ struct MessageEditor: View {
                         .scrollIndicators(.never)
                         .scrollContentBackground(.hidden)
                         .autocorrectionDisabled()
-                        .accentColor(Color("PrimaryColor"))
+                        .accentColor(Color("AccentColor"))
                         .frame(maxHeight: 400)
                         .padding(.trailing, 15)
                         .fixedSize(horizontal: false, vertical: true)
@@ -67,7 +67,7 @@ struct MessageEditor: View {
 
                     if appState.typingMessage.isEmpty {
                         TextField("Message", text: $appState.typingMessage)
-                            .accentColor(Color("PrimaryColor"))
+                            .accentColor(Color("AccentColor"))
                             .textFieldStyle(.plain)
                             .padding(.leading, 5)
                             .disabled(apiToken.isEmpty)
@@ -96,8 +96,8 @@ struct MessageEditor: View {
                     .font(.system(size: 12))
                     .padding(.horizontal, 10)
                     .frame(height: 26, alignment: .leading)
-                    .foregroundColor(Color("PrimaryBGTextColor"))
-                    .background(Color("PrimaryColor"))
+                    .foregroundColor(Color("AccentBGTextColor"))
+                    .background(Color("AccentColor"))
                     .cornerRadius(13)
                     .onTapGesture {
                         togglePromptMode()
@@ -148,7 +148,7 @@ struct MessageEditor: View {
                         Image(systemName: appState.isResponding ? "stop.circle.fill" : "arrow.up.circle.fill")
                             .resizable()
                             .frame(width: 30, height: 30)
-                            .foregroundColor(Color("PrimaryColor"))
+                            .foregroundColor(Color("AccentColor"))
                     })
                     .buttonStyle(.plain)
                     .disabled(isDisabled())

@@ -152,7 +152,6 @@ struct ChatView: View {
 
 struct ChatView_Previews: PreviewProvider {
     static var previews: some View {
-        ChatView().environmentObject(AppState()).previewDevice(PreviewDevice(rawValue: "iPhone 14 Pro Max"))
-        ChatView().environmentObject(AppState()).environment(\.managedObjectContext, PersistenceController.preview.container.viewContext).previewDevice(PreviewDevice(rawValue: "Macbook Pro 16"))
+        ChatView().environmentObject(AppState()).environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
     }
 }

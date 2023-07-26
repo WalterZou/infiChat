@@ -46,7 +46,7 @@ struct MessageItem: View {
                 }
             }
             .padding(10)
-            .background(Color(isAssitant() ? "MsgBGColor" : "PrimaryColor"))
+            .background(Color(isAssitant() ? "MsgBGColor" : "AccentColor"))
             .cornerRadius(tl: isAssitant() ? 0 : 10, tr: isAssitant() ? 10 : 0, bl: 10, br: 10)
             .contextMenu {
                 if self.isAssitant() {
@@ -101,7 +101,7 @@ struct MessageItem: View {
     }
 
     private func getForegroundColor() -> Color {
-        return Color(isAssitant() ? "MsgTextColor" : "PrimaryBGTextColor")
+        return Color(isAssitant() ? "MsgTextColor" : "AccentBGTextColor")
     }
 
     private func getMessageAlignment() -> Alignment {

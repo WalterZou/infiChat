@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -11,7 +11,7 @@
 		D11B4CF52A650B29007692F7 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11B4CF42A650B29007692F7 /* Settings.swift */; };
 		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
 		D11BB3C42A4BFDB50072D021 /* MessageList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C32A4BFDB50072D021 /* MessageList.swift */; };
-		D15455C62A6E7CC600CBD47E /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D15455C52A6E7CC600CBD47E /* KeyboardShortcuts */; };
+		D13635372A70FD2D0038E8C5 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = D13635362A70FD2D0038E8C5 /* KeyboardShortcuts */; };
 		D15455C82A6E860D00CBD47E /* KeyboardShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15455C72A6E860D00CBD47E /* KeyboardShortcuts.swift */; };
 		D15CC9012A6A41F5009B0282 /* AxisSheet in Frameworks */ = {isa = PBXBuildFile; productRef = D15CC9002A6A41F5009B0282 /* AxisSheet */; };
 		D15CC9032A6A51E8009B0282 /* RoundedCorners.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */; };
@@ -79,7 +79,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D18F438C2A67B9A900DC5854 /* HotKey in Frameworks */,
-				D15455C62A6E7CC600CBD47E /* KeyboardShortcuts in Frameworks */,
+				D13635372A70FD2D0038E8C5 /* KeyboardShortcuts in Frameworks */,
 				D1ABCDA32A67AFC50057F883 /* UIKit.framework in Frameworks */,
 				D1C165C62A5FDF8900D84B6B /* OpenAI in Frameworks */,
 				D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */,
@@ -198,7 +198,7 @@
 				D1C165C52A5FDF8900D84B6B /* OpenAI */,
 				D18F438B2A67B9A900DC5854 /* HotKey */,
 				D15CC9002A6A41F5009B0282 /* AxisSheet */,
-				D15455C52A6E7CC600CBD47E /* KeyboardShortcuts */,
+				D13635362A70FD2D0038E8C5 /* KeyboardShortcuts */,
 			);
 			productName = infiChat;
 			productReference = D19548912A3C066C00B22865 /* infiChat.app */;
@@ -212,7 +212,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1430;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1500;
 				TargetAttributes = {
 					D19548902A3C066C00B22865 = {
 						CreatedOnToolsVersion = 14.3.1;
@@ -233,7 +233,7 @@
 				D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */,
 				D18F438A2A67B9A900DC5854 /* XCRemoteSwiftPackageReference "HotKey" */,
 				D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */,
-				D15455C42A6E7CC600CBD47E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				D13635352A70FD2D0038E8C5 /* XCLocalSwiftPackageReference "../KeyboardShortcuts" */,
 			);
 			productRefGroup = D19548922A3C066C00B22865 /* Products */;
 			projectDirPath = "";
@@ -287,6 +287,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -320,6 +321,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -346,6 +348,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -379,6 +382,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -503,15 +507,14 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		D15455C42A6E7CC600CBD47E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
-			};
+/* Begin XCLocalSwiftPackageReference section */
+		D13635352A70FD2D0038E8C5 /* XCLocalSwiftPackageReference "../KeyboardShortcuts" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../KeyboardShortcuts;
 		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
 		D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/jasudev/AxisSheet";
@@ -547,9 +550,8 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		D15455C52A6E7CC600CBD47E /* KeyboardShortcuts */ = {
+		D13635362A70FD2D0038E8C5 /* KeyboardShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = D15455C42A6E7CC600CBD47E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
 			productName = KeyboardShortcuts;
 		};
 		D15CC9002A6A41F5009B0282 /* AxisSheet */ = {
