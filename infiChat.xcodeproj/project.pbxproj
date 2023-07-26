@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 60;
+	objectVersion = 56;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -52,6 +52,8 @@
 		D11B4CF42A650B29007692F7 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingSpinner.swift; sourceTree = "<group>"; };
 		D11BB3C32A4BFDB50072D021 /* MessageList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageList.swift; sourceTree = "<group>"; };
+		D133BF8A2A71393D00723541 /* KeyboardShortcuts */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = KeyboardShortcuts; path = ../KeyboardShortcuts; sourceTree = "<group>"; };
+		D133BF8B2A71396A00723541 /* KeyboardShortcuts */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = KeyboardShortcuts; path = ../KeyboardShortcuts; sourceTree = "<group>"; };
 		D15455C72A6E860D00CBD47E /* KeyboardShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardShortcuts.swift; sourceTree = "<group>"; };
 		D15B38C02A49A05700B43975 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS16.4.sdk/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
 		D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundedCorners.swift; sourceTree = "<group>"; };
@@ -91,6 +93,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		D133BF892A71393D00723541 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				D133BF8A2A71393D00723541 /* KeyboardShortcuts */,
+				D133BF8B2A71396A00723541 /* KeyboardShortcuts */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
 		D15B38BF2A49A05600B43975 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -128,6 +139,7 @@
 		D19548882A3C066C00B22865 = {
 			isa = PBXGroup;
 			children = (
+				D133BF892A71393D00723541 /* Packages */,
 				D19548932A3C066C00B22865 /* infiChat */,
 				D19548922A3C066C00B22865 /* Products */,
 				D15B38BF2A49A05600B43975 /* Frameworks */,
@@ -233,7 +245,7 @@
 				D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */,
 				D18F438A2A67B9A900DC5854 /* XCRemoteSwiftPackageReference "HotKey" */,
 				D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */,
-				D13635352A70FD2D0038E8C5 /* XCLocalSwiftPackageReference "../KeyboardShortcuts" */,
+				D13635352A70FD2D0038E8C5 /* XCLocalSwiftPackageReference "(null)" */,
 			);
 			productRefGroup = D19548922A3C066C00B22865 /* Products */;
 			projectDirPath = "";
@@ -508,9 +520,8 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		D13635352A70FD2D0038E8C5 /* XCLocalSwiftPackageReference "../KeyboardShortcuts" */ = {
+		D13635352A70FD2D0038E8C5 /* XCLocalSwiftPackageReference "(null)" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ../KeyboardShortcuts;
 		};
 /* End XCLocalSwiftPackageReference section */
 
