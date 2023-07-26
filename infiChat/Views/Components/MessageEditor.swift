@@ -44,9 +44,9 @@ struct MessageEditor: View {
                         .autocorrectionDisabled()
                         .accentColor(Color("PrimaryColor"))
                         .frame(maxHeight: 400)
+                        .padding(.trailing, 15)
                         .fixedSize(horizontal: false, vertical: true)
                         .focused($focusedField, equals: .textEditor)
-
                         .onAppear {
                             focusedField = .textEditor
                             setupKeyDownEvent()
@@ -62,9 +62,7 @@ struct MessageEditor: View {
                             Image(systemName: "xmark.circle")
                         })
                         .buttonStyle(.plain)
-                        .padding(3)
                         .foregroundColor(Color("SecondaryFGColor").opacity(0.6))
-                        .background(Color("TextEditorBGColor"))
                     }
 
                     if appState.typingMessage.isEmpty {
@@ -79,7 +77,7 @@ struct MessageEditor: View {
                             }
                     }
                 }
-                .padding(.horizontal, 15)
+                .padding(EdgeInsets(top: 5, leading: 15, bottom: 5, trailing: 10))
                 .frame(minHeight: 40)
                 .background(Color("TextEditorBGColor"))
                 .cornerRadius(20)
@@ -104,7 +102,7 @@ struct MessageEditor: View {
                     .onTapGesture {
                         togglePromptMode()
                     }
-                    Spacer()
+
                 } else {
                     NavigationLink {
                         Prompts()
@@ -112,45 +110,40 @@ struct MessageEditor: View {
                         Image(systemName: "sparkles")
                             .foregroundColor(Color("SecondaryFGColor"))
                     }.buttonStyle(.plain)
-                    ScrollView([.horizontal]) {
-                        HStack(spacing: 10) {
-                            ForEach(appState.prompts) { prompt in
-                                HStack {
-                                    Text(prompt.name ?? "")
-                                }
-                                .padding(.horizontal, 10)
-                                .font(.system(size: 12))
-                                .frame(height: 26, alignment: .leading)
-                                .foregroundColor(Color("SecondaryFGColor"))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 13)
-                                        .stroke(Color("SecondaryFGColor"), lineWidth: 1)
-                                )
-                                .onTapGesture {
-                                    sendMessage(prompt)
-                                }
-                                .simultaneousGesture(
-                                    TapGesture(count: 2)
-                                        .onEnded {
-                                            togglePromptMode(prompt)
-                                        }
-                                )
-                                .onLongPressGesture {
-                                    togglePromptMode(prompt)
-                                }
+
+                    HStack(spacing: 10) {
+                        ForEach(appState.prompts) { prompt in
+                            HStack {
+                                Text(prompt.name ?? "")
+                            }
+                            .padding(.horizontal, 10)
+                            .font(.system(size: 12))
+                            .frame(height: 26, alignment: .leading)
+                            .foregroundColor(Color("SecondaryFGColor"))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 13)
+                                    .stroke(Color("SecondaryFGColor"), lineWidth: 1)
+                            )
+                            .onTapGesture {
+                                sendMessage(prompt)
+                            }
+                            .simultaneousGesture(
+                                TapGesture(count: 2)
+                                    .onEnded {
+                                        togglePromptMode(prompt)
+                                    }
+                            )
+                            .onLongPressGesture {
+                                togglePromptMode(prompt)
                             }
                         }
                     }
-                    .scrollIndicators(.never)
                 }
                 // 提交按钮
+                Spacer()
                 VStack {
                     Button(action: {
-                        if appState.isResponding {
-                            appState.isResponding = false
-                        } else {
-                            sendMessage(appState.focusedPrompt)
-                        }
+                        sendMessage(appState.focusedPrompt)
                     }, label: {
                         Image(systemName: appState.isResponding ? "stop.circle.fill" : "arrow.up.circle.fill")
                             .resizable()
@@ -159,6 +152,7 @@ struct MessageEditor: View {
                     })
                     .buttonStyle(.plain)
                     .disabled(isDisabled())
+                    .keyboardShortcut(.defaultAction)
                 }
             }
             .padding(.horizontal, 15)
@@ -187,6 +181,7 @@ struct MessageEditor: View {
     }
 
     private func sendMessage(_ prompt: Prompt? = nil) {
+        guard !appState.isResponding else { return }
         guard !appState.typingMessage.isEmpty else { return }
         Task {
             await appState.fetchChatResult(appState.typingMessage, prompt)
@@ -202,11 +197,18 @@ struct MessageEditor: View {
             NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
                 if nsevent.keyCode == 36, !nsevent.modifierFlags.contains(.option) {
                     if !nsevent.modifierFlags.contains(.shift) {
-                        sendMessage(appState.focusedPrompt)
+                        let isCandidateWindow = NSApp.currentEvent?.characters == nil
+                        let isReturnKeyFromCandidateWindow = nsevent.charactersIgnoringModifiers == "\r" && isCandidateWindow
+
+                        if !isReturnKeyFromCandidateWindow {
+                            sendMessage(appState.focusedPrompt)
+                            return nil
+                        }
                     }
                 }
                 return nsevent
             }
+
         #endif
     }
 }
