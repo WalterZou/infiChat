@@ -5,11 +5,11 @@
 //  Created by Walter on 2023/6/21.
 //
 import CoreData
-import Foundation
 import OpenAI
+import SwiftUI
 #if os(macOS)
-import AppKit
-import KeyboardShortcuts
+    import AppKit
+    import KeyboardShortcuts
 #endif
 
 @MainActor
@@ -49,14 +49,14 @@ public final class AppState: ObservableObject {
 
     private func setHotkeyObverver() {
         #if os(macOS)
-        KeyboardShortcuts.onKeyDown(for: .activeApp, action: {
-            NSApplication.shared.activate(ignoringOtherApps: true)
-            let pasteBoard = NSPasteboard.general
-            if let clipboardString = pasteBoard.string(forType: .string) {
-                self.typingMessage = clipboardString
-                pasteBoard.clearContents()
-            }
-        })
+            KeyboardShortcuts.onKeyDown(for: .activeApp, action: {
+                NSApplication.shared.activate(ignoringOtherApps: true)
+                let pasteBoard = NSPasteboard.general
+                if let clipboardString = pasteBoard.string(forType: .string) {
+                    self.typingMessage = clipboardString
+                    pasteBoard.clearContents()
+                }
+            })
         #endif
     }
 
@@ -169,12 +169,13 @@ public final class AppState: ObservableObject {
         let apiToken = UserDefaults.standard.apiToken
         let openAI = OpenAI(apiToken: apiToken)
         let query = initializeQuery()
-        respondingMessage = newMessage(role: "assistant")
-        messages.append(respondingMessage!)
-        isResponding = true
-        typingMessage = ""
-        respondError = ""
-
+        DispatchQueue.main.async { [self] in
+            respondingMessage = newMessage(role: "assistant")
+            messages.append(respondingMessage!)
+            typingMessage = ""
+            respondError = ""
+            self.isResponding = true
+        }
         do {
             for try await result in openAI.chatsStream(query: query) {
                 guard isResponding else { return }
@@ -183,7 +184,9 @@ public final class AppState: ObservableObject {
                         let updatedContent = (respondingMessage?.content ?? "") + (choice.delta.content ?? "")
                         respondingMessage?.externalId = result.id
                         respondingMessage?.created = Date(timeIntervalSince1970: TimeInterval(result.created))
-                        respondingMessage?.content = updatedContent
+                        withAnimation {
+                            respondingMessage?.content = updatedContent
+                        }
                         messages[index] = respondingMessage!
 
                         if choice.finishReason != nil {
