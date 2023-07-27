@@ -11,11 +11,10 @@
 		D11B4CF52A650B29007692F7 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11B4CF42A650B29007692F7 /* Settings.swift */; };
 		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
 		D11BB3C42A4BFDB50072D021 /* MessageList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C32A4BFDB50072D021 /* MessageList.swift */; };
-		D13635372A70FD2D0038E8C5 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = D13635362A70FD2D0038E8C5 /* KeyboardShortcuts */; };
+		D15455C62A6E7CC600CBD47E /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D15455C52A6E7CC600CBD47E /* KeyboardShortcuts */; };
 		D15455C82A6E860D00CBD47E /* KeyboardShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15455C72A6E860D00CBD47E /* KeyboardShortcuts.swift */; };
 		D15CC9012A6A41F5009B0282 /* AxisSheet in Frameworks */ = {isa = PBXBuildFile; productRef = D15CC9002A6A41F5009B0282 /* AxisSheet */; };
 		D15CC9032A6A51E8009B0282 /* RoundedCorners.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */; };
-		D18F438C2A67B9A900DC5854 /* HotKey in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D18F438B2A67B9A900DC5854 /* HotKey */; };
 		D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B632A3C3F4E00A96209 /* ChatView.swift */; };
 		D18F9B6D2A3C622900A96209 /* MessageItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F9B6C2A3C622900A96209 /* MessageItem.swift */; };
 		D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19548942A3C066C00B22865 /* infiChatApp.swift */; };
@@ -52,8 +51,6 @@
 		D11B4CF42A650B29007692F7 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingSpinner.swift; sourceTree = "<group>"; };
 		D11BB3C32A4BFDB50072D021 /* MessageList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageList.swift; sourceTree = "<group>"; };
-		D133BF8A2A71393D00723541 /* KeyboardShortcuts */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = KeyboardShortcuts; path = ../KeyboardShortcuts; sourceTree = "<group>"; };
-		D133BF8B2A71396A00723541 /* KeyboardShortcuts */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = KeyboardShortcuts; path = ../KeyboardShortcuts; sourceTree = "<group>"; };
 		D15455C72A6E860D00CBD47E /* KeyboardShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardShortcuts.swift; sourceTree = "<group>"; };
 		D15B38C02A49A05700B43975 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS16.4.sdk/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
 		D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundedCorners.swift; sourceTree = "<group>"; };
@@ -80,8 +77,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D18F438C2A67B9A900DC5854 /* HotKey in Frameworks */,
-				D13635372A70FD2D0038E8C5 /* KeyboardShortcuts in Frameworks */,
+				D15455C62A6E7CC600CBD47E /* KeyboardShortcuts in Frameworks */,
 				D1ABCDA32A67AFC50057F883 /* UIKit.framework in Frameworks */,
 				D1C165C62A5FDF8900D84B6B /* OpenAI in Frameworks */,
 				D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */,
@@ -93,15 +89,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		D133BF892A71393D00723541 /* Packages */ = {
-			isa = PBXGroup;
-			children = (
-				D133BF8A2A71393D00723541 /* KeyboardShortcuts */,
-				D133BF8B2A71396A00723541 /* KeyboardShortcuts */,
-			);
-			name = Packages;
-			sourceTree = "<group>";
-		};
 		D15B38BF2A49A05600B43975 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -139,7 +126,6 @@
 		D19548882A3C066C00B22865 = {
 			isa = PBXGroup;
 			children = (
-				D133BF892A71393D00723541 /* Packages */,
 				D19548932A3C066C00B22865 /* infiChat */,
 				D19548922A3C066C00B22865 /* Products */,
 				D15B38BF2A49A05600B43975 /* Frameworks */,
@@ -208,9 +194,8 @@
 			packageProductDependencies = (
 				D1D9362C2A5FDC1700981EB2 /* MarkdownView */,
 				D1C165C52A5FDF8900D84B6B /* OpenAI */,
-				D18F438B2A67B9A900DC5854 /* HotKey */,
 				D15CC9002A6A41F5009B0282 /* AxisSheet */,
-				D13635362A70FD2D0038E8C5 /* KeyboardShortcuts */,
+				D15455C52A6E7CC600CBD47E /* KeyboardShortcuts */,
 			);
 			productName = infiChat;
 			productReference = D19548912A3C066C00B22865 /* infiChat.app */;
@@ -243,9 +228,8 @@
 			packageReferences = (
 				D1D9362B2A5FDC1700981EB2 /* XCRemoteSwiftPackageReference "MarkdownView" */,
 				D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */,
-				D18F438A2A67B9A900DC5854 /* XCRemoteSwiftPackageReference "HotKey" */,
 				D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */,
-				D13635352A70FD2D0038E8C5 /* XCLocalSwiftPackageReference "(null)" */,
+				D15455C42A6E7CC600CBD47E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
 			);
 			productRefGroup = D19548922A3C066C00B22865 /* Products */;
 			projectDirPath = "";
@@ -416,8 +400,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = infiChat/infiChat.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
@@ -442,7 +426,6 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
 				MARKETING_VERSION = 1.0;
-				NEW_SETTING = "";
 				PRODUCT_BUNDLE_IDENTIFIER = WalterZou.infiChat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -459,8 +442,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = infiChat/infiChat.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
@@ -485,7 +468,6 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
 				MARKETING_VERSION = 1.0;
-				NEW_SETTING = "";
 				PRODUCT_BUNDLE_IDENTIFIER = WalterZou.infiChat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -519,27 +501,21 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		D13635352A70FD2D0038E8C5 /* XCLocalSwiftPackageReference "(null)" */ = {
-			isa = XCLocalSwiftPackageReference;
-		};
-/* End XCLocalSwiftPackageReference section */
-
 /* Begin XCRemoteSwiftPackageReference section */
+		D15455C42A6E7CC600CBD47E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
 		D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/jasudev/AxisSheet";
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 0.5.2;
-			};
-		};
-		D18F438A2A67B9A900DC5854 /* XCRemoteSwiftPackageReference "HotKey" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/soffes/HotKey";
-			requirement = {
-				branch = main;
-				kind = branch;
 			};
 		};
 		D1C165C42A5FDF8900D84B6B /* XCRemoteSwiftPackageReference "OpenAI" */ = {
@@ -561,19 +537,15 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		D13635362A70FD2D0038E8C5 /* KeyboardShortcuts */ = {
+		D15455C52A6E7CC600CBD47E /* KeyboardShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = D15455C42A6E7CC600CBD47E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
 			productName = KeyboardShortcuts;
 		};
 		D15CC9002A6A41F5009B0282 /* AxisSheet */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D15CC8FF2A6A410C009B0282 /* XCRemoteSwiftPackageReference "AxisSheet" */;
 			productName = AxisSheet;
-		};
-		D18F438B2A67B9A900DC5854 /* HotKey */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = D18F438A2A67B9A900DC5854 /* XCRemoteSwiftPackageReference "HotKey" */;
-			productName = HotKey;
 		};
 		D1C165C52A5FDF8900D84B6B /* OpenAI */ = {
 			isa = XCSwiftPackageProductDependency;

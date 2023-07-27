@@ -42,7 +42,7 @@ struct ChatView: View {
                     MessageEditor()
                 }
                 .background(Color("PageBGColor"))
-                .toolbar {
+                .toolbar() {
                     ToolbarItem(placement: .automatic) {
                         Menu {
                             Button(action: {
@@ -72,11 +72,13 @@ struct ChatView: View {
                         } label: {
                             Image(systemName: "ellipsis")
                                 .frame(width: 36, height: 36)
-                                .background(Color("ContentBGColor").opacity(0.8))
+                                .background(.ultraThickMaterial)
+                                .foregroundColor(.pageFG)
                                 .cornerRadius(5)
                         }
                     }
                 }
+
             #endif
             #if os(macOS)
                 ZStack {
