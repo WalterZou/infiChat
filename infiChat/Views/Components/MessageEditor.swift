@@ -32,7 +32,7 @@ struct MessageEditor: View {
                         Image(systemName: "chevron.right.circle")
                     }
                     .foregroundColor(Color("AccentColor"))
-                    .frame(minHeight: 40)
+                    .frame(minHeight: 44)
                 }
             }
             HStack {
@@ -48,7 +48,6 @@ struct MessageEditor: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .focused($focusedField, equals: .textEditor)
                         .onAppear {
-                            focusedField = .textEditor
                             setupKeyDownEvent()
                         }
                         .onChange(of: appState.typingMessage) { _ in
@@ -72,15 +71,12 @@ struct MessageEditor: View {
                             .padding(.leading, 5)
                             .disabled(apiToken.isEmpty)
                             .focused($focusedField, equals: .placeholder)
-                            .onAppear {
-                                focusedField = .placeholder
-                            }
                     }
                 }
                 .padding(EdgeInsets(top: 5, leading: 15, bottom: 5, trailing: 10))
-                .frame(minHeight: 40)
+                .frame(minHeight: 44)
                 .background(Color("TextEditorBGColor"))
-                .cornerRadius(20)
+                .cornerRadius(22)
                 .font(.system(size: 14))
             }
             .padding(.horizontal, 15)
