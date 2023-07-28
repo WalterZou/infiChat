@@ -6,7 +6,6 @@
 //
 import CoreData
 import OpenAI
-import SwiftUI
 #if os(macOS)
     import AppKit
     import KeyboardShortcuts
@@ -146,6 +145,62 @@ public final class AppState: ObservableObject {
         }
     }
 
+    @MainActor
+    func fetchChatResult(_ messageContent: String?, _ prompt: Prompt?) async {
+        guard messageContent != nil else { return }
+        let userMessage = newMessage(content: messageContent, role: "user", prompt: prompt)
+        messages.append(userMessage)
+
+        await requestChatStream()
+    }
+
+    @MainActor
+    private func requestChatStream() async {
+        let apiToken = UserDefaults.standard.apiToken
+        let openAI = OpenAI(apiToken: apiToken)
+        let query = initializeQuery()
+
+        Task {
+            await MainActor.run {
+                respondingMessage = newMessage(role: "assistant")
+                typingMessage = ""
+                respondError = ""
+                isResponding = true
+                messages.append(respondingMessage!)
+            }
+        }
+
+        do {
+            for try await result in openAI.chatsStream(query: query) {
+                guard isResponding else { return }
+                if let index = messages.firstIndex(where: { $0.id == respondingMessage?.id }) {
+                    for choice in result.choices {
+                        let updatedContent = (respondingMessage?.content ?? "") + (choice.delta.content ?? "")
+
+                        respondingMessage?.externalId = result.id
+                        respondingMessage?.created = Date(timeIntervalSince1970: TimeInterval(result.created))
+                        respondingMessage?.content = updatedContent
+                        messages[index] = respondingMessage!
+                        // 手机震动反馈，仅 iOS 下有效
+                        impactFeedback()
+
+                        if choice.finishReason != nil {
+                            isResponding = false
+
+                            if viewContext.hasChanges {
+                                try? viewContext.save()
+                            }
+                        }
+                    }
+                }
+            }
+
+        } catch {
+            isResponding = false
+            respondError = error.localizedDescription
+        }
+    }
+
     private func initializeQuery() -> ChatQuery {
         let contextMessageCount = UserDefaults.standard.contextMessageCount
         let gptModel = UserDefaults.standard.gptModel
@@ -163,46 +218,6 @@ public final class AppState: ObservableObject {
             }
         }
         return ChatQuery(model: gptModel, messages: contextMessages)
-    }
-
-    private func requestChatStream() async {
-        let apiToken = UserDefaults.standard.apiToken
-        let openAI = OpenAI(apiToken: apiToken)
-        let query = initializeQuery()
-        DispatchQueue.main.async { [self] in
-            respondingMessage = newMessage(role: "assistant")
-            messages.append(respondingMessage!)
-            typingMessage = ""
-            respondError = ""
-            self.isResponding = true
-        }
-        do {
-            for try await result in openAI.chatsStream(query: query) {
-                guard isResponding else { return }
-                if let index = messages.firstIndex(where: { $0.id == respondingMessage?.id }) {
-                    for choice in result.choices {
-                        let updatedContent = (respondingMessage?.content ?? "") + (choice.delta.content ?? "")
-                        respondingMessage?.externalId = result.id
-                        respondingMessage?.created = Date(timeIntervalSince1970: TimeInterval(result.created))
-                        withAnimation {
-                            respondingMessage?.content = updatedContent
-                        }
-                        messages[index] = respondingMessage!
-
-                        if choice.finishReason != nil {
-                            isResponding = false
-                            if viewContext.hasChanges {
-                                try? viewContext.save()
-                            }
-                        }
-                    }
-                }
-            }
-
-        } catch {
-            isResponding = false
-            respondError = error.localizedDescription
-        }
     }
 
     func newConversation() -> Conversation {
@@ -230,13 +245,7 @@ public final class AppState: ObservableObject {
         messages.removeSubrange(messageIndex ..< messages.count)
     }
 
-    func fetchChatResult(_ messageContent: String?, _ prompt: Prompt?) async {
-        guard messageContent != nil else { return }
-        let userMessage = newMessage(content: messageContent, role: "user", prompt: prompt)
-        messages.append(userMessage)
-        await requestChatStream()
-    }
-
+    @MainActor
     func regenerateAssitantMessage(_ message: Message) async {
         removeMessages(from: message)
         await requestChatStream()
