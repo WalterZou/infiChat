@@ -8,16 +8,9 @@
 import MarkdownView
 import SwiftUI
 
-#if os(iOS)
-import UIKit
-#endif
-#if os(macOS)
-import AppKit
-#endif
-
 struct MessageItem: View {
     @StateObject var message: Message
-    @ObservedObject var appState: AppState
+    @EnvironmentObject var appState: AppState
 
     var body: some View {
         VStack { // 控制消息的左右对齐
@@ -26,11 +19,12 @@ struct MessageItem: View {
                     LoadingSpinner()
                 }
 
-                if let content = message.content {
-                    MarkdownView(text: content)
-                        .textSelection(.enabled)
-                        .foregroundColor(getForegroundColor())
-                        .font(.system(size: 16))
+                if let content = message.content,!content.isEmpty {
+                    if isAssitant() {
+                        MarkdownView(text: content)
+                    } else {
+                        Text(content)
+                    }
                 }
 
                 if self.hasError() {
@@ -47,6 +41,9 @@ struct MessageItem: View {
             }
             .padding(10)
             .background(getBackgroundColor())
+            .textSelection(.enabled)
+            .foregroundColor(getForegroundColor())
+            .font(.system(size: 16))
             .cornerRadius(tl: isAssitant() ? 0 : 10, tr: isAssitant() ? 10 : 0, bl: 10, br: 10)
             .contextMenu {
                 if self.isAssitant() {
@@ -62,22 +59,12 @@ struct MessageItem: View {
                         Label("Rewrite", systemImage: "square.and.pencil")
                     }
                 }
-#if os(iOS)
+
                 Button {
-                    let pasteBoard = UIPasteboard.general
-                    pasteBoard.string = self.message.content
+                    setPasteboardString(self.message.content ?? "")
                 } label: {
                     Label("Copy", systemImage: "doc.on.doc")
                 }
-#elseif os(macOS)
-                Button {
-                    let pasteBoard = NSPasteboard.general
-                    pasteBoard.clearContents()
-                    pasteBoard.setString(self.message.content ?? "", forType: .string)
-                } label: {
-                    Label("Copy", systemImage: "doc.on.doc")
-                }
-#endif
             }
         }
         .padding(.horizontal, 15)
