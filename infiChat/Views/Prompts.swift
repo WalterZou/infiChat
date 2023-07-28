@@ -88,8 +88,9 @@ struct Prompts: View {
         }
         .navigationTitle("Prompts")
         #if os(macOS)
-            .padding(15)
-            .cornerRadius(15)
+            .frame(height: 400)
+            .cornerRadius(tl: 15, tr: 15)
+            .padding(30)
         #endif
     }
 

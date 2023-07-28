@@ -4,18 +4,12 @@
 //
 //  Created by Walter on 2023/6/16.
 //
-import AxisSheet
+import PopupView
 import SwiftUI
 
 struct ChatView: View {
     @EnvironmentObject var appState: AppState
     @State private var sheetViewName: String = ""
-
-    private let constants = ASConstant(
-        axisMode: .bottom, size: 400,
-        presentationMode: .hide,
-        header: ASHeaderConstant(size: 50, cornerRadius: 20, backgroundColor: Color("ContentBGColor"))
-    )
 
     func sheetIsPresented() -> Binding<Bool> {
         Binding<Bool>(
@@ -36,14 +30,32 @@ struct ChatView: View {
 
     var body: some View {
         NavigationStack {
-            #if os(iOS)
-                VStack(spacing: 0) {
-                    MessageList()
-                    MessageEditor()
+            VStack(spacing: 0) {
+                MessageList()
+                MessageEditor()
+            }
+            .popup(isPresented: sheetIsPresented()) {
+                switch sheetViewName {
+                case "Prompts":
+                    Prompts().background(.ultraThinMaterial)
+                case "ChatHistory":
+                    ChatHistory().background(.ultraThinMaterial)
+                default:
+                    Settings()
+                        .background(.ultraThinMaterial)
                 }
-                .background(Color("PageBGColor"))
-                .toolbar() {
-                    ToolbarItem(placement: .automatic) {
+            } customize: {
+                $0
+                    .position(.bottom)
+                    .dragToDismiss(true)
+                    .animation(.smooth)
+                    .closeOnTapOutside(true)
+                    .isOpaque(true)
+            }
+            .background(.pageBG)
+            #if os(iOS)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
                         Menu {
                             Button(action: {
                                 appState.createNewConversation()
@@ -51,21 +63,21 @@ struct ChatView: View {
                                 Label("NewChat", systemImage: "plus.bubble")
                             }
 
-                            NavigationLink {
-                                Prompts()
-                            } label: {
+                            Button(action: {
+                                toogleSheet("Prompts")
+                            }) {
                                 Label("Prompts", systemImage: "sparkles")
                             }
 
-                            NavigationLink {
-                                ChatHistory()
-                            } label: {
+                            Button(action: {
+                                toogleSheet("ChatHistory")
+                            }) {
                                 Label("History", systemImage: "clock.arrow.circlepath")
                             }
 
-                            NavigationLink {
-                                Settings()
-                            } label: {
+                            Button(action: {
+                                toogleSheet("Settings")
+                            }) {
                                 Label("Settings", systemImage: "gear")
                             }
 
@@ -81,72 +93,37 @@ struct ChatView: View {
 
             #endif
             #if os(macOS)
-                ZStack {
-                    VStack(spacing: 0) {
-                        MessageList()
-                        MessageEditor()
+            .frame(minWidth: 500, minHeight: 500)
+            .toolbar {
+                ToolbarItem {
+                    Button(action: { appState.createNewConversation() }) {
+                        Label("NewChat", systemImage: "plus.bubble")
                     }
-                    AxisSheet(
-                        isPresented: sheetIsPresented(),
-                        constants: constants,
-                        header: {
-                            HStack {
-                                Text(sheetViewName).font(.system(size: 18))
-                                Spacer()
-                                Image(systemName: "xmark.circle.fill")
-                                    .onTapGesture {
-                                        sheetViewName = ""
-                                    }
-                            }
-                            .padding(20)
-                        },
-                        content: {
-                            VStack {
-                                switch sheetViewName {
-                                case "Prompts":
-                                    Prompts()
-                                case "ChatHistory":
-                                    ChatHistory()
-                                default:
-                                    Settings()
-                                }
-                            }
-                            .background(.ultraThinMaterial)
-                        }
-                    )
+                    .help("NewChat")
                 }
-                .background(Color("PageBGColor"))
-                .frame(minWidth: 500, minHeight: 500)
-                .toolbar {
-                    ToolbarItem {
-                        Button(action: { appState.createNewConversation() }) {
-                            Label("NewChat", systemImage: "plus.bubble")
-                        }
-                        .help("NewChat")
+                ToolbarItem {
+                    Button(action: {
+                        toogleSheet("Prompts")
+                    }) {
+                        Label("Prompts", systemImage: "sparkles")
                     }
-                    ToolbarItem {
-                        Button(action: {
-                            toogleSheet("Prompts")
-                        }) {
-                            Label("Prompts", systemImage: "sparkles")
-                        }
-                        .help("Prompts")
-                    }
-                    ToolbarItem {
-                        Button(action: {
-                            toogleSheet("ChatHistory")
-                        }) {
-                            Label("History", systemImage: "clock.arrow.circlepath")
-                        }
-                    }
-                    ToolbarItem {
-                        Button(action: {
-                            toogleSheet("Settings")
-                        }) {
-                            Label("Settings", systemImage: "gear")
-                        }
+                    .help("Prompts")
+                }
+                ToolbarItem {
+                    Button(action: {
+                        toogleSheet("ChatHistory")
+                    }) {
+                        Label("History", systemImage: "clock.arrow.circlepath")
                     }
                 }
+                ToolbarItem {
+                    Button(action: {
+                        toogleSheet("Settings")
+                    }) {
+                        Label("Settings", systemImage: "gear")
+                    }
+                }
+            }
             #endif
         }
     }

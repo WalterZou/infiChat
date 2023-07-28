@@ -8,7 +8,7 @@
 import OpenAI
 import SwiftUI
 #if os(macOS)
-import KeyboardShortcuts
+    import KeyboardShortcuts
 #endif
 
 struct Settings: View {
@@ -31,18 +31,19 @@ struct Settings: View {
 
     var body: some View {
         Form {
+            Color.clear
             Section("Chat") {
                 HStack {
                     #if os(iOS)
-                    Label("API Key", systemImage: "key.viewfinder")
-                    TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
-                        .foregroundColor(Color("PlaceholderColor"))
-                        .multilineTextAlignment(.trailing)
+                        Label("API Key", systemImage: "key.viewfinder")
+                        TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.trailing)
                     #endif
                     #if os(macOS)
-                    TextField(text: $apiToken, label: {
-                        Label("API Key", systemImage: "key.viewfinder")
-                    }).textFieldStyle(.roundedBorder)
+                        TextField(text: $apiToken, label: {
+                            Label("API Key", systemImage: "key.viewfinder")
+                        }).textFieldStyle(.roundedBorder)
                     #endif
                     if apiToken.isEmpty {
                         Image(systemName: "exclamationmark.circle.fill")
@@ -78,18 +79,20 @@ struct Settings: View {
             }
 
             #if os(macOS)
-            Spacer().frame(height: 30)
-            Section("System") {
-                HStack {
-                    Image(systemName: "keyboard")
-                    KeyboardShortcuts.Recorder("HotKey", name: .activeApp)
+                Spacer().frame(height: 30)
+                Section("System") {
+                    HStack {
+                        Image(systemName: "keyboard")
+                        KeyboardShortcuts.Recorder("HotKey", name: .activeApp)
+                    }
                 }
-            }
-            Spacer()
             #endif
         }
+        .background(.ultraThinMaterial)
+        .frame(height: 200)
         #if os(macOS)
-        .padding(30)
+            .cornerRadius(tl: 15, tr: 15)
+            .padding(30)
         #endif
     }
 }

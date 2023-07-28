@@ -1,15 +1,6 @@
 {
   "pins" : [
     {
-      "identity" : "axissheet",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/jasudev/AxisSheet",
-      "state" : {
-        "revision" : "7de0473c128b61df9720875cf70a36b105f11457",
-        "version" : "0.5.2"
-      }
-    },
-    {
       "identity" : "highlightr",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/raspu/Highlightr.git",
@@ -43,6 +34,15 @@
       "state" : {
         "revision" : "a51a7fde78173e57b9166d38d1f665d17a3c4383",
         "version" : "0.2.3"
+      }
+    },
+    {
+      "identity" : "popupview",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/exyte/PopupView",
+      "state" : {
+        "revision" : "68349a0ae704b9a7041f756f3f4f460ddbf7ba8d",
+        "version" : "2.6.0"
       }
     },
     {

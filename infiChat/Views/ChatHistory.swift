@@ -125,6 +125,11 @@ struct ChatHistory: View {
             }
         }
         .navigationTitle("History")
+        #if os(macOS)
+            .frame(height: 400)
+            .cornerRadius(tl: 15, tr: 15)
+            .padding(30)
+        #endif
     }
 }
 
