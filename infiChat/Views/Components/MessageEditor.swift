@@ -4,8 +4,6 @@
 //
 //  Created by Walter on 2023/6/19.
 //
-import CoreData
-import OpenAI
 import SwiftUI
 #if os(macOS)
     import AppKit
@@ -13,13 +11,8 @@ import SwiftUI
 
 struct MessageEditor: View {
     @EnvironmentObject var appState: AppState
-    @FocusState private var focusedField: Field?
     @AppStorage("apiToken") var apiToken = UserDefaults.standard.apiToken
-
-    enum Field {
-        case textEditor
-        case placeholder
-    }
+    @State private var showCommandList: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -35,52 +28,32 @@ struct MessageEditor: View {
                     .frame(minHeight: 44)
                 }
             }
-            HStack {
-                ZStack(alignment: .trailing) {
-                    TextEditor(text: $appState.typingMessage)
-                        .textFieldStyle(.plain)
-                        .scrollIndicators(.never)
-                        .scrollContentBackground(.hidden)
-                        .autocorrectionDisabled()
-                        .accentColor(Color("AccentColor"))
-                        .frame(maxHeight: 400)
-                        .padding(.trailing, 15)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .focused($focusedField, equals: .textEditor)
-                        .onAppear {
-                            setupKeyDownEvent()
-                        }
-                        .onChange(of: appState.typingMessage) { _ in
-                            focusedField = .textEditor
-                        }
 
-                    if !appState.typingMessage.isEmpty {
-                        Button(action: {
-                            appState.typingMessage = ""
-                        }, label: {
-                            Image(systemName: "xmark.circle")
-                        })
-                        .buttonStyle(.plain)
-                        .foregroundColor(Color("SecondaryFGColor").opacity(0.6))
-                    }
-
-                    if appState.typingMessage.isEmpty {
-                        TextField("Message", text: $appState.typingMessage)
-                            .accentColor(Color("AccentColor"))
-                            .textFieldStyle(.plain)
-                            .padding(.leading, 5)
-                            .disabled(apiToken.isEmpty)
-                            .focused($focusedField, equals: .placeholder)
-                    }
-                }
-                .padding(EdgeInsets(top: 5, leading: 15, bottom: 5, trailing: 10))
-                .frame(minHeight: 44)
-                .background(Color("TextEditorBGColor"))
+            TextEditor(text: $appState.typingMessage)
+                .textFieldStyle(.plain)
+                .scrollIndicators(.never)
+                .scrollContentBackground(.hidden)
+                .autocorrectionDisabled()
+                .padding(.horizontal, 15)
+                .padding(.vertical, 5)
+                .frame(minHeight: 44, maxHeight: 400)
+                .fixedSize(horizontal: false, vertical: true)
+                .background(.textEditorBG)
                 .cornerRadius(22)
                 .font(.system(size: 14))
-            }
-            .padding(.horizontal, 15)
-            .padding(.vertical, 5)
+                .overlay {
+                    if appState.typingMessage.isEmpty {
+                        HStack {
+                            Text("Message").foregroundColor(.placeholder)
+                            Spacer()
+                        }
+                        .padding(.leading, 18)
+                        .font(.system(size: 14))
+                    }
+                }
+                .onAppear {
+                    setupKeyDownEvent()
+                }
 
             // 快捷 SystemPrompt
             HStack {
@@ -91,21 +64,24 @@ struct MessageEditor: View {
                     }
                     .font(.system(size: 12))
                     .padding(.horizontal, 10)
-                    .frame(height: 26, alignment: .leading)
+                    .frame(height: 30, alignment: .leading)
                     .foregroundColor(Color("AccentBGTextColor"))
                     .background(Color("AccentColor"))
-                    .cornerRadius(13)
+                    .cornerRadius(15)
                     .onTapGesture {
                         togglePromptMode()
                     }
 
                 } else {
-                    NavigationLink {
-                        Prompts()
+                    Button {
+                        withAnimation {
+                            showCommandList = true
+                        }
                     } label: {
                         Image(systemName: "sparkles")
-                            .foregroundColor(Color("SecondaryFGColor"))
-                    }.buttonStyle(.plain)
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
 
                     HStack(spacing: 10) {
                         ForEach(appState.prompts) { prompt in
@@ -114,11 +90,11 @@ struct MessageEditor: View {
                             }
                             .padding(.horizontal, 10)
                             .font(.system(size: 12))
-                            .frame(height: 26, alignment: .leading)
-                            .foregroundColor(Color("SecondaryFGColor"))
+                            .frame(height: 28, alignment: .leading)
+                            .foregroundColor(.secondary)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 13)
-                                    .stroke(Color("SecondaryFGColor"), lineWidth: 1)
+                                RoundedRectangle(cornerRadius: 14)
+                                    .stroke(.secondary, lineWidth: 1)
                             )
                             .onTapGesture {
                                 sendMessage(prompt)
@@ -129,9 +105,6 @@ struct MessageEditor: View {
                                         togglePromptMode(prompt)
                                     }
                             )
-                            .onLongPressGesture {
-                                togglePromptMode(prompt)
-                            }
                         }
                     }
                 }
@@ -139,32 +112,37 @@ struct MessageEditor: View {
                 Spacer()
                 VStack {
                     Button(action: {
-                        sendMessage(appState.focusedPrompt)
+                        if appState.isResponding {
+                            stopRespond()
+                        } else {
+                            sendMessage(appState.focusedPrompt)
+                        }
                     }, label: {
                         Image(systemName: appState.isResponding ? "stop.circle.fill" : "arrow.up.circle.fill")
                             .resizable()
                             .frame(width: 30, height: 30)
-                            .foregroundColor(Color("AccentColor"))
+                            .foregroundColor(.accentColor)
                     })
                     .buttonStyle(.plain)
                     .disabled(isDisabled())
                     .keyboardShortcut(.defaultAction)
                 }
             }
-            .padding(.horizontal, 15)
             .padding(.vertical, 10)
             .overlay {
                 if appState.focusedPrompt != nil {
                     Text("Focus Mode")
                         .font(.system(size: 12))
-                        .foregroundColor(Color("SecondaryFGColor"))
+                        .foregroundColor(.secondary)
                 }
             }
         }
-
+        .padding(.horizontal, 15)
+        .padding(.top, 5)
         #if os(macOS)
-        .padding(.bottom, 20)
+            .padding(.bottom, 20)
         #endif
+            .background(.pageBG)
     }
 
     private func togglePromptMode(_ prompt: Prompt? = nil) {
@@ -174,6 +152,7 @@ struct MessageEditor: View {
         if prompt != nil {
             appState.createNewConversation()
         }
+        impactFeedback()
     }
 
     private func sendMessage(_ prompt: Prompt? = nil) {
@@ -181,6 +160,14 @@ struct MessageEditor: View {
         guard !appState.typingMessage.isEmpty else { return }
         Task {
             await appState.fetchChatResult(appState.typingMessage, prompt)
+        }
+    }
+
+    private func stopRespond() {
+        Task {
+            await MainActor.run {
+                appState.isResponding = false
+            }
         }
     }
 
