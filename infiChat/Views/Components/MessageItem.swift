@@ -22,8 +22,14 @@ struct MessageItem: View {
                 if let content = message.content,!content.isEmpty {
                     if isAssitant() {
                         MarkdownView(text: content)
+                        #if os(macOS)
+                            .font(.system(size: 14), for: .body)
+                        #endif
                     } else {
                         Text(content)
+                        #if os(macOS)
+                            .font(.system(size: 14))
+                        #endif
                     }
                 }
 
@@ -43,7 +49,6 @@ struct MessageItem: View {
             .background(getBackgroundColor())
             .textSelection(.enabled)
             .foregroundColor(getForegroundColor())
-            .font(.system(size: 16))
             .cornerRadius(tl: isAssitant() ? 0 : 10, tr: isAssitant() ? 10 : 0, bl: 10, br: 10)
             .contextMenu {
                 if self.isAssitant() {
