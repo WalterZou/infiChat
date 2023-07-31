@@ -10,39 +10,35 @@ import SwiftUI
 struct MessageList: View {
     @EnvironmentObject var appState: AppState
     @State private var contentHeight: CGFloat = 0
-    @State private var isScrollable = false
     @State private var deltaHeight: CGFloat = 0
 
     var body: some View {
         if !appState.messages.isEmpty {
-            GeometryReader { geometry in
-                ScrollViewReader { scroll in
-                    ScrollView {
-                        VStack(spacing: 15) {
-                            ForEach(appState.messages) { message in
-                                MessageItem(message: message)
-                                    .id(message.id)
-                            }
+            ScrollViewReader { scroll in
+                ScrollView {
+                    LazyVStack(spacing: 15) {
+                        ForEach(appState.messages) { message in
+                            MessageItem(message: message)
+                                .id(message.id)
                         }
-                        .readSize { size in
-                            contentHeight = size.height
-                            isScrollable = size.height > geometry.size.height
-                        }
-                        .padding(.vertical, 15)
-                        Spacer().id("BottomAnchor")
                     }
-                    .scrollDismissesKeyboard(.interactively)
-                    .onChange(of: contentHeight) { _ in
-                        guard isScrollable else { return }
-                        if (contentHeight - deltaHeight) > 20 {
-                            deltaHeight = contentHeight
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                scroll.scrollTo("BottomAnchor")
-                            }
+                    .readSize { size in
+                        contentHeight = size.height
+                    }
+                    .padding(.vertical, 15)
+                    Spacer().id("BottomAnchor")
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: contentHeight) { _ in
+                    if (contentHeight - deltaHeight) > 20 {
+                        deltaHeight = contentHeight
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            scroll.scrollTo("BottomAnchor")
                         }
                     }
                 }
             }
+
         } else {
             Spacer()
             VStack {
@@ -51,7 +47,7 @@ struct MessageList: View {
             }
             .foregroundStyle(
                 LinearGradient(
-                    colors: [.blue, .indigo, Color(.accent)],
+                    colors: [.blue, Color(.accent), .pink],
                     startPoint: .bottomLeading,
                     endPoint: .topTrailing
                 )
