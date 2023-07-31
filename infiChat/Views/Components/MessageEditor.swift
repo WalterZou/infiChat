@@ -35,25 +35,33 @@ struct MessageEditor: View {
                 .scrollContentBackground(.hidden)
                 .autocorrectionDisabled()
                 .padding(.horizontal, 15)
-                .padding(.vertical, 5)
+            #if os(macOS)
+                .padding(.vertical, 15)
+            #else
+                .padding(.vertical, 3)
+            #endif
                 .frame(minHeight: 44, maxHeight: 400)
                 .fixedSize(horizontal: false, vertical: true)
                 .background(.textEditorBG)
                 .cornerRadius(22)
+            #if os(macOS)
                 .font(.system(size: 14))
-                .overlay {
-                    if appState.typingMessage.isEmpty {
-                        HStack {
-                            Text("Message").foregroundColor(.placeholder)
-                            Spacer()
-                        }
-                        .padding(.leading, 18)
-                        .font(.system(size: 14))
+            #endif
+            #if os(iOS)
+            .overlay {
+                if appState.typingMessage.isEmpty {
+                    HStack {
+                        Text("Message").foregroundColor(.placeholder)
+                        Spacer()
                     }
+                    .padding(.leading, 20)
+                    .font(.system(size: 14))
                 }
-                .onAppear {
-                    setupKeyDownEvent()
-                }
+            }
+            #endif
+            .onAppear {
+                setupKeyDownEvent()
+            }
 
             // 快捷 SystemPrompt
             HStack {
@@ -140,7 +148,7 @@ struct MessageEditor: View {
         .padding(.horizontal, 15)
         .padding(.top, 5)
         #if os(macOS)
-            .padding(.bottom, 20)
+            .padding(.bottom, 5)
         #endif
             .background(.pageBG)
     }
@@ -152,9 +160,7 @@ struct MessageEditor: View {
         if prompt != nil {
             appState.createNewConversation()
         }
-        #if os(iOS)
-            impactFeedback()
-        #endif
+        impactFeedback()
     }
 
     private func sendMessage(_ prompt: Prompt? = nil) {
