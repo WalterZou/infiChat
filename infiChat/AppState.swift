@@ -263,12 +263,16 @@ public final class AppState: ObservableObject {
     func deleteConversation(_ conversationId: UUID) {
         let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
         fetchRequest.predicate = NSPredicate(format: "id = %@", conversationId as CVarArg)
+        let isDeleteSelectedConversation = conversationId == conversation?.id
 
         do {
             let results = try viewContext.fetch(fetchRequest)
             if let conversation = results.first {
                 viewContext.delete(conversation)
                 contextSave()
+                if isDeleteSelectedConversation {
+                    setCoversation()
+                }
             }
         } catch {
             print("Failed to delete conversation:", error)
