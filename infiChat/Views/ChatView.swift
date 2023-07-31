@@ -60,63 +60,62 @@ struct ChatView: View {
 
             #endif
             #if os(macOS)
-                VStack(spacing: 0) {
-                    MessageList()
-                    MessageEditor()
-                }
-                .popup(isPresented: $showPrompts) {
-                    Prompts().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
-                } customize: {
-                    $0.position(.bottom)
-                }
-                .popup(isPresented: $showChatHistory) {
-                    ChatHistory().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
-                } customize: {
-                    $0.position(.bottom)
-                }
-                .popup(isPresented: $showSettings) {
-                    Settings().background(.ultraThinMaterial).cornerRadius(15)
-                } customize: {
-                    $0.position(.center)
-                }
-                .frame(minWidth: 500, minHeight: 500)
-                .toolbar {
-                    ToolbarItem {
-                        Button(action: { appState.createNewConversation() }) {
-                            Label("NewChat", systemImage: "plus.bubble")
-                        }
-                        .help("NewChat")
-                    }
-                    ToolbarItem {
-                        Button(action: {
-                            showPrompts.toggle()
-                            showChatHistory = false
-                            showSettings = false
-                        }) {
-                            Label("Prompts", systemImage: "sparkles")
-                        }
-                        .help("Prompts")
-                    }
-                    ToolbarItem {
-                        Button(action: {
-                            showChatHistory.toggle()
-                            showPrompts = false
-                            showSettings = false
 
-                        }) {
-                            Label("History", systemImage: "clock.arrow.circlepath")
-                        }
+            .popup(isPresented: $showPrompts) {
+                Prompts().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
+            } customize: {
+                $0.position(.bottom)
+            }
+            .popup(isPresented: $showChatHistory) {
+                ChatHistory().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
+            } customize: {
+                $0.position(.bottom)
+            }
+            .popup(isPresented: $showSettings) {
+                Settings().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
+            } customize: {
+                $0.position(.bottom)
+            }
+            .frame(minWidth: 400, minHeight: 400)
+            .toolbar {
+                ToolbarItem {
+                    Button(action: { appState.createNewConversation() }) {
+                        Label("NewChat", systemImage: "plus.bubble")
                     }
-                    ToolbarItem {
-                        Button(action: {
-                            showSettings.toggle()
-                            showChatHistory = false
-                            showPrompts = false
-                        }) {
-                            Label("Settings", systemImage: "gear")
-                        }
-                    }
+                    .help("NewChat")
                 }
+                ToolbarItem {
+                    Button(action: {
+                        showPrompts.toggle()
+                        showChatHistory = false
+                        showSettings = false
+                    }) {
+                        Label("Prompts", systemImage: "sparkles")
+                    }
+                    .help("Prompts")
+                }
+                ToolbarItem {
+                    Button(action: {
+                        showChatHistory.toggle()
+                        showPrompts = false
+                        showSettings = false
+
+                    }) {
+                        Label("History", systemImage: "clock.arrow.circlepath")
+                    }
+                    .help("History")
+                }
+                ToolbarItem {
+                    Button(action: {
+                        showSettings.toggle()
+                        showChatHistory = false
+                        showPrompts = false
+                    }) {
+                        Label("Settings", systemImage: "gear")
+                    }
+                    .help("Settings")
+                }
+            }
             #endif
         }
     }
