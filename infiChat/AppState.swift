@@ -13,8 +13,8 @@ import OpenAI
 
 @MainActor
 public final class AppState: ObservableObject {
+    let container = PersistenceController().container
     let viewContext: NSManagedObjectContext
-    let container: NSPersistentContainer
     @Published var messages: [Message]
     @Published var conversation: Conversation?
     @Published var prompts: [Prompt]
@@ -23,24 +23,11 @@ public final class AppState: ObservableObject {
     @Published var respondingMessage: Message?
     @Published var respondError: String?
     @Published var focusedPrompt: Prompt?
-    @Published var promptMode: PromptMode = .userInputOnly
-
-    enum PromptMode {
-        case userInputOnly
-        case userInputWithSystemMessage
-        case userInputWithSystemMessageAndContext
-    }
 
     init() {
-        viewContext = PersistenceController.preview.container.viewContext
-        container = PersistenceController.preview.container
+        viewContext = container.viewContext
         messages = []
         prompts = []
-
-        initialize()
-    }
-
-    private func initialize() {
         setCoversation()
         prompts = fetchStoredPrompts()
         setHotkeyObverver()
@@ -62,6 +49,7 @@ public final class AppState: ObservableObject {
     func setCoversation(_ conversationId: UUID? = nil) {
         if let conversationId = conversationId {
             conversation = fetchStoredConversationById(conversationId)
+            UserDefaults.standard.conversationId = conversationId
         } else if let conversationId = UserDefaults.standard.conversationId {
             conversation = fetchStoredConversationById(conversationId)
         } else {
@@ -181,15 +169,12 @@ public final class AppState: ObservableObject {
                         respondingMessage?.created = Date(timeIntervalSince1970: TimeInterval(result.created))
                         respondingMessage?.content = updatedContent
                         messages[index] = respondingMessage!
-                        // 手机震动反馈，仅 iOS 下有效
-                        impactFeedback()
+
+                        impactFeedback() // iOS下有效
 
                         if choice.finishReason != nil {
+                            contextSave()
                             isResponding = false
-
-                            if viewContext.hasChanges {
-                                try? viewContext.save()
-                            }
                         }
                     }
                 }
@@ -224,7 +209,18 @@ public final class AppState: ObservableObject {
         let conversation = Conversation(context: viewContext)
         conversation.id = UUID()
         conversation.created = Date()
+        contextSave()
         return conversation
+    }
+
+    func contextSave() {
+        if viewContext.hasChanges {
+            do {
+                try viewContext.save()
+            } catch {
+                print("Failed to save data: \(error)")
+            }
+        }
     }
 
     private func newMessage(content: String? = "", role: String, prompt: Prompt? = nil) -> Message {
@@ -236,6 +232,7 @@ public final class AppState: ObservableObject {
         message.externalId = ""
         message.prompt = prompt
         message.conversation = conversation
+        contextSave()
         return message
     }
 
@@ -257,17 +254,10 @@ public final class AppState: ObservableObject {
     }
 
     func createNewConversation() {
-        guard let messagesCount = conversation?.messages?.count, messagesCount > 0 else { return }
+        if let messagesCount = conversation?.messages?.count, messagesCount == 0 { return }
         conversation = newConversation()
-        messages.removeAll()
-
-        if viewContext.hasChanges {
-            do {
-                try viewContext.save()
-            } catch {
-                // Handle the error appropriately
-            }
-        }
+        UserDefaults.standard.conversationId = conversation?.id
+        setCoversation(conversation?.id)
     }
 
     func deleteConversation(_ conversationId: UUID) {
@@ -278,7 +268,7 @@ public final class AppState: ObservableObject {
             let results = try viewContext.fetch(fetchRequest)
             if let conversation = results.first {
                 viewContext.delete(conversation)
-                try viewContext.save()
+                contextSave()
             }
         } catch {
             print("Failed to delete conversation:", error)
