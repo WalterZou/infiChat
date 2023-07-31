@@ -24,28 +24,31 @@ struct ChatView: View {
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Menu {
-                            Button(action: {
-                                appState.createNewConversation()
-                            }) {
-                                Label("NewChat", systemImage: "plus.bubble")
-                            }
+                            Section {
+                                NavigationLink {
+                                    Prompts()
+                                } label: {
+                                    Label("Prompts", systemImage: "sparkles")
+                                }
 
-                            NavigationLink {
-                                Prompts()
-                            } label: {
-                                Label("Prompts", systemImage: "sparkles")
-                            }
+                                NavigationLink {
+                                    ChatHistory()
+                                } label: {
+                                    Label("History", systemImage: "clock.arrow.circlepath")
+                                }
 
-                            NavigationLink {
-                                ChatHistory()
-                            } label: {
-                                Label("History", systemImage: "clock.arrow.circlepath")
+                                NavigationLink {
+                                    Settings()
+                                } label: {
+                                    Label("Settings", systemImage: "gear")
+                                }
                             }
-
-                            NavigationLink {
-                                Settings()
-                            } label: {
-                                Label("Settings", systemImage: "gear")
+                            Section {
+                                Button(action: {
+                                    appState.createNewConversation()
+                                }) {
+                                    Label("NewChat", systemImage: "plus.bubble")
+                                }
                             }
 
                         } label: {
