@@ -9,48 +9,15 @@ import SwiftUI
 
 struct ChatView: View {
     @EnvironmentObject var appState: AppState
-    @State private var sheetViewName: String = ""
-
-    func sheetIsPresented() -> Binding<Bool> {
-        Binding<Bool>(
-            get: { !self.sheetViewName.isEmpty },
-            set: { isPresented in
-                if !isPresented {
-                    self.sheetViewName = ""
-                }
-            }
-        )
-    }
-
-    func toogleSheet(_ sheetViewName: String) {
-        withAnimation {
-            self.sheetViewName = sheetViewName == self.sheetViewName ? "" : sheetViewName
-        }
-    }
+    @State private var showPrompts: Bool = false
+    @State private var showChatHistory: Bool = false
+    @State private var showSettings: Bool = false
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 MessageList()
                 MessageEditor()
-            }
-            .popup(isPresented: sheetIsPresented()) {
-                switch sheetViewName {
-                case "Prompts":
-                    Prompts().background(.ultraThinMaterial)
-                case "ChatHistory":
-                    ChatHistory().background(.ultraThinMaterial)
-                default:
-                    Settings()
-                        .background(.ultraThinMaterial)
-                }
-            } customize: {
-                $0
-                    .position(.bottom)
-                    .dragToDismiss(true)
-                    .animation(.smooth)
-                    .closeOnTapOutside(true)
-                    .isOpaque(true)
             }
             .background(.pageBG)
             #if os(iOS)
@@ -63,21 +30,21 @@ struct ChatView: View {
                                 Label("NewChat", systemImage: "plus.bubble")
                             }
 
-                            Button(action: {
-                                toogleSheet("Prompts")
-                            }) {
+                            NavigationLink {
+                                Prompts()
+                            } label: {
                                 Label("Prompts", systemImage: "sparkles")
                             }
 
-                            Button(action: {
-                                toogleSheet("ChatHistory")
-                            }) {
+                            NavigationLink {
+                                ChatHistory()
+                            } label: {
                                 Label("History", systemImage: "clock.arrow.circlepath")
                             }
 
-                            Button(action: {
-                                toogleSheet("Settings")
-                            }) {
+                            NavigationLink {
+                                Settings()
+                            } label: {
                                 Label("Settings", systemImage: "gear")
                             }
 
@@ -93,37 +60,63 @@ struct ChatView: View {
 
             #endif
             #if os(macOS)
-            .frame(minWidth: 500, minHeight: 500)
-            .toolbar {
-                ToolbarItem {
-                    Button(action: { appState.createNewConversation() }) {
-                        Label("NewChat", systemImage: "plus.bubble")
-                    }
-                    .help("NewChat")
+                VStack(spacing: 0) {
+                    MessageList()
+                    MessageEditor()
                 }
-                ToolbarItem {
-                    Button(action: {
-                        toogleSheet("Prompts")
-                    }) {
-                        Label("Prompts", systemImage: "sparkles")
-                    }
-                    .help("Prompts")
+                .popup(isPresented: $showPrompts) {
+                    Prompts().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
+                } customize: {
+                    $0.position(.bottom)
                 }
-                ToolbarItem {
-                    Button(action: {
-                        toogleSheet("ChatHistory")
-                    }) {
-                        Label("History", systemImage: "clock.arrow.circlepath")
+                .popup(isPresented: $showChatHistory) {
+                    ChatHistory().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
+                } customize: {
+                    $0.position(.bottom)
+                }
+                .popup(isPresented: $showSettings) {
+                    Settings().background(.ultraThinMaterial).cornerRadius(15)
+                } customize: {
+                    $0.position(.center)
+                }
+                .frame(minWidth: 500, minHeight: 500)
+                .toolbar {
+                    ToolbarItem {
+                        Button(action: { appState.createNewConversation() }) {
+                            Label("NewChat", systemImage: "plus.bubble")
+                        }
+                        .help("NewChat")
+                    }
+                    ToolbarItem {
+                        Button(action: {
+                            showPrompts.toggle()
+                            showChatHistory = false
+                            showSettings = false
+                        }) {
+                            Label("Prompts", systemImage: "sparkles")
+                        }
+                        .help("Prompts")
+                    }
+                    ToolbarItem {
+                        Button(action: {
+                            showChatHistory.toggle()
+                            showPrompts = false
+                            showSettings = false
+
+                        }) {
+                            Label("History", systemImage: "clock.arrow.circlepath")
+                        }
+                    }
+                    ToolbarItem {
+                        Button(action: {
+                            showSettings.toggle()
+                            showChatHistory = false
+                            showPrompts = false
+                        }) {
+                            Label("Settings", systemImage: "gear")
+                        }
                     }
                 }
-                ToolbarItem {
-                    Button(action: {
-                        toogleSheet("Settings")
-                    }) {
-                        Label("Settings", systemImage: "gear")
-                    }
-                }
-            }
             #endif
         }
     }
@@ -131,6 +124,6 @@ struct ChatView: View {
 
 struct ChatView_Previews: PreviewProvider {
     static var previews: some View {
-        ChatView().environmentObject(AppState()).environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+        ChatView().environmentObject(AppState())
     }
 }

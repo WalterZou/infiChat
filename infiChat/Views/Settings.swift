@@ -88,11 +88,11 @@ struct Settings: View {
                 }
             #endif
         }
-        .background(.ultraThinMaterial)
-        .frame(height: 200)
+
         #if os(macOS)
-            .cornerRadius(tl: 15, tr: 15)
-            .padding(30)
+        .frame(height: 200)
+        .cornerRadius(tl: 15, tr: 15)
+        .padding(30)
         #endif
     }
 }

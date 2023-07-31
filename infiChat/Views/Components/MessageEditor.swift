@@ -152,7 +152,9 @@ struct MessageEditor: View {
         if prompt != nil {
             appState.createNewConversation()
         }
-        impactFeedback()
+        #if os(iOS)
+            impactFeedback()
+        #endif
     }
 
     private func sendMessage(_ prompt: Prompt? = nil) {

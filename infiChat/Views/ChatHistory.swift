@@ -32,9 +32,10 @@ struct ChatHistory: View {
             var content = "No Content"
             var count = 0
 
-            if let messages = conversation.messages?.allObjects as? [Message], !messages.isEmpty {
+            if var messages = conversation.messages?.allObjects as? [Message], !messages.isEmpty {
+                messages.sort(by: { $0.created! < $1.created! })
                 count = messages.count
-                name = messages.max(by: { $0.created! < $1.created! })?.content ?? ""
+                name = messages.first?.content ?? ""
                 if messages.count > 1 {
                     content = messages[1].content ?? ""
                 }
@@ -135,6 +136,6 @@ struct ChatHistory: View {
 
 struct ConversationsView_Previews: PreviewProvider {
     static var previews: some View {
-        ChatHistory().environmentObject(AppState()).previewDevice("iPhone 14 Pro Max")
+        ChatHistory().environmentObject(AppState())
     }
 }

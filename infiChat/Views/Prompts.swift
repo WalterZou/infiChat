@@ -108,6 +108,6 @@ struct Prompts: View {
 
 struct PromptsView_Previews: PreviewProvider {
     static var previews: some View {
-        Prompts().environmentObject(AppState()).previewDevice("iPhone 14 Pro Max")
+        Prompts().environmentObject(AppState())
     }
 }

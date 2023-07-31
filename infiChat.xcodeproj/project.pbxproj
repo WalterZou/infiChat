@@ -32,6 +32,7 @@
 		D1CEB7FD2A5E8C95000D4052 /* ChatHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CEB7FC2A5E8C95000D4052 /* ChatHistory.swift */; };
 		D1D5EE372A4307A800D3AE5B /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D5EE362A4307A800D3AE5B /* AppState.swift */; };
 		D1D9362D2A5FDC1700981EB2 /* MarkdownView in Frameworks */ = {isa = PBXBuildFile; productRef = D1D9362C2A5FDC1700981EB2 /* MarkdownView */; };
+		D1E0C28C2A77999600050E67 /* ReadViewSize.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E0C28B2A77999600050E67 /* ReadViewSize.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -72,6 +73,7 @@
 		D1CEB7FA2A5CF1F3000D4052 /* PromptEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptEditView.swift; sourceTree = "<group>"; };
 		D1CEB7FC2A5E8C95000D4052 /* ChatHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatHistory.swift; sourceTree = "<group>"; };
 		D1D5EE362A4307A800D3AE5B /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		D1E0C28B2A77999600050E67 /* ReadViewSize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadViewSize.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -173,6 +175,7 @@
 				D15CC9022A6A51E8009B0282 /* RoundedCorners.swift */,
 				D197E9132A66AA1F00C9A55A /* UserDefaults.swift */,
 				D15455C72A6E860D00CBD47E /* KeyboardShortcuts.swift */,
+				D1E0C28B2A77999600050E67 /* ReadViewSize.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -261,6 +264,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D1CEB7F92A5CF10D000D4052 /* Prompts.swift in Sources */,
+				D1E0C28C2A77999600050E67 /* ReadViewSize.swift in Sources */,
 				D1D5EE372A4307A800D3AE5B /* AppState.swift in Sources */,
 				D15455C82A6E860D00CBD47E /* KeyboardShortcuts.swift in Sources */,
 				D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */,

@@ -11,16 +11,12 @@ import AppKit
 #endif
 
 // iOS下调用手机震动反馈
-#if os(iOS)
-func impactFeedback(_ style: UIImpactFeedbackGenerator.FeedbackStyle? = .soft) {
-    guard let style = style else { return }
-    let generator = UIImpactFeedbackGenerator(style: style)
+func impactFeedback() {
+    #if os(iOS)
+    let generator = UIImpactFeedbackGenerator(style: .soft)
     generator.impactOccurred()
+    #endif
 }
-
-#elseif os(macOS)
-func impactFeedback() {}
-#endif
 
 // 获取粘贴板实例
 #if os(iOS)

@@ -116,12 +116,3 @@ struct PromptEditView: View {
         }
     }
 }
-
-// struct PromptEditView_Previews: PreviewProvider {
-//    static var appState = AppState()
-//    @State var isPresenting = false
-//    static var previews: some View {
-//        PromptEditView(appState: appState, selectedPrompt: nil).previewDevice("iPhone 14 Pro Max")
-//        PromptEditView(appState: appState, selectedPrompt: nil).previewDevice("Macbook Pro 16")
-//    }
-// }
