@@ -54,10 +54,17 @@ extension UserDefaults {
 
     var conversationId: UUID? {
         get {
-            return getValue(forKey: .conversationId) ?? nil
+            guard let data = data(forKey: UserDefaultsKeys.conversationId.rawValue),
+                  let conversationId = try? JSONDecoder().decode(UUID.self, from: data)
+            else {
+                return nil
+            }
+            return conversationId
         }
         set {
-            setValue(newValue, forKey: .conversationId)
+            if let data = try? JSONEncoder().encode(newValue) {
+                set(data, forKey: UserDefaultsKeys.conversationId.rawValue)
+            }
         }
     }
 
