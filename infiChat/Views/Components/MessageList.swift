@@ -7,23 +7,6 @@
 
 import SwiftUI
 
-extension View {
-    @ViewBuilder
-    func readSize(onChange: @escaping (CGSize) -> Void) -> some View {
-        background(
-            GeometryReader { geometry in
-                Color.clear
-                    .onAppear {
-                        onChange(geometry.size)
-                    }
-                    .onChange(of: geometry.size) { newSize in
-                        onChange(newSize)
-                    }
-            }
-        )
-    }
-}
-
 struct MessageList: View {
     @EnvironmentObject var appState: AppState
     @State private var contentHeight: CGFloat = 0
