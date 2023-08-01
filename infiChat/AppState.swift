@@ -13,8 +13,7 @@ import OpenAI
 
 @MainActor
 public final class AppState: ObservableObject {
-    let container = PersistenceController().container
-    let viewContext: NSManagedObjectContext
+    let store = PersistenceController()
     @Published var messages: [Message]
     @Published var conversation: Conversation?
     @Published var prompts: [Prompt]
@@ -25,11 +24,10 @@ public final class AppState: ObservableObject {
     @Published var focusedPrompt: Prompt?
 
     init() {
-        viewContext = container.viewContext
         messages = []
         prompts = []
         setCoversation()
-        prompts = fetchStoredPrompts()
+        prompts = store.fetchStoredPrompts()
         setHotkeyObverver()
     }
 
@@ -48,95 +46,26 @@ public final class AppState: ObservableObject {
 
     func setCoversation(_ conversationId: UUID? = nil) {
         if let conversationId = conversationId {
-            conversation = fetchStoredConversationById(conversationId)
+            conversation = store.fetchStoredConversationById(conversationId)
             UserDefaults.standard.conversationId = conversationId
         } else if let conversationId = UserDefaults.standard.conversationId {
-            conversation = fetchStoredConversationById(conversationId)
+            conversation = store.fetchStoredConversationById(conversationId)
         } else {
-            conversation = fetchStoredConversations(1).first
+            conversation = store.fetchStoredConversations(1).first
         }
 
         if conversation == nil {
             createNewConversation()
         }
 
-        let conversationMessages = conversation?.messages?.allObjects as? [Message] ?? []
-        messages = conversationMessages.sorted(by: { ($0.created ?? Date.distantPast) < ($1.created ?? Date.distantPast) })
-    }
-
-    func fetchStoredConversations(_ limit: Int? = nil) -> [Conversation] {
-        let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
-        let sortDescriptor = NSSortDescriptor(key: "created", ascending: false)
-        fetchRequest.sortDescriptors = [sortDescriptor]
-        if let limit = limit { fetchRequest.fetchLimit = limit }
-        do {
-            let results = try viewContext.fetch(fetchRequest)
-            return results
-        } catch {
-            print("Failed to fetch stored messages:", error)
-            return []
-        }
-    }
-
-    private func fetchStoredConversationById(_ conversationId: UUID) -> Conversation? {
-        let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
-        let sortDescriptor = NSSortDescriptor(key: "created", ascending: true)
-        fetchRequest.predicate = NSPredicate(format: "id = %@", conversationId as CVarArg)
-        fetchRequest.sortDescriptors = [sortDescriptor]
-        do {
-            let results = try viewContext.fetch(fetchRequest)
-            return results.first
-        } catch {
-            print("Failed to fetch stored conversation:", error)
-            return nil
-        }
-    }
-
-    func fetchStoredPrompts() -> [Prompt] {
-        let fetchRequest: NSFetchRequest<Prompt> = Prompt.fetchRequest()
-        var results: [Prompt] = []
-
-        do {
-            results = try viewContext.fetch(fetchRequest)
-        } catch {
-            print("Failed to fetch stored prompts:", error)
-            return []
-        }
-
-        let promptsOrder = UserDefaults.standard.promptsOrder
-        if !promptsOrder.isEmpty {
-            results.sort { prompt1, prompt2 -> Bool in
-                if let index1 = promptsOrder.firstIndex(where: { $0 == prompt1.id }),
-                   let index2 = promptsOrder.firstIndex(where: { $0 == prompt2.id })
-                {
-                    return index1 < index2
-                } else {
-                    return false
-                }
-            }
-        }
-        return results
-    }
-
-    private func deleteStoredMessages(from message: Message) {
-        let viewContext = container.newBackgroundContext()
-        let fetchRequest: NSFetchRequest<Message> = Message.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "created >= %@", message.created! as NSDate)
-
-        let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest as! NSFetchRequest<NSFetchRequestResult>)
-
-        do {
-            try viewContext.execute(deleteRequest)
-            try viewContext.save()
-        } catch {
-            print("Failed to delete stored messages: \(error)")
-        }
+        let _messages = conversation?.messages?.allObjects as? [Message] ?? []
+        messages = _messages.sorted(by: { ($0.created ?? Date.distantPast) < ($1.created ?? Date.distantPast) })
     }
 
     @MainActor
     func fetchChatResult(_ messageContent: String?, _ prompt: Prompt?) async {
         guard messageContent != nil else { return }
-        let userMessage = newMessage(content: messageContent, role: "user", prompt: prompt)
+        let userMessage = store.newMessage(content: messageContent, role: "user", prompt: prompt, conversation: conversation)
         messages.append(userMessage)
 
         await requestChatStream()
@@ -150,7 +79,7 @@ public final class AppState: ObservableObject {
 
         Task {
             await MainActor.run {
-                respondingMessage = newMessage(role: "assistant")
+                respondingMessage = store.newMessage(role: "assistant", conversation: conversation!)
                 typingMessage = ""
                 respondError = ""
                 isResponding = true
@@ -173,15 +102,15 @@ public final class AppState: ObservableObject {
                         impactFeedback() // iOS下有效
 
                         if choice.finishReason != nil {
-                            contextSave()
-                            isResponding = false
+                            store.contextSave()
+                            stopGenerating()
                         }
                     }
                 }
             }
 
         } catch {
-            isResponding = false
+            stopGenerating()
             respondError = error.localizedDescription
         }
     }
@@ -205,41 +134,10 @@ public final class AppState: ObservableObject {
         return ChatQuery(model: gptModel, messages: contextMessages)
     }
 
-    func newConversation() -> Conversation {
-        let conversation = Conversation(context: viewContext)
-        conversation.id = UUID()
-        conversation.created = Date()
-        contextSave()
-        return conversation
-    }
-
-    func contextSave() {
-        if viewContext.hasChanges {
-            do {
-                try viewContext.save()
-            } catch {
-                print("Failed to save data: \(error)")
-            }
-        }
-    }
-
-    private func newMessage(content: String? = "", role: String, prompt: Prompt? = nil) -> Message {
-        let message = Message(context: viewContext)
-        message.id = UUID()
-        message.content = content
-        message.role = role
-        message.created = Date()
-        message.externalId = ""
-        message.prompt = prompt
-        message.conversation = conversation
-        contextSave()
-        return message
-    }
-
     private func removeMessages(from message: Message) {
         guard let messageIndex = messages.firstIndex(where: { $0.id == message.id }), messageIndex < messages.count else { return }
-        deleteStoredMessages(from: message)
         messages.removeSubrange(messageIndex ..< messages.count)
+        store.deleteStoredMessages(from: message)
     }
 
     @MainActor
@@ -255,27 +153,32 @@ public final class AppState: ObservableObject {
 
     func createNewConversation() {
         if let messagesCount = conversation?.messages?.count, messagesCount == 0 { return }
-        conversation = newConversation()
+        conversation = store.newConversation()
         UserDefaults.standard.conversationId = conversation?.id
         setCoversation(conversation?.id)
     }
 
-    func deleteConversation(_ conversationId: UUID) {
-        let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "id = %@", conversationId as CVarArg)
-        let isDeleteSelectedConversation = conversationId == conversation?.id
-
-        do {
-            let results = try viewContext.fetch(fetchRequest)
-            if let conversation = results.first {
-                viewContext.delete(conversation)
-                contextSave()
-                if isDeleteSelectedConversation {
-                    setCoversation()
-                }
-            }
-        } catch {
-            print("Failed to delete conversation:", error)
+    func startGenerateing(_ prompt: Prompt? = nil) {
+        guard !isResponding else { return }
+        guard !typingMessage.isEmpty else { return }
+        Task {
+            await fetchChatResult(typingMessage, prompt)
         }
+    }
+
+    func stopGenerating() {
+        Task {
+            await MainActor.run {
+                isResponding = false
+            }
+        }
+    }
+
+    func togglePromptMode(_ prompt: Prompt? = nil) {
+        focusedPrompt = prompt
+        if prompt != nil {
+            createNewConversation()
+        }
+        impactFeedback()
     }
 }

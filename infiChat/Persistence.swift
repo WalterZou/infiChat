@@ -80,4 +80,145 @@ struct PersistenceController {
         })
         container.viewContext.automaticallyMergesChangesFromParent = true
     }
+
+    // 保存数据变化
+    func contextSave() {
+        let viewContext = container.viewContext
+        if viewContext.hasChanges {
+            do {
+                try viewContext.save()
+            } catch {
+                print("Failed to save data: \(error)")
+            }
+        }
+    }
+
+    // 创建新的会话
+    func newConversation() -> Conversation {
+        let viewContext = container.viewContext
+        let conversation = Conversation(context: viewContext)
+        conversation.id = UUID()
+        conversation.created = Date()
+        contextSave()
+        return conversation
+    }
+
+    // 获取会话（历史）列表
+    func fetchStoredConversations(_ limit: Int? = nil) -> [Conversation] {
+        let viewContext = container.viewContext
+        let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
+        let sortDescriptor = NSSortDescriptor(key: "created", ascending: false)
+        fetchRequest.sortDescriptors = [sortDescriptor]
+        if let limit = limit { fetchRequest.fetchLimit = limit }
+        do {
+            let results = try viewContext.fetch(fetchRequest)
+            return results
+        } catch {
+            print("Failed to fetch stored messages:", error)
+            return []
+        }
+    }
+
+    // 获取指定的会话
+    func fetchStoredConversationById(_ conversationId: UUID) -> Conversation? {
+        let viewContext = container.viewContext
+        let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
+        let sortDescriptor = NSSortDescriptor(key: "created", ascending: true)
+        fetchRequest.predicate = NSPredicate(format: "id = %@", conversationId as CVarArg)
+        fetchRequest.sortDescriptors = [sortDescriptor]
+        do {
+            let results = try viewContext.fetch(fetchRequest)
+            return results.first
+        } catch {
+            print("Failed to fetch stored conversation:", error)
+            return nil
+        }
+    }
+
+    // 删除指定的会话
+    func deleteConversation(_ conversationId: UUID) {
+        let viewContext = container.viewContext
+        let fetchRequest: NSFetchRequest<Conversation> = Conversation.fetchRequest()
+        fetchRequest.predicate = NSPredicate(format: "id = %@", conversationId as CVarArg)
+
+        do {
+            let results = try viewContext.fetch(fetchRequest)
+            if let conversation = results.first {
+                viewContext.delete(conversation)
+                contextSave()
+            }
+        } catch {
+            print("Failed to delete conversation:", error)
+        }
+    }
+
+//
+    func newPrompt(name: String, content: String) -> Prompt {
+        let viewContext = container.viewContext
+        let newPrompt = Prompt(context: viewContext)
+        newPrompt.id = UUID()
+        newPrompt.name = name
+        newPrompt.content = content
+        contextSave()
+        return newPrompt
+    }
+
+    // 获取 Prompts 并根据用户自定义顺序排序
+    func fetchStoredPrompts() -> [Prompt] {
+        let viewContext = container.viewContext
+        let fetchRequest: NSFetchRequest<Prompt> = Prompt.fetchRequest()
+        var results: [Prompt] = []
+
+        do {
+            results = try viewContext.fetch(fetchRequest)
+        } catch {
+            print("Failed to fetch stored prompts:", error)
+            return []
+        }
+
+        let promptsOrder = UserDefaults.standard.promptsOrder
+        if !promptsOrder.isEmpty {
+            results.sort { prompt1, prompt2 -> Bool in
+                if let index1 = promptsOrder.firstIndex(where: { $0 == prompt1.id }),
+                   let index2 = promptsOrder.firstIndex(where: { $0 == prompt2.id })
+                {
+                    return index1 < index2
+                } else {
+                    return false
+                }
+            }
+        }
+        return results
+    }
+
+    // 创建新的 Message
+    func newMessage(content: String? = "", role: String, prompt: Prompt? = nil, conversation: Conversation? = nil) -> Message {
+        let viewContext = container.viewContext
+        let message = Message(context: viewContext)
+        message.id = UUID()
+        message.content = content
+        message.role = role
+        message.created = Date()
+        message.externalId = ""
+        message.prompt = prompt
+        message.conversation = conversation
+        contextSave()
+        return message
+    }
+
+    // 删除单条（指定） Message
+    func deleteStoredMessages(from message: Message) {
+        let viewContext = container.newBackgroundContext()
+        let fetchRequest: NSFetchRequest<Message> = Message.fetchRequest()
+        fetchRequest.predicate = NSPredicate(format: "created >= %@", message.created! as NSDate)
+
+        let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest as! NSFetchRequest<NSFetchRequestResult>)
+
+        do {
+            try viewContext.execute(deleteRequest)
+            try viewContext.save()
+        } catch {
+            print("Failed to delete stored messages: \(error)")
+        }
+    }
 }
