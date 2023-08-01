@@ -5,46 +5,56 @@
 //  Created by Walter on 2023/7/28.
 //
 #if os(iOS)
-import UIKit
+    import UIKit
 #elseif os(macOS)
-import AppKit
+    import AppKit
 #endif
 
 // iOS下调用手机震动反馈
+
 func impactFeedback() {
     #if os(iOS)
-    let generator = UIImpactFeedbackGenerator(style: .soft)
-    generator.impactOccurred()
+        var lastImpactTime: Date?
+        let generator = UIImpactFeedbackGenerator(style: .soft)
+
+        let now = Date()
+        if let lastTime = lastImpactTime, now.timeIntervalSince(lastTime) < 0.01 {
+            return
+        }
+
+        generator.impactOccurred()
+        lastImpactTime = now
+
     #endif
 }
 
 // 获取粘贴板实例
 #if os(iOS)
-func pasteBoard() -> UIPasteboard {
-    return UIPasteboard.general
-}
+    func pasteBoard() -> UIPasteboard {
+        return UIPasteboard.general
+    }
 
 #elseif os(macOS)
-func pasteBoard() -> NSPasteboard {
-    return NSPasteboard.general
-}
+    func pasteBoard() -> NSPasteboard {
+        return NSPasteboard.general
+    }
 #endif
 
 // 获取粘贴板内容
 func getPasteboardString() -> String? {
     #if os(iOS)
-    return pasteBoard().string
+        return pasteBoard().string
     #elseif os(macOS)
-    return pasteBoard().string(forType: .string)
+        return pasteBoard().string(forType: .string)
     #endif
 }
 
 // 设置粘贴板内容
 func setPasteboardString(_ string: String) {
     #if os(iOS)
-    pasteBoard().string = string
+        pasteBoard().string = string
     #elseif os(macOS)
-    pasteBoard().clearContents()
-    pasteBoard().setString(string, forType: .string)
+        pasteBoard().clearContents()
+        pasteBoard().setString(string, forType: .string)
     #endif
 }
