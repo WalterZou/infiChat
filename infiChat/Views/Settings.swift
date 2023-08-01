@@ -31,7 +31,6 @@ struct Settings: View {
 
     var body: some View {
         Form {
-            Color.clear
             Section("Chat") {
                 HStack {
                     #if os(iOS)
