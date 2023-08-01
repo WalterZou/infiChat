@@ -23,8 +23,7 @@ struct ChatHistory: View {
     @Environment(\.presentationMode) var presentationMode
 
     func getConversations() {
-        let fetchedConversations = appState.fetchStoredConversations()
-
+        let fetchedConversations = appState.store.fetchStoredConversations()
         let conversationItems = fetchedConversations.map { conversation -> ConversationItem in
             let id = conversation.id ?? UUID()
             let created = dateFormat(conversation.created!)
@@ -64,7 +63,7 @@ struct ChatHistory: View {
     func deleteConversation() {
         if let conversationId = toDeletedConversationId, let index = conversations.firstIndex(where: { $0.id == conversationId }) {
             conversations.remove(at: index)
-            appState.deleteConversation(conversationId)
+            appState.store.deleteConversation(conversationId)
         }
     }
 

@@ -15,7 +15,7 @@ struct infiChatApp: App {
         WindowGroup {
             ChatView()
                 .background(Color("PageBGColor"))
-                .environmentObject(appState).environment(\.managedObjectContext, appState.viewContext)
+                .environmentObject(appState)
         }
     }
 }

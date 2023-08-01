@@ -13,7 +13,6 @@ import SwiftUI
 struct MessageEditor: View {
     @EnvironmentObject var appState: AppState
     @AppStorage("apiToken") var apiToken = UserDefaults.standard.apiToken
-    @State private var showPromptsGrid: Bool = false
     @State private var showPromptShortcutTip: Bool = false
 
     var body: some View {

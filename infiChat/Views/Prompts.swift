@@ -27,11 +27,14 @@ struct Prompts: View {
             .foregroundColor(Color("AccentBGTextColor"))
             .cornerRadius(20)
             #if os(iOS)
-                .padding(.top, 10)
+                .padding(.vertical, 10)
                 .padding(.horizontal, 20)
             #elseif os(macOS)
                 .padding(.bottom, 15)
             #endif
+                .onTapGesture {
+                    openSheet()
+                }
             List {
                 ForEach(appState.prompts) { prompt in
                     HStack {

@@ -24,20 +24,14 @@ struct PromptEditView: View {
     }
 
     private func savePrompt() {
-        let viewContext = appState.viewContext
         if let seletedPromptIndex = getSeletedPromptIndex() {
             selectedPrompt?.name = promptName
             selectedPrompt?.content = promptContent
             appState.prompts[seletedPromptIndex] = selectedPrompt!
+            appState.store.contextSave()
         } else {
-            let newPrompt = Prompt(context: viewContext)
-            newPrompt.id = UUID()
-            newPrompt.name = promptName
-            newPrompt.content = promptContent
+            let newPrompt = appState.store.newPrompt(name: promptName, content: promptContent)
             appState.prompts.insert(newPrompt, at: 0)
-        }
-        if viewContext.hasChanges {
-            try? viewContext.save()
         }
         closeSheet()
     }

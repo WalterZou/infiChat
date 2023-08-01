@@ -4,7 +4,7 @@
 //
 //  Created by Walter on 2023/6/16.
 //
-
+import Foundation
 import MarkdownView
 import SwiftUI
 
@@ -20,7 +20,7 @@ struct MessageItem: View {
                 }
 
                 if let content = message.content,!content.isEmpty {
-                    if isAssitant() {
+                    if isAssitant() && isMarkdown(content) {
                         MarkdownView(text: content)
                         #if os(macOS)
                             .font(.system(size: 14), for: .body)
@@ -108,5 +108,34 @@ struct MessageItem: View {
         Task {
             await self.appState.regenerateAssitantMessage(self.message)
         }
+    }
+
+    private func isMarkdown(_ text: String) -> Bool {
+        // Markdown 标题
+        let headers = "#+\\s.*|#{1,6}\\s.*"
+
+        // Markdown 列表
+        let lists = "^\\s*[*-+]\\s+.*|\\d+\\..*"
+
+        // Markdown 引用
+        let blockquote = "^>\\s+.*"
+
+        // Markdown 代码块
+        let code = "^`{3}[^`]*`{3}$|`[^`]*`"
+
+        // Markdown 粗体和斜体
+        let boldItalic = "\\*{2}[^*]*\\*{2}|\\*{1}[^*]*\\*{1}"
+
+        // Markdown 链接
+        let links = "!?\\[[^\\]]*\\]\\([^\\)]*\\)"
+
+        // Markdown 分割线
+        let horizRule = "^-{3,}|^{3,}|_{3,}$"
+
+        let markdownRegex = [headers, lists, blockquote, code, boldItalic, links, horizRule].joined(separator: "|")
+
+        let matches = text.range(of: markdownRegex, options: .regularExpression) != nil
+
+        return matches
     }
 }
