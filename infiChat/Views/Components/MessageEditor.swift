@@ -4,6 +4,7 @@
 //
 //  Created by Walter on 2023/6/19.
 //
+import PopupView
 import SwiftUI
 #if os(macOS)
     import AppKit
@@ -12,7 +13,8 @@ import SwiftUI
 struct MessageEditor: View {
     @EnvironmentObject var appState: AppState
     @AppStorage("apiToken") var apiToken = UserDefaults.standard.apiToken
-    @State private var showCommandList: Bool = false
+    @State private var showPromptsGrid: Bool = false
+    @State private var showPromptShortcutTip: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -34,6 +36,7 @@ struct MessageEditor: View {
                 .scrollIndicators(.never)
                 .scrollContentBackground(.hidden)
                 .autocorrectionDisabled()
+
                 .padding(.horizontal, 15)
             #if os(macOS)
                 .padding(.vertical, 15)
@@ -77,54 +80,59 @@ struct MessageEditor: View {
                     .background(Color("AccentColor"))
                     .cornerRadius(15)
                     .onTapGesture {
-                        togglePromptMode()
+                        appState.togglePromptMode()
                     }
 
                 } else {
-                    Button {
-                        withAnimation {
-                            showCommandList = true
-                        }
-                    } label: {
+                    Button {} label: {
                         Image(systemName: "sparkles")
                             .foregroundColor(.secondary)
                     }
                     .buttonStyle(.plain)
-
-                    HStack(spacing: 10) {
-                        ForEach(appState.prompts) { prompt in
-                            HStack {
-                                Text(prompt.name ?? "")
-                            }
-                            .padding(.horizontal, 10)
-                            .font(.system(size: 12))
-                            .frame(height: 28, alignment: .leading)
-                            .foregroundColor(.secondary)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14)
-                                    .stroke(.secondary, lineWidth: 1)
-                            )
-                            .onTapGesture {
-                                sendMessage(prompt)
-                            }
-                            .simultaneousGesture(
-                                TapGesture(count: 2)
-                                    .onEnded {
-                                        togglePromptMode(prompt)
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 10) {
+                            ForEach(appState.prompts) { prompt in
+                                HStack {
+                                    Text(prompt.name ?? "")
+                                }
+                                .padding(.horizontal, 10)
+                                .font(.system(size: 12))
+                                .frame(height: 28, alignment: .leading)
+                                .foregroundColor(.secondary)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 14)
+                                        .stroke(.secondary, lineWidth: 1)
+                                )
+                                .onTapGesture(count: 2) {
+                                    appState.togglePromptMode(prompt)
+                                }
+                                .onTapGesture {
+                                    if appState.typingMessage.isEmpty {
+                                        showPromptShortcutTip.toggle()
+                                    } else {
+                                        appState.startGenerateing(prompt)
+                                        impactFeedback()
                                     }
-                            )
+                                }
+                            }
                         }
+                        .padding(1)
                     }
+                    .frame(height: 30)
+                    .scrollContentBackground(.hidden)
+                    .scrollIndicators(.never)
                 }
+
                 // 提交按钮
                 Spacer()
                 VStack {
                     Button(action: {
                         if appState.isResponding {
-                            stopRespond()
+                            appState.stopGenerating()
                         } else {
-                            sendMessage(appState.focusedPrompt)
+                            appState.startGenerateing(appState.focusedPrompt)
                         }
+                        impactFeedback()
                     }, label: {
                         Image(systemName: appState.isResponding ? "stop.circle.fill" : "arrow.up.circle.fill")
                             .resizable()
@@ -144,39 +152,30 @@ struct MessageEditor: View {
                         .foregroundColor(.secondary)
                 }
             }
+            .popup(isPresented: $showPromptShortcutTip) {
+                HStack {
+                    Image(systemName: "sparkles")
+                    Text("Tap to start generating with prompt.\n Double-tap to enter the focus mode.")
+                }
+                .padding(15)
+                .background(LinearGradient(colors: [.blue, .accentColor], startPoint: .bottomLeading, endPoint: .topTrailing))
+                .foregroundColor(.accentBGText)
+                .cornerRadius(5)
+            } customize: {
+                $0
+                    .type(.floater(verticalPadding: 100))
+                    .animation(.interactiveSpring)
+                    .closeOnTap(true)
+                    .isOpaque(true)
+            }
         }
         .padding(.horizontal, 15)
         .padding(.top, 5)
         #if os(macOS)
             .padding(.bottom, 5)
         #endif
+
             .background(.pageBG)
-    }
-
-    private func togglePromptMode(_ prompt: Prompt? = nil) {
-        withAnimation {
-            appState.focusedPrompt = prompt
-        }
-        if prompt != nil {
-            appState.createNewConversation()
-        }
-        impactFeedback()
-    }
-
-    private func sendMessage(_ prompt: Prompt? = nil) {
-        guard !appState.isResponding else { return }
-        guard !appState.typingMessage.isEmpty else { return }
-        Task {
-            await appState.fetchChatResult(appState.typingMessage, prompt)
-        }
-    }
-
-    private func stopRespond() {
-        Task {
-            await MainActor.run {
-                appState.isResponding = false
-            }
-        }
     }
 
     private func isDisabled() -> Bool {
@@ -192,7 +191,7 @@ struct MessageEditor: View {
                         let isReturnKeyFromCandidateWindow = nsevent.charactersIgnoringModifiers == "\r" && isCandidateWindow
 
                         if !isReturnKeyFromCandidateWindow {
-                            sendMessage(appState.focusedPrompt)
+                            startGenerateing(appState.focusedPrompt)
                             return nil
                         }
                     }
