@@ -14,8 +14,11 @@ struct infiChatApp: App {
     var body: some Scene {
         WindowGroup {
             ChatView()
-                .background(Color("PageBGColor"))
+                .background(.pageBG)
                 .environmentObject(appState)
         }
+        #if os(macOS)
+        .windowStyle(.hiddenTitleBar)
+        #endif
     }
 }
