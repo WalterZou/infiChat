@@ -169,11 +169,12 @@ struct MessageEditor: View {
             }
         }
         .padding(.horizontal, 15)
-        .padding(.top, 5)
         #if os(macOS)
-            .padding(.bottom, 5)
+            .padding(.vertical, 15)
+            .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.contentBG), alignment: .top)
+        #else
+            .padding(.top, 5)
         #endif
-
             .background(.pageBG)
     }
 
@@ -190,7 +191,7 @@ struct MessageEditor: View {
                         let isReturnKeyFromCandidateWindow = nsevent.charactersIgnoringModifiers == "\r" && isCandidateWindow
 
                         if !isReturnKeyFromCandidateWindow {
-                            startGenerateing(appState.focusedPrompt)
+                            appState.startGenerateing(appState.focusedPrompt)
                             return nil
                         }
                     }

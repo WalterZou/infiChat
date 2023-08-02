@@ -15,75 +15,79 @@ struct ChatView: View {
 
     var body: some View {
         NavigationStack {
+            #if os(iOS)
             VStack(spacing: 0) {
                 MessageList()
                 MessageEditor()
             }
             .background(.pageBG)
-            #if os(iOS)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Menu {
-                            Section {
-                                NavigationLink {
-                                    Prompts()
-                                } label: {
-                                    Label("Prompts", systemImage: "sparkles")
-                                }
-
-                                NavigationLink {
-                                    ChatHistory()
-                                } label: {
-                                    Label("History", systemImage: "clock.arrow.circlepath")
-                                }
-
-                                NavigationLink {
-                                    Settings()
-                                } label: {
-                                    Label("Settings", systemImage: "gear")
-                                }
-                            }
-                            Section {
-                                Button(action: {
-                                    appState.createNewConversation()
-                                }) {
-                                    Label("NewChat", systemImage: "plus.bubble")
-                                }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Menu {
+                        Section {
+                            NavigationLink {
+                                Prompts()
+                            } label: {
+                                Label("Prompts", systemImage: "sparkles")
                             }
 
-                        } label: {
-                            Image(systemName: "ellipsis")
-                                .frame(width: 36, height: 36)
-                                .background(.ultraThickMaterial)
-                                .foregroundColor(.pageFG)
-                                .cornerRadius(5)
+                            NavigationLink {
+                                ChatHistory()
+                            } label: {
+                                Label("History", systemImage: "clock.arrow.circlepath")
+                            }
+
+                            NavigationLink {
+                                Settings()
+                            } label: {
+                                Label("Settings", systemImage: "gear")
+                            }
                         }
+                        Section {
+                            Button(action: {
+                                appState.createNewConversation()
+                            }) {
+                                Label("NewChat", systemImage: "plus.bubble")
+                            }
+                        }
+
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .frame(width: 36, height: 36)
+                            .background(.ultraThickMaterial)
+                            .foregroundColor(.pageFG)
+                            .cornerRadius(5)
                     }
                 }
+            }
 
             #endif
             #if os(macOS)
-
+            VStack(spacing: 0) {
+                MessageList()
+                MessageEditor()
+            }
+            .background(.pageBG)
             .popup(isPresented: $showPrompts) {
                 Prompts().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
             } customize: {
-                $0.position(.bottom)
+                $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom)
             }
             .popup(isPresented: $showChatHistory) {
                 ChatHistory().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
             } customize: {
-                $0.position(.bottom)
+                $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom)
             }
             .popup(isPresented: $showSettings) {
                 Settings().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
             } customize: {
-                $0.position(.bottom)
+                $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom)
             }
             .frame(minWidth: 400, minHeight: 400)
             .toolbar {
-                ToolbarItem {
+                ToolbarItem(placement: .cancellationAction) {
                     Button(action: { appState.createNewConversation() }) {
-                        Label("NewChat", systemImage: "plus.bubble")
+                        Label("NewChat", systemImage: "eraser").font(.system(size: 16))
                     }
                     .help("NewChat")
                 }

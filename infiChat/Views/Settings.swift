@@ -8,7 +8,7 @@
 import OpenAI
 import SwiftUI
 #if os(macOS)
-    import KeyboardShortcuts
+import KeyboardShortcuts
 #endif
 
 struct Settings: View {
@@ -28,22 +28,40 @@ struct Settings: View {
         "Command+Space",
         "Option+Space",
     ]
-
+    
     var body: some View {
+#if os(macOS)
+        VStack {
+            PopupHeader(title: "Prompts", extra: { EmptyView() })
+            Form {
+                TextField("APIKey", text: $apiToken).textFieldStyle(.roundedBorder)
+                Picker("Model", selection: $gptModel) {
+                    ForEach(availableModels, id: \.self) { model in
+                        Text(verbatim: model)
+                    }
+                }
+                Picker("Memory", selection: $contextMessageCount) {
+                    ForEach(0 ..< 51, id: \.self) { count in
+                        Text(String(count))
+                    }
+                }
+                KeyboardShortcuts.Recorder("HotKey", name: .activeApp)
+            }
+            .padding(.top, 20)
+            .padding(.horizontal, 50)
+            Spacer()
+        }
+        .frame(height: 300)
+        
+#else
         Form {
             Section("Chat") {
                 HStack {
-                    #if os(iOS)
-                        Label("API Key", systemImage: "key.viewfinder")
-                        TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
-                            .foregroundColor(.secondary)
-                            .multilineTextAlignment(.trailing)
-                    #endif
-                    #if os(macOS)
-                        TextField(text: $apiToken, label: {
-                            Label("API Key", systemImage: "key.viewfinder")
-                        }).textFieldStyle(.roundedBorder)
-                    #endif
+                    Label("API Key", systemImage: "key.viewfinder")
+                    TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.trailing)
+                    
                     if apiToken.isEmpty {
                         Image(systemName: "exclamationmark.circle.fill")
                             .foregroundColor(.red)
@@ -57,47 +75,28 @@ struct Settings: View {
                             }
                     }
                 }
-                HStack {
-                    Picker(selection: $gptModel) {
-                        ForEach(availableModels, id: \.self) { model in
-                            Text(verbatim: model)
-                        }
-                    } label: {
-                        Label("Model", systemImage: "cube.transparent")
+                Picker(selection: $gptModel) {
+                    ForEach(availableModels, id: \.self) { model in
+                        Text(verbatim: model)
                     }
+                } label: {
+                    Label("Model", systemImage: "cube.transparent")
                 }
-                HStack {
-                    Picker(selection: $contextMessageCount) {
-                        ForEach(0 ..< 51, id: \.self) { count in
-                            Text(String(count))
-                        }
-                    } label: {
-                        Label("Memory", systemImage: "brain.head.profile")
+                
+                Picker(selection: $contextMessageCount) {
+                    ForEach(0 ..< 51, id: \.self) { count in
+                        Text(String(count))
                     }
+                } label: {
+                    Label("Memory", systemImage: "brain.head.profile")
                 }
             }
-
-            #if os(macOS)
-                Spacer().frame(height: 30)
-                Section("System") {
-                    HStack {
-                        Image(systemName: "keyboard")
-                        KeyboardShortcuts.Recorder("HotKey", name: .activeApp)
-                    }
-                }
-            #endif
         }
-
-        #if os(macOS)
-        .frame(height: 200)
-        .cornerRadius(tl: 15, tr: 15)
-        .padding(30)
-        #endif
+        
+#endif
     }
 }
 
-struct Settings_Previews: PreviewProvider {
-    static var previews: some View {
-        Settings().previewDevice("iPhone 14 Pro Max")
-    }
+#Preview {
+    Settings()
 }

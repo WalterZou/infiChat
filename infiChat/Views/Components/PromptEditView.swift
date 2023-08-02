@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PromptEditView: View {
-    @StateObject var appState: AppState
+    @EnvironmentObject var appState: AppState
     @Binding var selectedPrompt: Prompt?
     @State private var promptName = ""
     @State private var promptContent = ""
