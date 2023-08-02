@@ -15,11 +15,11 @@ struct MessageList: View {
         if !appState.messages.isEmpty {
             ScrollViewReader { scroll in
                 ScrollView {
-                    VStack(spacing: 15) {
-                        ForEach(appState.messages) { message in
+                    VStack(spacing: 0) {
+                        ForEach(appState.messages, id: \.id) { message in
                             MessageItem(message: message)
                                 .id(message.id)
-                                .transition(AnyTransition.move(edge: .bottom).animation(.interactiveSpring))
+                                .padding(.bottom, 15)
                         }
                     }
                     .readSize { size in
@@ -27,7 +27,9 @@ struct MessageList: View {
                     }
                     .padding(.vertical, 15)
                 }
+                #if os(iOS)
                 .scrollDismissesKeyboard(.interactively)
+                #endif
                 .onAppear {
                     DispatchQueue.main.async {
                         withAnimation {
