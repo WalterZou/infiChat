@@ -49,7 +49,7 @@ struct MessageItem: View {
             .background(getBackgroundColor())
             .textSelection(.enabled)
             .foregroundColor(getForegroundColor())
-            .cornerRadius(tl: isAssitant() ? 0 : 10, tr: isAssitant() ? 10 : 0, bl: 10, br: 10)
+            .cornerRadius(tl: 10, tr: 10, bl: isAssitant() ? 3 : 10, br: isAssitant() ? 10 : 3)
             .contextMenu {
                 if self.isAssitant() {
                     Button {
@@ -93,11 +93,11 @@ struct MessageItem: View {
     }
 
     private func getForegroundColor() -> Color {
-        return isAssitant() ? Color(.msgText) : Color(.white)
+        return isAssitant() ? .textBase : .white
     }
 
     private func getBackgroundColor() -> Color {
-        return isAssitant() ? Color(.msgBG) : Color(.accent)
+        return isAssitant() ? .backgroundSecondary : .accentColor
     }
 
     private func getMessageAlignment() -> Alignment {

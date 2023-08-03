@@ -59,12 +59,10 @@ struct PromptEditView: View {
                     Text("Name")
                     VStack(spacing: 0) {
                         TextField("", text: $promptName)
-                            .accentColor(Color("AccentColor"))
                             .textFieldStyle(.plain)
                             .frame(minWidth: 300)
                     }
                     .padding(15)
-                    .background(Color("PageBGColor"))
                     .cornerRadius(10)
                     Text("Prompt")
                     VStack {
@@ -72,19 +70,16 @@ struct PromptEditView: View {
                             .scrollIndicators(.hidden)
                             .scrollContentBackground(.hidden)
                             .autocorrectionDisabled()
-                            .accentColor(Color("AccentColor"))
                             .frame(minWidth: 300, minHeight: 200, maxHeight: 400)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(0)
                     }
                     .padding(15)
-                    .background(Color("PageBGColor"))
                     .cornerRadius(10)
                 }
                 .padding(30)
                 #endif
             }
-
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(action: closeSheet) {

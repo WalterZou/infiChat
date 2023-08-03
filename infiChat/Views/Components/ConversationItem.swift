@@ -33,17 +33,17 @@ struct ConversationItem: View {
                     Text(created)
                 }
                 .font(.system(size: 12))
-                .foregroundColor(.secondaryFG)
+                .foregroundColor(.textSubdued)
             }
             Spacer(minLength: 20)
             Text(String(count)).frame(width: 50, height: 50)
-                .background(.contentBG)
-                .foregroundColor(.msgText)
+                .background(.backgroundSecondary)
+                .foregroundColor(.textBase)
                 .cornerRadius(25)
         }
         #if os(macOS)
         .padding(.vertical, 10)
-        .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.placeholder), alignment: .bottom)
+        .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderBase), alignment: .bottom)
         #endif
     }
 }

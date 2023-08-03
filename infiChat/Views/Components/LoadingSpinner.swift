@@ -17,7 +17,7 @@ struct LoadingSpinner: View {
             ForEach(0 ..< dotCount, id: \.self) { _ in
                 Rectangle()
                     .frame(width: 3, height: 3)
-                    .foregroundColor(Color("MsgTextColor"))
+                    .foregroundColor(.textBase)
             }
             Spacer()
         }

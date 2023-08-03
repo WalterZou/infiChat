@@ -14,7 +14,7 @@ struct infiChatApp: App {
     var body: some Scene {
         WindowGroup {
             ChatView()
-                .background(.pageBG)
+                .background(.backgroundPrimary)
                 .environmentObject(appState)
         }
         #if os(macOS)
