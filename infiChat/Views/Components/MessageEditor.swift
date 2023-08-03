@@ -35,7 +35,6 @@ struct MessageEditor: View {
                 .scrollIndicators(.never)
                 .scrollContentBackground(.hidden)
                 .autocorrectionDisabled()
-
                 .padding(.horizontal, 15)
             #if os(macOS)
                 .padding(.vertical, 15)
@@ -44,7 +43,7 @@ struct MessageEditor: View {
             #endif
                 .frame(minHeight: 44, maxHeight: 400)
                 .fixedSize(horizontal: false, vertical: true)
-                .background(.textEditorBG)
+                .background(Capsule().stroke(.borderBase, lineWidth: 1))
                 .cornerRadius(22)
             #if os(macOS)
                 .font(.system(size: 14))
@@ -53,7 +52,7 @@ struct MessageEditor: View {
             .overlay {
                 if appState.typingMessage.isEmpty {
                     HStack {
-                        Text("Message").foregroundColor(.placeholder)
+                        Text("Message").foregroundColor(.textSubdued)
                         Spacer()
                     }
                     .padding(.leading, 20)
@@ -75,8 +74,8 @@ struct MessageEditor: View {
                     .font(.system(size: 12))
                     .padding(.horizontal, 10)
                     .frame(height: 30, alignment: .leading)
-                    .foregroundColor(Color("AccentBGTextColor"))
-                    .background(Color("AccentColor"))
+                    .foregroundColor(.white)
+                    .background(.accent)
                     .cornerRadius(15)
                     .onTapGesture {
                         appState.togglePromptMode()
@@ -94,24 +93,27 @@ struct MessageEditor: View {
                                 HStack {
                                     Text(prompt.name ?? "")
                                 }
+                                .buttonStyle(.plain)
                                 .padding(.horizontal, 10)
                                 .font(.system(size: 12))
                                 .frame(height: 28, alignment: .leading)
                                 .foregroundColor(.secondary)
+                                .hoverEffect()
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 14)
-                                        .stroke(.secondary, lineWidth: 1)
+                                        .stroke(.borderBase, lineWidth: 1)
                                 )
                                 .onTapGesture(count: 2) {
                                     appState.togglePromptMode(prompt)
+                                    impactFeedback()
                                 }
                                 .onTapGesture {
                                     if appState.typingMessage.isEmpty {
                                         showPromptShortcutTip.toggle()
                                     } else {
                                         appState.startGenerateing(prompt)
-                                        impactFeedback()
                                     }
+                                    impactFeedback()
                                 }
                             }
                         }
@@ -124,24 +126,24 @@ struct MessageEditor: View {
 
                 // 提交按钮
                 Spacer()
-                VStack {
-                    Button(action: {
-                        if appState.isResponding {
-                            appState.stopGenerating()
-                        } else {
-                            appState.startGenerateing(appState.focusedPrompt)
-                        }
-                        impactFeedback()
-                    }, label: {
-                        Image(systemName: appState.isResponding ? "stop.circle.fill" : "arrow.up.circle.fill")
-                            .resizable()
-                            .frame(width: 30, height: 30)
-                            .foregroundColor(.accentColor)
-                    })
-                    .buttonStyle(.plain)
-                    .disabled(isDisabled())
-                    .keyboardShortcut(.defaultAction)
+                if appState.isResponding {
+                    LoadingSpinner()
                 }
+                Button(action: {
+                    if appState.isResponding {
+                        appState.stopGenerating()
+                    } else {
+                        appState.startGenerateing(appState.focusedPrompt)
+                    }
+                    impactFeedback()
+                }, label: {
+                    Image(systemName: appState.isResponding ? "stop.circle.fill" : "arrow.up.circle.fill")
+                        .resizable()
+                        .frame(width: 30, height: 30)
+                        .foregroundColor(.accentColor)
+                })
+                .buttonStyle(.plain)
+                .disabled(isDisabled())
             }
             .padding(.vertical, 10)
             .overlay {
@@ -158,7 +160,7 @@ struct MessageEditor: View {
                 }
                 .padding(15)
                 .background(LinearGradient(colors: [.blue, .accentColor], startPoint: .bottomLeading, endPoint: .topTrailing))
-                .foregroundColor(.accentBGText)
+                .foregroundColor(.white)
                 .cornerRadius(5)
             } customize: {
                 $0
@@ -170,12 +172,11 @@ struct MessageEditor: View {
         }
         .padding(.horizontal, 15)
         #if os(macOS)
-            .padding(.vertical, 15)
-            .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.contentBG), alignment: .top)
+            .padding(.top, 15)
+            .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderBase), alignment: .top)
         #else
             .padding(.top, 5)
         #endif
-            .background(.pageBG)
     }
 
     private func isDisabled() -> Bool {
