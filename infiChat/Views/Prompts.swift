@@ -5,7 +5,6 @@
 //  Created by Walter on 2023/7/11.
 //
 
-import PopupView
 import SwiftUI
 
 struct Prompts: View {
@@ -17,67 +16,62 @@ struct Prompts: View {
     @State private var sheetTitle = "New Prompt"
 
     var body: some View {
-        VStack(spacing: 0) {
-            #if os(macOS)
-                PopupHeader(
-                    title: "Prompts", extra: {
-                        Button(action: { openSheet() }) {
-                            Label("New Prompt", systemImage: "plus")
-                        }.buttonStyle(.plain)
+        NavigationStack {
+            VStack(spacing: 0) {
+                #if os(macOS)
+                    PopupHeader(
+                        title: "Prompts", extra: {
+                            Button(action: { openSheet() }) {
+                                Label("New Prompt", systemImage: "plus")
+                            }.buttonStyle(.plain)
+                        }
+                    )
+                #endif
+                if appState.prompts.count > 0 {
+                    List {
+                        ForEach(appState.prompts, id: \.id) { prompt in
+                            PromptItem(prompt: prompt)
+                                .onTapGesture {
+                                    openSheet(prompt)
+                                }
+                        }
+                        .onDelete {
+                            appState.prompts.remove(atOffsets: $0)
+                            savePromptsOrder()
+                        }
+                        .onMove {
+                            appState.prompts.move(fromOffsets: $0, toOffset: $1)
+                            savePromptsOrder()
+                        }
                     }
-                )
 
+                } else {
+                    Spacer()
+                    VStack(alignment: .center) {
+                        Image(systemName: "sparkles").font(.system(size: 64))
+                        Text("Add some prompts")
+                    }.foregroundColor(.textSubdued)
+                    Spacer()
+                }
+            }
+            .sheet(
+                isPresented: $isShowingSheet
+            ) {
+                PromptEditView(selectedPrompt: $selectedPrompt)
+            }
+            #if os(iOS)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(action: { openSheet() }) {
+                        Label("New Prompt", systemImage: "plus")
+                    }
+                }
+                ToolbarItem(placement: .principal) {
+                    Text("Prompts")
+                }
+            }
             #endif
-
-            if appState.prompts.count > 0 {
-                List {
-                    ForEach(appState.prompts, id: \.id) { prompt in
-                        PromptItem(prompt: prompt)
-
-                            .onTapGesture {
-                                openSheet(prompt)
-                            }
-                    }
-                    .onDelete {
-                        appState.prompts.remove(atOffsets: $0)
-                        savePromptsOrder()
-                    }
-                    .onMove {
-                        appState.prompts.move(fromOffsets: $0, toOffset: $1)
-                        savePromptsOrder()
-                    }
-                }
-                .background(Color("PageBGColor"))
-
-                .popup(isPresented: $isShowingSheet) {
-                    PromptEditView(selectedPrompt: $selectedPrompt)
-                } customize: {
-                    $0.isOpaque(true)
-                }
-
-                .sheet(
-                    isPresented: $isShowingSheet
-                ) {
-                    PromptEditView(selectedPrompt: $selectedPrompt)
-                }
-
-            } else {
-                Spacer()
-                VStack(alignment: .center) {
-                    Image(systemName: "sparkles").font(.system(size: 64))
-                    Text("Add some prompts")
-                }.foregroundColor(.placeholder)
-                Spacer()
-            }
         }
-        .toolbar {
-            ToolbarItem {
-                Button(action: { openSheet() }) {
-                    Label("New Prompt", systemImage: "plus")
-                }
-            }
-        }
-        .navigationTitle("Prompts")
     }
 
     func openSheet(_ prompt: Prompt? = nil) {

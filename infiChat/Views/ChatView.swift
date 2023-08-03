@@ -15,31 +15,38 @@ struct ChatView: View {
 
     var body: some View {
         NavigationStack {
-            #if os(iOS)
             VStack(spacing: 0) {
                 MessageList()
                 MessageEditor()
             }
-            .background(.pageBG)
+            .frame(minWidth: 400, minHeight: 400)
+            .sheet(isPresented: $showPrompts) {
+                Prompts()
+            }
+            .sheet(isPresented: $showChatHistory) {
+                ChatHistory()
+            }
+            .sheet(isPresented: $showSettings) {
+                Settings()
+            }
+            #if os(iOS)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Menu {
                         Section {
-                            NavigationLink {
-                                Prompts()
-                            } label: {
+                            Button(action: {
+                                togglePopups("Prompts")
+                            }) {
                                 Label("Prompts", systemImage: "sparkles")
                             }
-
-                            NavigationLink {
-                                ChatHistory()
-                            } label: {
+                            Button(action: {
+                                togglePopups("ChatHistory")
+                            }) {
                                 Label("History", systemImage: "clock.arrow.circlepath")
                             }
-
-                            NavigationLink {
-                                Settings()
-                            } label: {
+                            Button(action: {
+                                togglePopups("Settings")
+                            }) {
                                 Label("Settings", systemImage: "gear")
                             }
                         }
@@ -54,76 +61,85 @@ struct ChatView: View {
                     } label: {
                         Image(systemName: "ellipsis")
                             .frame(width: 36, height: 36)
-                            .background(.ultraThickMaterial)
-                            .foregroundColor(.pageFG)
+                            .background(.ultraThinMaterial)
+                            .foregroundColor(.textBase)
                             .cornerRadius(5)
                     }
                 }
             }
 
-            #endif
-            #if os(macOS)
-            VStack(spacing: 0) {
-                MessageList()
-                MessageEditor()
-            }
-            .background(.pageBG)
+            #else
             .popup(isPresented: $showPrompts) {
-                Prompts().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
-            } customize: {
-                $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom)
-            }
-            .popup(isPresented: $showChatHistory) {
-                ChatHistory().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
-            } customize: {
-                $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom)
-            }
-            .popup(isPresented: $showSettings) {
-                Settings().background(.ultraThinMaterial).cornerRadius(tl: 15, tr: 15)
-            } customize: {
-                $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom)
-            }
-            .frame(minWidth: 400, minHeight: 400)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(action: { appState.createNewConversation() }) {
-                        Label("NewChat", systemImage: "eraser").font(.system(size: 16))
-                    }
-                    .help("NewChat")
+                    Prompts().background(.ultraThinMaterial).padding(.top, 40)
+                } customize: {
+                    $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom).closeOnTap(false)
                 }
-                ToolbarItem {
-                    Button(action: {
-                        showPrompts.toggle()
-                        showChatHistory = false
-                        showSettings = false
-                    }) {
-                        Label("Prompts", systemImage: "sparkles")
-                    }
-                    .help("Prompts")
+                .popup(isPresented: $showChatHistory) {
+                    ChatHistory().background(.ultraThinMaterial).padding(.top, 40)
+                } customize: {
+                    $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom).closeOnTap(false)
                 }
-                ToolbarItem {
-                    Button(action: {
-                        showChatHistory.toggle()
-                        showPrompts = false
-                        showSettings = false
-
-                    }) {
-                        Label("History", systemImage: "clock.arrow.circlepath")
-                    }
-                    .help("History")
+                .popup(isPresented: $showSettings) {
+                    Settings().background(.ultraThinMaterial).padding(.top, 40)
+                } customize: {
+                    $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom).closeOnTap(false)
                 }
-                ToolbarItem {
-                    Button(action: {
-                        showSettings.toggle()
-                        showChatHistory = false
-                        showPrompts = false
-                    }) {
-                        Label("Settings", systemImage: "gear")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(action: { appState.createNewConversation() }) {
+                            Label("NewChat", systemImage: "eraser").font(.system(size: 16))
+                        }
+                        .help("NewChat")
                     }
-                    .help("Settings")
+                    ToolbarItem {
+                        Button(action: {
+                            togglePopups("Prompts")
+                        }) {
+                            Label("Prompts", systemImage: "sparkles")
+                        }
+                        .help("Prompts")
+                    }
+                    ToolbarItem {
+                        Button(action: {
+                            togglePopups("ChatHistory")
+                        }) {
+                            Label("History", systemImage: "clock.arrow.circlepath")
+                        }
+                        .help("History")
+                    }
+                    ToolbarItem {
+                        Button(action: {
+                            togglePopups("Settings")
+                        }) {
+                            Label("Settings", systemImage: "gear")
+                        }
+                        .help("Settings")
+                    }
                 }
-            }
             #endif
+        }
+    }
+
+    func togglePopups(_ viewName: String? = "") {
+        withAnimation(.interactiveSpring) {
+            switch viewName {
+            case "Prompts":
+                showPrompts.toggle()
+                showChatHistory = false
+                showSettings = false
+            case "ChatHistory":
+                showChatHistory.toggle()
+                showPrompts = false
+                showSettings = false
+            case "Settings":
+                showSettings.toggle()
+                showChatHistory = false
+                showPrompts = false
+            default:
+                showPrompts = false
+                showChatHistory = false
+                showSettings = false
+            }
         }
     }
 }

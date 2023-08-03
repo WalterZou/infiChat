@@ -15,46 +15,52 @@ struct ChatHistory: View {
     @Environment(\.presentationMode) var presentationMode
 
     var body: some View {
-        VStack {
-            #if os(macOS)
-            PopupHeader(title: "Prompts") { EmptyView() }
-            #endif
-            if !conversations.isEmpty {
-                List(conversations) { conversation in
-                    ConversationItem(conversation: conversation)
-                        .onTapGesture {
-                            appState.setCoversation(conversation.id)
-                            closeSheet()
-                        }
-                        .contextMenu {
-                            Button {
-                                toDeletedConversationId = conversation.id
-                                isShowingDialog = true
-                            } label: {
-                                Label("Delete", systemImage: "trash")
+        NavigationStack {
+            VStack {
+                #if os(macOS)
+                    PopupHeader(title: "Prompts") { EmptyView() }
+                #endif
+                if !conversations.isEmpty {
+                    List(conversations) { conversation in
+                        ConversationItem(conversation: conversation)
+                            .onTapGesture {
+                                appState.setCoversation(conversation.id)
+                                closeSheet()
                             }
-                        }
-                }
+                            .contextMenu {
+                                Button {
+                                    toDeletedConversationId = conversation.id
+                                    isShowingDialog = true
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                            }
+                    }
 
-            } else {
-                Text("Empty")
+                } else {
+                    Text("Empty")
+                }
+            }
+            .confirmationDialog(
+                "Sure to delete?",
+                isPresented: $isShowingDialog
+            ) {
+                Button("Yes", role: .destructive) {
+                    deleteConversation()
+                }
+                Button("Cancel", role: .cancel) {
+                    isShowingDialog = false
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("History")
+                }
+            }
+            .onAppear {
+                getConversations()
             }
         }
-        .confirmationDialog(
-            "Sure to delete?",
-            isPresented: $isShowingDialog
-        ) {
-            Button("Yes", role: .destructive) {
-                deleteConversation()
-            }
-            Button("Cancel", role: .cancel) {
-                isShowingDialog = false
-            }
-        }
-        .onAppear {
-            getConversations()
-        }
-        .navigationTitle("History")
     }
 
     func getConversations() {
@@ -66,9 +72,13 @@ struct ChatHistory: View {
     }
 
     func deleteConversation() {
+        let isDeleteSelectedConversation = appState.conversation?.id == toDeletedConversationId
         if let conversationId = toDeletedConversationId, let index = conversations.firstIndex(where: { $0.id == conversationId }) {
             conversations.remove(at: index)
             appState.store.deleteConversation(conversationId)
+            if isDeleteSelectedConversation {
+                appState.setCoversation()
+            }
         }
     }
 }

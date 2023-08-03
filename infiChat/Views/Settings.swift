@@ -28,7 +28,7 @@ struct Settings: View {
         "Command+Space",
         "Option+Space",
     ]
-    
+
     var body: some View {
 #if os(macOS)
         VStack {
@@ -49,50 +49,55 @@ struct Settings: View {
             }
             .padding(.top, 20)
             .padding(.horizontal, 50)
-            Spacer()
         }
-        .frame(height: 300)
-        
+
 #else
-        Form {
-            Section("Chat") {
-                HStack {
-                    Label("API Key", systemImage: "key.viewfinder")
-                    TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.trailing)
-                    
-                    if apiToken.isEmpty {
-                        Image(systemName: "exclamationmark.circle.fill")
-                            .foregroundColor(.red)
-                            .font(.system(size: 16))
-                    } else {
-                        Image(systemName: "xmark.circle")
-                            .foregroundColor(Color("SecondaryFGColor"))
-                            .font(.system(size: 12))
-                            .onTapGesture {
-                                apiToken = ""
-                            }
+        NavigationStack {
+            Form {
+                Section("Chat") {
+                    HStack {
+                        Label("API Key", systemImage: "key.viewfinder")
+                        TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.trailing)
+
+                        if apiToken.isEmpty {
+                            Image(systemName: "exclamationmark.circle.fill")
+                                .foregroundColor(.red)
+                                .font(.system(size: 16))
+                        } else {
+                            Image(systemName: "xmark.circle")
+                                .foregroundColor(.textSubdued)
+                                .font(.system(size: 12))
+                                .onTapGesture {
+                                    apiToken = ""
+                                }
+                        }
+                    }
+                    Picker(selection: $gptModel) {
+                        ForEach(availableModels, id: \.self) { model in
+                            Text(verbatim: model)
+                        }
+                    } label: {
+                        Label("Model", systemImage: "cube.transparent")
+                    }
+
+                    Picker(selection: $contextMessageCount) {
+                        ForEach(0 ..< 51, id: \.self) { count in
+                            Text(String(count))
+                        }
+                    } label: {
+                        Label("Memory", systemImage: "brain.head.profile")
                     }
                 }
-                Picker(selection: $gptModel) {
-                    ForEach(availableModels, id: \.self) { model in
-                        Text(verbatim: model)
-                    }
-                } label: {
-                    Label("Model", systemImage: "cube.transparent")
-                }
-                
-                Picker(selection: $contextMessageCount) {
-                    ForEach(0 ..< 51, id: \.self) { count in
-                        Text(String(count))
-                    }
-                } label: {
-                    Label("Memory", systemImage: "brain.head.profile")
+            }
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Settings")
                 }
             }
         }
-        
+
 #endif
     }
 }
