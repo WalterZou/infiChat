@@ -43,7 +43,7 @@ struct ConversationItem: View {
         }
         #if os(macOS)
         .padding(.vertical, 10)
-        .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderBase), alignment: .bottom)
+        .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderSubdued), alignment: .bottom)
         #endif
     }
 }

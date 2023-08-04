@@ -27,6 +27,8 @@
 		D19548A22A3C066F00B22865 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D19548A12A3C066F00B22865 /* Preview Assets.xcassets */; };
 		D197E9142A66AA1F00C9A55A /* UserDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = D197E9132A66AA1F00C9A55A /* UserDefaults.swift */; };
 		D1A3928D2A79FB67002671CC /* PopupHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A3928C2A79FB67002671CC /* PopupHeader.swift */; };
+		D1AA41302A7CE8A10088768F /* PromptLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1AA412F2A7CE8A10088768F /* PromptLibrary.swift */; };
+		D1AA41322A7CFAD60088768F /* PromptLibrary.json in Resources */ = {isa = PBXBuildFile; fileRef = D1AA41312A7CFAD60088768F /* PromptLibrary.json */; };
 		D1ABCDA12A67AFC20057F883 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1C4BDE32A5516BD007C3123 /* AppKit.framework */; platformFilters = (macos, ); };
 		D1ABCDA32A67AFC50057F883 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D15B38C02A49A05700B43975 /* UIKit.framework */; platformFilter = ios; };
 		D1ADC7142A7A1F7800ED6632 /* PromptItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1ADC7132A7A1F7800ED6632 /* PromptItem.swift */; };
@@ -76,6 +78,8 @@
 		D197E9092A669BFA00C9A55A /* Carbon.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
 		D197E9132A66AA1F00C9A55A /* UserDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaults.swift; sourceTree = "<group>"; };
 		D1A3928C2A79FB67002671CC /* PopupHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupHeader.swift; sourceTree = "<group>"; };
+		D1AA412F2A7CE8A10088768F /* PromptLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptLibrary.swift; sourceTree = "<group>"; };
+		D1AA41312A7CFAD60088768F /* PromptLibrary.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = PromptLibrary.json; sourceTree = "<group>"; };
 		D1ADC7132A7A1F7800ED6632 /* PromptItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptItem.swift; sourceTree = "<group>"; };
 		D1ADC7152A7A228200ED6632 /* ConversationItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationItem.swift; sourceTree = "<group>"; };
 		D1ADC7172A7A2F7D00ED6632 /* DateFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateFormat.swift; sourceTree = "<group>"; };
@@ -123,6 +127,7 @@
 				D1CEB7F82A5CF10D000D4052 /* Prompts.swift */,
 				D1CEB7FC2A5E8C95000D4052 /* ChatHistory.swift */,
 				D11B4CF42A650B29007692F7 /* Settings.swift */,
+				D1AA412F2A7CE8A10088768F /* PromptLibrary.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -173,6 +178,7 @@
 				D195489F2A3C066F00B22865 /* infiChat.entitlements */,
 				D19548982A3C066C00B22865 /* infiChat.xcdatamodeld */,
 				D19548A02A3C066F00B22865 /* Preview Content */,
+				D1AA41312A7CFAD60088768F /* PromptLibrary.json */,
 			);
 			path = infiChat;
 			sourceTree = "<group>";
@@ -270,6 +276,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D1AA41322A7CFAD60088768F /* PromptLibrary.json in Resources */,
 				D19548A22A3C066F00B22865 /* Preview Assets.xcassets in Resources */,
 				D195489E2A3C066F00B22865 /* Assets.xcassets in Resources */,
 			);
@@ -303,6 +310,7 @@
 				D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */,
 				D18F9B6D2A3C622900A96209 /* MessageItem.swift in Sources */,
 				D1A3928D2A79FB67002671CC /* PopupHeader.swift in Sources */,
+				D1AA41302A7CE8A10088768F /* PromptLibrary.swift in Sources */,
 				D197E9142A66AA1F00C9A55A /* UserDefaults.swift in Sources */,
 				D19548972A3C066C00B22865 /* Persistence.swift in Sources */,
 			);

@@ -98,10 +98,9 @@ struct MessageEditor: View {
                                 .font(.system(size: 12))
                                 .frame(height: 28, alignment: .leading)
                                 .foregroundColor(.secondary)
-                                .hoverEffect()
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 14)
-                                        .stroke(.borderBase, lineWidth: 1)
+                                        .stroke(.borderSubdued, lineWidth: 1)
                                 )
                                 .onTapGesture(count: 2) {
                                     appState.togglePromptMode(prompt)
@@ -153,27 +152,27 @@ struct MessageEditor: View {
                         .foregroundColor(.secondary)
                 }
             }
-            .popup(isPresented: $showPromptShortcutTip) {
-                HStack {
-                    Image(systemName: "sparkles")
-                    Text("Tap to start generating with prompt.\n Double-tap to enter the focus mode.")
-                }
-                .padding(15)
-                .background(LinearGradient(colors: [.blue, .accentColor], startPoint: .bottomLeading, endPoint: .topTrailing))
-                .foregroundColor(.white)
-                .cornerRadius(5)
-            } customize: {
-                $0
-                    .type(.floater(verticalPadding: 100))
-                    .animation(.interactiveSpring)
-                    .closeOnTap(true)
-                    .isOpaque(true)
-            }
+//            .popup(isPresented: $showPromptShortcutTip) {
+//                HStack {
+//                    Image(systemName: "sparkles")
+//                    Text("Tap to start generating with prompt.\n Double-tap to enter the focus mode.")
+//                }
+//                .padding(15)
+//                .background(LinearGradient(colors: [.blue, .accentColor], startPoint: .bottomLeading, endPoint: .topTrailing))
+//                .foregroundColor(.white)
+//                .cornerRadius(5)
+//            } customize: {
+//                $0
+//                    .type(.floater(verticalPadding: 100))
+//                    .animation(.interactiveSpring)
+//                    .closeOnTap(true)
+//                    .isOpaque(true)
+//            }
         }
         .padding(.horizontal, 15)
         #if os(macOS)
             .padding(.top, 15)
-            .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderBase), alignment: .top)
+            .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderSubdued), alignment: .top)
         #else
             .padding(.top, 5)
         #endif

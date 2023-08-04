@@ -29,7 +29,7 @@ struct Prompts: View {
                 #endif
                 if appState.prompts.count > 0 {
                     List {
-                        ForEach(appState.prompts, id: \.id) { prompt in
+                        ForEach(appState.prompts) { prompt in
                             PromptItem(prompt: prompt)
                                 .onTapGesture {
                                     openSheet(prompt)

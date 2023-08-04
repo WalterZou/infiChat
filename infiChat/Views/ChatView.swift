@@ -19,7 +19,7 @@ struct ChatView: View {
                 MessageList()
                 MessageEditor()
             }
-            .frame(minWidth: 400, minHeight: 400)
+            #if os(iOS)
             .sheet(isPresented: $showPrompts) {
                 Prompts()
             }
@@ -29,7 +29,6 @@ struct ChatView: View {
             .sheet(isPresented: $showSettings) {
                 Settings()
             }
-            #if os(iOS)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Menu {

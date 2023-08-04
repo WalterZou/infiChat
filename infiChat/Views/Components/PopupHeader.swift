@@ -33,7 +33,7 @@ struct PopupHeader<Content: View>: View {
                 }
             }
         }
-        .cornerRadius()
-        .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderBase), alignment: .bottom)
+        .cornerRadius(tl: 20, tr: 20)
+        .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderSubdued), alignment: .bottom)
     }
 }

@@ -14,9 +14,9 @@ import OpenAI
 @MainActor
 public final class AppState: ObservableObject {
     let store = PersistenceController()
-    @Published var messages: [Message]
+    @Published var messages: [Message] = []
     @Published var conversation: Conversation?
-    @Published var prompts: [Prompt]
+    @Published var prompts: [Prompt] = []
     @Published var isResponding = false
     @Published var typingMessage = ""
     @Published var respondingMessage: Message?
@@ -24,8 +24,6 @@ public final class AppState: ObservableObject {
     @Published var focusedPrompt: Prompt?
 
     init() {
-        messages = []
-        prompts = []
         setCoversation()
         prompts = store.fetchStoredPrompts()
         setHotkeyObverver()

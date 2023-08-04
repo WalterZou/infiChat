@@ -27,7 +27,7 @@ extension UserDefaults {
 
     var apiToken: String {
         get {
-            return getValue(forKey: .apiToken) ?? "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"
+            return getValue(forKey: .apiToken) ?? ""
         }
         set {
             setValue(newValue, forKey: .apiToken)
