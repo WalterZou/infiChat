@@ -9,7 +9,6 @@ import SwiftUI
 
 struct ChatHistory: View {
     @EnvironmentObject var appState: AppState
-    @State var conversations: [Conversation] = []
     @State var toDeletedConversationId: UUID?
     @State var isShowingDialog = false
     @Binding var show: Bool
@@ -21,8 +20,8 @@ struct ChatHistory: View {
                 #if os(macOS)
                     PopupHeader(title: "History") { EmptyView() }
                 #endif
-                if !conversations.isEmpty {
-                    List(conversations) { conversation in
+                if !appState.conversations.isEmpty {
+                    List(appState.conversations) { conversation in
                         ConversationItem(conversation: conversation)
                             .onTapGesture {
                                 appState.setCoversation(conversation.id)
@@ -67,7 +66,7 @@ struct ChatHistory: View {
     }
 
     func getConversations() {
-        conversations = appState.store.fetchStoredConversations()
+        appState.conversations = appState.store.fetchStoredConversations()
     }
 
     private func closeSheet() {
@@ -77,8 +76,8 @@ struct ChatHistory: View {
 
     func deleteConversation() {
         let isDeleteSelectedConversation = appState.conversation?.id == toDeletedConversationId
-        if let conversationId = toDeletedConversationId, let index = conversations.firstIndex(where: { $0.id == conversationId }) {
-            conversations.remove(at: index)
+        if let conversationId = toDeletedConversationId, let index = appState.conversations.firstIndex(where: { $0.id == conversationId }) {
+            appState.conversations.remove(at: index)
             appState.store.deleteConversation(conversationId)
             if isDeleteSelectedConversation {
                 appState.setCoversation()

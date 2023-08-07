@@ -60,7 +60,7 @@ struct ChatView: View {
                 Prompts().presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showChatHistory) {
-                ChatHistory().presentationDetents([.medium, .large])
+                ChatHistory(show: $showChatHistory).presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showSettings) {
                 Settings().presentationDetents([.medium, .large])

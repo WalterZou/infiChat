@@ -16,6 +16,7 @@ public final class AppState: ObservableObject {
     let store = PersistenceController()
     @Published var messages: [Message] = []
     @Published var conversation: Conversation?
+    @Published var conversations: [Conversation] = []
     @Published var prompts: [Prompt] = []
     @Published var isResponding = false
     @Published var typingMessage = ""
@@ -48,12 +49,14 @@ public final class AppState: ObservableObject {
             UserDefaults.standard.conversationId = conversationId
         } else if let conversationId = UserDefaults.standard.conversationId {
             conversation = store.fetchStoredConversationById(conversationId)
-        } else {
-            conversation = store.fetchStoredConversations(1).first
         }
 
         if conversation == nil {
-            createNewConversation()
+            if let firstConversation = store.fetchStoredConversations(1).first {
+                conversation = firstConversation
+            } else {
+                createNewConversation()
+            }
         }
 
         let _messages = conversation?.messages?.allObjects as? [Message] ?? []
