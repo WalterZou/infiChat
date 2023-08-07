@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D10300952A80FD91007487E7 /* PromptLibraryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10300942A80FD91007487E7 /* PromptLibraryItem.swift */; };
 		D10A35342A4030E000C15F2F /* MessageEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10A35332A4030E000C15F2F /* MessageEditor.swift */; };
 		D11B4CF52A650B29007692F7 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11B4CF42A650B29007692F7 /* Settings.swift */; };
 		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
@@ -57,6 +58,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D10300942A80FD91007487E7 /* PromptLibraryItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptLibraryItem.swift; sourceTree = "<group>"; };
 		D10A35332A4030E000C15F2F /* MessageEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageEditor.swift; sourceTree = "<group>"; };
 		D11B4CF42A650B29007692F7 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingSpinner.swift; sourceTree = "<group>"; };
@@ -144,6 +146,7 @@
 				D1A3928C2A79FB67002671CC /* PopupHeader.swift */,
 				D1ADC7132A7A1F7800ED6632 /* PromptItem.swift */,
 				D1ADC7152A7A228200ED6632 /* ConversationItem.swift */,
+				D10300942A80FD91007487E7 /* PromptLibraryItem.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -310,6 +313,7 @@
 				D18F9B642A3C3F4E00A96209 /* ChatView.swift in Sources */,
 				D18F9B6D2A3C622900A96209 /* MessageItem.swift in Sources */,
 				D1A3928D2A79FB67002671CC /* PopupHeader.swift in Sources */,
+				D10300952A80FD91007487E7 /* PromptLibraryItem.swift in Sources */,
 				D1AA41302A7CE8A10088768F /* PromptLibrary.swift in Sources */,
 				D197E9142A66AA1F00C9A55A /* UserDefaults.swift in Sources */,
 				D19548972A3C066C00B22865 /* Persistence.swift in Sources */,

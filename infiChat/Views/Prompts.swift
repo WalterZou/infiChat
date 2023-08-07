@@ -30,8 +30,8 @@ struct Prompts: View {
                 #endif
 
                 Picker("", selection: $promptsTab) {
-                    Text("My Prompts").tag("myPrompts")
-                    Text("Prompt library").tag("promptLibrary")
+                    Text("My Prompts(\(appState.prompts.count))").tag("myPrompts")
+                    Text("Prompt Library").tag("promptLibrary")
                 }
                 .pickerStyle(.segmented)
 
@@ -57,8 +57,8 @@ struct Prompts: View {
                     } else {
                         Spacer()
                         VStack(alignment: .center) {
-                            Image(systemName: "sparkles").font(.system(size: 64))
-                            Text("Add some prompts")
+                            Image(systemName: "sparkles").font(.system(size: 64)).padding(.bottom, 10)
+                            Text("Import from Prompt Library \n or \n Add your own prompts").multilineTextAlignment(.center)
                         }.foregroundColor(.textSubdued)
                         Spacer()
                     }

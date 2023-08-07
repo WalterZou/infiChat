@@ -19,26 +19,7 @@ struct PromptLibrary: View {
             if self.prompts.count > 0 {
                 List {
                     ForEach(self.$prompts) { $prompt in
-                        HStack(spacing: 10) {
-                            VStack {
-                                Text(prompt.icon).font(.system(size: 24))
-                            }
-                            .frame(width: 40, height: 50)
-                            VStack(alignment: .leading) {
-                                Text(prompt.name)
-                                Text(prompt.desc)
-                                    .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
-                                    .foregroundColor(.textSubdued)
-                                    .font(.system(size: 12))
-                            }
-                            Spacer()
-                        }
-
-                        #if os(macOS)
-                        .padding(10)
-                        .background(.backgroundNeutral)
-                        .cornerRadius(5)
-                        #endif
+                        PromptLibraryItem(prompt: prompt)
                     }
                 }
 
@@ -49,15 +30,6 @@ struct PromptLibrary: View {
         .onAppear {
             self.loadPromptLibrary()
         }
-    }
-
-    struct PromptInLibrary: Decodable, Identifiable, Hashable {
-        var id: Int
-        var icon: String
-        var name: String
-        var desc: String
-        var content: String
-        var language: String
     }
 
     func loadPromptLibrary() {
@@ -85,6 +57,15 @@ struct PromptLibrary: View {
             }
         }
     }
+}
+
+struct PromptInLibrary: Decodable, Identifiable, Hashable {
+    var id: Int
+    var icon: String
+    var name: String
+    var desc: String
+    var content: String
+    var language: String
 }
 
 #Preview {
