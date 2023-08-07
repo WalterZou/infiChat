@@ -11,69 +11,105 @@ import SwiftUI
 struct MessageItem: View {
     @StateObject var message: Message
     @EnvironmentObject var appState: AppState
+    @State var copyFinished = false
 
     var body: some View {
-        VStack { // 控制消息的左右对齐
-            VStack(alignment: .leading) {
-                if self.showLoadingSpinner() {
-                    LoadingSpinner()
-                }
+        VStack(spacing: 0) {
+            VStack { // 控制消息的左右对齐
+                VStack(alignment: .leading) {
+                    if self.showLoadingSpinner() {
+                        LoadingSpinner()
+                    }
 
-                if let content = message.content,!content.isEmpty {
-                    if isAssitant() && isMarkdown(content) {
-                        MarkdownView(text: content)
-                        #if os(macOS)
-                            .font(.system(size: 14), for: .body)
-                        #endif
-                    } else {
-                        Text(content)
-                        #if os(macOS)
-                            .font(.system(size: 14))
-                        #endif
+                    if let content = message.content,!content.isEmpty {
+                        if isAssitant() && isMarkdown(content) {
+                            MarkdownView(text: content)
+                            #if os(macOS)
+                                .font(.system(size: 14), for: .body)
+                            #endif
+                        } else {
+                            Text(content)
+                            #if os(macOS)
+                                .font(.system(size: 14))
+                            #endif
+                        }
+                    }
+
+                    if self.hasError() {
+                        HStack {
+                            Text(self.appState.respondError ?? "")
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 14))
+                        }
+                        .foregroundColor(.red)
+                        .onTapGesture {
+                            self.regenerateAssitantMessage()
+                        }
                     }
                 }
+                .padding(10)
+                .background(getBackgroundColor())
+                .textSelection(.enabled)
+                .foregroundColor(getForegroundColor())
+                .cornerRadius(tl: 10, tr: 10, bl: isAssitant() ? 3 : 10, br: isAssitant() ? 10 : 3)
+                #if os(iOS)
+                    .contextMenu {
+                        if self.isAssitant() {
+                            Button {
+                                self.regenerateAssitantMessage()
+                            } label: {
+                                Label("Regenerate", systemImage: "arrow.counterclockwise")
+                            }
+                        } else {
+                            Button {
+                                self.appState.rewriteUserMessage(self.message)
+                            } label: {
+                                Label("Rewrite", systemImage: "square.and.pencil")
+                            }
+                        }
 
-                if self.hasError() {
+                        Button {
+                            setPasteboardString(self.message.content ?? "")
+                        } label: {
+                            Label("Copy", systemImage: "doc.on.doc")
+                        }
+                    }
+                #endif
+            }
+            .padding(.horizontal, 15)
+            .frame(maxWidth: .infinity, alignment: self.getMessageAlignment())
+            #if os(macOS)
+                if !self.showLoadingSpinner() {
                     HStack {
-                        Text(self.appState.respondError ?? "")
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.system(size: 14))
-                    }
-                    .foregroundColor(.red)
-                    .onTapGesture {
-                        self.regenerateAssitantMessage()
-                    }
-                }
-            }
-            .padding(10)
-            .background(getBackgroundColor())
-            .textSelection(.enabled)
-            .foregroundColor(getForegroundColor())
-            .cornerRadius(tl: 10, tr: 10, bl: isAssitant() ? 3 : 10, br: isAssitant() ? 10 : 3)
-            .contextMenu {
-                if self.isAssitant() {
-                    Button {
-                        self.regenerateAssitantMessage()
-                    } label: {
-                        Label("Regenerate", systemImage: "arrow.counterclockwise")
-                    }
-                } else {
-                    Button {
-                        self.appState.rewriteUserMessage(self.message)
-                    } label: {
-                        Label("Rewrite", systemImage: "square.and.pencil")
-                    }
-                }
+                        if self.isAssitant() {
+                            Button {
+                                self.regenerateAssitantMessage()
+                            } label: {
+                                Label("Regenerate", systemImage: "arrow.counterclockwise")
+                            }.buttonStyle(.plain)
+                        } else {
+                            Button {
+                                self.appState.rewriteUserMessage(self.message)
+                            } label: {
+                                Label("Edit", systemImage: "square.and.pencil")
+                            }.buttonStyle(.plain)
+                        }
 
-                Button {
-                    setPasteboardString(self.message.content ?? "")
-                } label: {
-                    Label("Copy", systemImage: "doc.on.doc")
+                        Button {
+                            doCopy()
+                        } label: {
+                            Label(title: { Text(copyFinished ? "Copied" : "Copy") }, icon: {
+                                Image(systemName: copyFinished ? "checkmark.rectangle.portrait" : "list.clipboard")
+                            })
+                        }.buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 15)
+                    .padding(.top, 5)
+                    .foregroundColor(.textSubdued)
+                    .frame(maxWidth: .infinity, alignment: self.getMessageAlignment())
                 }
-            }
+            #endif
         }
-        .padding(.horizontal, 15)
-        .frame(maxWidth: .infinity, alignment: self.getMessageAlignment())
     }
 
     private func showLoadingSpinner() -> Bool {
@@ -110,29 +146,43 @@ struct MessageItem: View {
         }
     }
 
+    private func doCopy() {
+        setPasteboardString(message.content ?? "")
+        withAnimation {
+            copyFinished = true
+        }
+    }
+
     private func isMarkdown(_ text: String) -> Bool {
         // Markdown 标题
-        let headers = "#+\\s.*|#{1,6}\\s.*"
+
+        let headers = "(\\A|\\n)#+\\s.*|(\\A|\\n)#{1,6}\\s.*"
 
         // Markdown 列表
-        let lists = "^\\s*[*-+]\\s+.*|\\d+\\..*"
+
+        let lists = "(\\A|\\n)\\s*[*-+]\\s+.*|(\\A|\\n)\\d+\\..*"
 
         // Markdown 引用
-        let blockquote = "^>\\s+.*"
+
+        let blockquote = "(\\A|\\n)>\\s+.*"
 
         // Markdown 代码块
-        let code = "^`{3}[^`]*`{3}$|`[^`]*`"
+
+        let code = "(\\A|\\n)`{3}[^`]*`{3}(\\z|\\n)|(\\A|\\n)`[^`]*`(\\z|\\n)"
 
         // Markdown 粗体和斜体
-        let boldItalic = "\\*{2}[^*]*\\*{2}|\\*{1}[^*]*\\*{1}"
+
+        let boldItalic = "\\*{2}[^*]*?\\*{2}|\\*{1}[^*]*?\\*{1}"
 
         // Markdown 链接
-        let links = "!?\\[[^\\]]*\\]\\([^\\)]*\\)"
+
+        let links = "!?\\[[^\\]]*?\\]\\([^\\)]*?\\)"
 
         // Markdown 分割线
-        let horizRule = "^-{3,}|^{3,}|_{3,}$"
 
-        let markdownRegex = [headers, lists, blockquote, code, boldItalic, links, horizRule].joined(separator: "|")
+        let horizRule = "(\\A|\\n)-{3,}|(\\A|\\n)={3,}|(\\A|\\n)_{3,}(\\z|\\n)"
+
+        let markdownRegex = "(" + [headers, lists, blockquote, code, boldItalic, links, horizRule].joined(separator: "|") + ")"
 
         let matches = text.range(of: markdownRegex, options: .regularExpression) != nil
 
