@@ -98,11 +98,12 @@ struct MessageItem: View {
                         Button {
                             doCopy()
                         } label: {
-                            Label(title: { Text(copyFinished ? "Copied" : "Copy") }, icon: {
-                                Image(systemName: copyFinished ? "checkmark.rectangle.portrait" : "list.clipboard")
+                            Label(title: { Text("Copy") }, icon: {
+                                Image(systemName: copyFinished ? "checkmark.rectangle.portrait.fill" : "list.clipboard")
                             })
                         }.buttonStyle(.plain)
                     }
+                    .font(.system(size: 10))
                     .padding(.horizontal, 15)
                     .padding(.top, 5)
                     .foregroundColor(.textSubdued)
