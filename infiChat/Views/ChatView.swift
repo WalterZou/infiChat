@@ -17,17 +17,53 @@ struct ChatView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 MessageList()
+                #if os(macOS)
+                HStack(spacing: 15) {
+                    Button(action: {
+                        appState.createNewConversation()
+                    }) {
+                        Image(systemName: "plus.bubble")
+                    }
+                    .buttonStyle(.plain)
+                    .help("NewChat")
+                    Button(action: {
+                        togglePopups("Prompts")
+                    }) {
+                        Image(systemName: "sparkles")
+                    }
+                    .buttonStyle(.plain)
+                    .help("Prompts")
+                    Button(action: {
+                        togglePopups("ChatHistory")
+                    }) {
+                        Image(systemName: "clock.arrow.circlepath")
+                    }
+                    .buttonStyle(.plain)
+                    .help("History")
+                    Button(action: {
+                        togglePopups("Settings")
+                    }) {
+                        Image(systemName: "gear")
+                    }
+                    .buttonStyle(.plain)
+                    .help("Settings")
+                    Spacer()
+                }
+                .font(.system(size: 16))
+                .padding(.horizontal, 15)
+                .padding(.vertical, 5)
+                #endif
                 MessageEditor()
             }
             #if os(iOS)
             .sheet(isPresented: $showPrompts) {
-                Prompts()
+                Prompts().presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showChatHistory) {
-                ChatHistory()
+                ChatHistory().presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showSettings) {
-                Settings()
+                Settings().presentationDetents([.medium, .large])
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -69,52 +105,21 @@ struct ChatView: View {
 
             #else
             .popup(isPresented: $showPrompts) {
-                    Prompts().background(.ultraThinMaterial).padding(.top, 40)
+                    Prompts().padding(.top, 40)
                 } customize: {
-                    $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom).closeOnTap(false)
+                    $0.type(.floater()).closeOnTap(false)
                 }
                 .popup(isPresented: $showChatHistory) {
-                    ChatHistory().background(.ultraThinMaterial).padding(.top, 40)
+                    ChatHistory(show: $showChatHistory).padding(.top, 40)
                 } customize: {
-                    $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom).closeOnTap(false)
+                    $0.type(.floater()).closeOnTap(false)
                 }
                 .popup(isPresented: $showSettings) {
-                    Settings().background(.ultraThinMaterial).padding(.top, 40)
+                    Settings().padding(.top, 40)
                 } customize: {
-                    $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)).position(.bottom).closeOnTap(false)
+                    $0.type(.floater()).closeOnTap(false)
                 }
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(action: { appState.createNewConversation() }) {
-                            Label("NewChat", systemImage: "eraser").font(.system(size: 16))
-                        }
-                        .help("NewChat")
-                    }
-                    ToolbarItem {
-                        Button(action: {
-                            togglePopups("Prompts")
-                        }) {
-                            Label("Prompts", systemImage: "sparkles")
-                        }
-                        .help("Prompts")
-                    }
-                    ToolbarItem {
-                        Button(action: {
-                            togglePopups("ChatHistory")
-                        }) {
-                            Label("History", systemImage: "clock.arrow.circlepath")
-                        }
-                        .help("History")
-                    }
-                    ToolbarItem {
-                        Button(action: {
-                            togglePopups("Settings")
-                        }) {
-                            Label("Settings", systemImage: "gear")
-                        }
-                        .help("Settings")
-                    }
-                }
+
             #endif
         }
     }
