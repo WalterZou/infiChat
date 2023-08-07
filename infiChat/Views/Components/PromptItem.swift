@@ -11,7 +11,6 @@ struct PromptItem: View {
     @State var prompt: Prompt
     var body: some View {
         HStack {
-            Image(systemName: "line.3.horizontal").foregroundColor(.textSubdued.opacity(0.3))
             VStack(alignment: .leading) {
                 HStack {
                     Text(prompt.name ?? "")
@@ -28,9 +27,14 @@ struct PromptItem: View {
                 .foregroundColor(.textSubdued)
             }
             .padding(.vertical, 10)
-
-            Image(systemName: "chevron.right")
+            Image(systemName: "line.3.horizontal")
                 .foregroundColor(.textSubdued.opacity(0.3))
+                .padding(.leading, 10)
         }
+        #if os(macOS)
+        .padding(10)
+        .background(.backgroundNeutral)
+        .cornerRadius(5)
+        #endif
     }
 }
