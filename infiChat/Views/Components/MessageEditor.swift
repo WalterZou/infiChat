@@ -149,6 +149,7 @@ struct MessageEditor: View {
                 if appState.focusedPrompt != nil {
                     Text("Focus Mode")
                         .font(.system(size: 12))
+                        .italic()
                         .foregroundColor(.secondary)
                 }
             }
