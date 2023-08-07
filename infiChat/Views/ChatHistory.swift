@@ -12,13 +12,14 @@ struct ChatHistory: View {
     @State var conversations: [Conversation] = []
     @State var toDeletedConversationId: UUID?
     @State var isShowingDialog = false
+    @Binding var show: Bool
     @Environment(\.presentationMode) var presentationMode
 
     var body: some View {
         NavigationStack {
-            VStack {
+            VStack(spacing: 0) {
                 #if os(macOS)
-                    PopupHeader(title: "Prompts") { EmptyView() }
+                    PopupHeader(title: "History") { EmptyView() }
                 #endif
                 if !conversations.isEmpty {
                     List(conversations) { conversation in
@@ -52,15 +53,17 @@ struct ChatHistory: View {
                     isShowingDialog = false
                 }
             }
+            #if os(iOS)
             .toolbar {
-                ToolbarItem(placement: .principal) {
+                ToolbarItem(placement: .cancellationAction) {
                     Text("History")
                 }
             }
+            #endif
             .onAppear {
                 getConversations()
             }
-        }
+        }.background(.backgroundPrimary)
     }
 
     func getConversations() {
@@ -69,6 +72,7 @@ struct ChatHistory: View {
 
     private func closeSheet() {
         presentationMode.wrappedValue.dismiss()
+        show.toggle()
     }
 
     func deleteConversation() {
@@ -80,11 +84,5 @@ struct ChatHistory: View {
                 appState.setCoversation()
             }
         }
-    }
-}
-
-struct ConversationsView_Previews: PreviewProvider {
-    static var previews: some View {
-        ChatHistory().environmentObject(AppState())
     }
 }

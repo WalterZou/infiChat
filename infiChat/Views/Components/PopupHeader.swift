@@ -26,14 +26,14 @@ struct PopupHeader<Content: View>: View {
                 }
             }
             .padding(15)
-            .cornerRadius(tl: 20, tr: 20)
             .overlay(alignment: .top) {
                 if let showDragBar = showDragBar, showDragBar {
                     Rectangle().frame(width: 20, height: 4).foregroundColor(.secondary).cornerRadius(2).padding(.top, 10)
                 }
             }
         }
+        .background(.backgroundSecondary)
         .cornerRadius(tl: 20, tr: 20)
-        .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderSubdued), alignment: .bottom)
+        .overlay(Rectangle().frame(height: 1, alignment: .top).foregroundColor(.borderSubdued), alignment: .bottom)
     }
 }

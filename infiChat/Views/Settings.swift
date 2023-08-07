@@ -32,7 +32,7 @@ struct Settings: View {
     var body: some View {
 #if os(macOS)
         VStack {
-            PopupHeader(title: "Prompts", extra: { EmptyView() })
+            PopupHeader(title: "Settings", extra: { EmptyView() })
             Form {
                 TextField("APIKey", text: $apiToken).textFieldStyle(.roundedBorder)
                 Picker("Model", selection: $gptModel) {
@@ -47,10 +47,10 @@ struct Settings: View {
                 }
                 KeyboardShortcuts.Recorder("HotKey", name: .activeApp)
             }
-            .padding(.top, 20)
-            .padding(.horizontal, 50)
+            .padding(20)
+            Spacer()
         }
-
+        .background(.backgroundPrimary)
 #else
         NavigationStack {
             Form {
@@ -92,7 +92,7 @@ struct Settings: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .principal) {
+                ToolbarItem(placement: .cancellationAction) {
                     Text("Settings")
                 }
             }

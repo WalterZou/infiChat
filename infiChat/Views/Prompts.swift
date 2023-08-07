@@ -14,6 +14,7 @@ struct Prompts: View {
     @State private var promptName = ""
     @State private var promptContent = ""
     @State private var sheetTitle = "New Prompt"
+    @State private var promptsTab = "myPrompts"
 
     var body: some View {
         NavigationStack {
@@ -27,31 +28,42 @@ struct Prompts: View {
                         }
                     )
                 #endif
-                if appState.prompts.count > 0 {
-                    List {
-                        ForEach(appState.prompts) { prompt in
-                            PromptItem(prompt: prompt)
-                                .onTapGesture {
-                                    openSheet(prompt)
-                                }
-                        }
-                        .onDelete {
-                            appState.prompts.remove(atOffsets: $0)
-                            savePromptsOrder()
-                        }
-                        .onMove {
-                            appState.prompts.move(fromOffsets: $0, toOffset: $1)
-                            savePromptsOrder()
-                        }
-                    }
 
+                Picker("", selection: $promptsTab) {
+                    Text("My Prompts").tag("myPrompts")
+                    Text("Prompt library").tag("promptLibrary")
+                }
+                .pickerStyle(.segmented)
+
+                if promptsTab == "myPrompts" {
+                    if appState.prompts.count > 0 {
+                        List {
+                            ForEach(appState.prompts) { prompt in
+                                PromptItem(prompt: prompt)
+                                    .onTapGesture {
+                                        openSheet(prompt)
+                                    }
+                            }
+                            .onDelete {
+                                appState.prompts.remove(atOffsets: $0)
+                                savePromptsOrder()
+                            }
+                            .onMove {
+                                appState.prompts.move(fromOffsets: $0, toOffset: $1)
+                                savePromptsOrder()
+                            }
+                        }
+
+                    } else {
+                        Spacer()
+                        VStack(alignment: .center) {
+                            Image(systemName: "sparkles").font(.system(size: 64))
+                            Text("Add some prompts")
+                        }.foregroundColor(.textSubdued)
+                        Spacer()
+                    }
                 } else {
-                    Spacer()
-                    VStack(alignment: .center) {
-                        Image(systemName: "sparkles").font(.system(size: 64))
-                        Text("Add some prompts")
-                    }.foregroundColor(.textSubdued)
-                    Spacer()
+                    PromptLibrary()
                 }
             }
             .sheet(
@@ -66,12 +78,12 @@ struct Prompts: View {
                         Label("New Prompt", systemImage: "plus")
                     }
                 }
-                ToolbarItem(placement: .principal) {
+                ToolbarItem(placement: .cancellationAction) {
                     Text("Prompts")
                 }
             }
             #endif
-        }
+        }.background(.backgroundPrimary)
     }
 
     func openSheet(_ prompt: Prompt? = nil) {

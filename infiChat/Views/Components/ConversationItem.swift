@@ -42,8 +42,9 @@ struct ConversationItem: View {
                 .cornerRadius(25)
         }
         #if os(macOS)
-        .padding(.vertical, 10)
-        .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderSubdued), alignment: .bottom)
+        .padding(10)
+        .background(.backgroundNeutral)
+        .cornerRadius(5)
         #endif
     }
 }

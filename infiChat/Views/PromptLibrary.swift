@@ -4,7 +4,6 @@
 //
 //  Created by Walter on 2023/8/4.
 //
-
 import SwiftUI
 
 struct PromptLibrary: View {
@@ -13,18 +12,18 @@ struct PromptLibrary: View {
     @State var isLoading: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack {
             if isLoading {
-                Text("loading...")
+                LoadingSpinner()
             }
             if self.prompts.count > 0 {
                 List {
-                    ForEach(self.$prompts, id: \.self) { $prompt in
+                    ForEach(self.$prompts) { $prompt in
                         HStack(spacing: 10) {
                             VStack {
                                 Text(prompt.icon).font(.system(size: 24))
                             }
-                            .frame(width: 40, height: 40)
+                            .frame(width: 40, height: 50)
                             VStack(alignment: .leading) {
                                 Text(prompt.name)
                                 Text(prompt.desc)
@@ -34,18 +33,19 @@ struct PromptLibrary: View {
                             }
                             Spacer()
                         }
-                        .frame(maxWidth: .infinity)
+
+                        #if os(macOS)
                         .padding(10)
-                        .background(.backgroundSecondary)
+                        .background(.backgroundNeutral)
                         .cornerRadius(5)
+                        #endif
                     }
                 }
-                .listStyle(.plain)
-            } else {
+
+            } else if !isLoading {
                 Text("No Data")
             }
         }
-        .frame(width: 400, height: 1000)
         .onAppear {
             self.loadPromptLibrary()
         }
