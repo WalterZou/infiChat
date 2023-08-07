@@ -25,7 +25,7 @@ struct MessageEditor: View {
                         Text("Set your API key first")
                         Image(systemName: "chevron.right.circle")
                     }
-                    .foregroundColor(Color("AccentColor"))
+                    .foregroundColor(.accentColor)
                     .frame(minHeight: 44)
                 }
             }
@@ -43,8 +43,7 @@ struct MessageEditor: View {
             #endif
                 .frame(minHeight: 44, maxHeight: 400)
                 .fixedSize(horizontal: false, vertical: true)
-                .background(Capsule().stroke(.borderBase, lineWidth: 1))
-                .cornerRadius(22)
+                .background(RoundedRectangle(cornerRadius: 22).stroke(.borderBase, lineWidth: 1))
             #if os(macOS)
                 .font(.system(size: 14))
             #endif
@@ -56,6 +55,7 @@ struct MessageEditor: View {
                         Spacer()
                     }
                     .padding(.leading, 20)
+                    .frame(minHeight: 44)
                     .font(.system(size: 14))
                 }
             }
@@ -152,30 +152,9 @@ struct MessageEditor: View {
                         .foregroundColor(.secondary)
                 }
             }
-//            .popup(isPresented: $showPromptShortcutTip) {
-//                HStack {
-//                    Image(systemName: "sparkles")
-//                    Text("Tap to start generating with prompt.\n Double-tap to enter the focus mode.")
-//                }
-//                .padding(15)
-//                .background(LinearGradient(colors: [.blue, .accentColor], startPoint: .bottomLeading, endPoint: .topTrailing))
-//                .foregroundColor(.white)
-//                .cornerRadius(5)
-//            } customize: {
-//                $0
-//                    .type(.floater(verticalPadding: 100))
-//                    .animation(.interactiveSpring)
-//                    .closeOnTap(true)
-//                    .isOpaque(true)
-//            }
         }
         .padding(.horizontal, 15)
-        #if os(macOS)
-            .padding(.top, 15)
-            .overlay(Rectangle().frame(width: nil, height: 0.5, alignment: .top).foregroundColor(.borderSubdued), alignment: .top)
-        #else
-            .padding(.top, 5)
-        #endif
+        .padding(.top, 5)
     }
 
     private func isDisabled() -> Bool {
