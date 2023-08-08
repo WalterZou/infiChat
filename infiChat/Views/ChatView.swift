@@ -50,6 +50,7 @@ struct ChatView: View {
                     Spacer()
                 }
                 .font(.system(size: 16))
+                .foregroundColor(.textSubdued)
                 .padding(.horizontal, 15)
                 .padding(.vertical, 5)
                 #endif
@@ -57,10 +58,10 @@ struct ChatView: View {
             }
             #if os(iOS)
             .sheet(isPresented: $showPrompts) {
-                Prompts().presentationDetents([.medium, .large])
+                Prompts()
             }
             .sheet(isPresented: $showChatHistory) {
-                ChatHistory(show: $showChatHistory).presentationDetents([.medium, .large])
+                ChatHistory(dismiss: $showChatHistory).presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showSettings) {
                 Settings().presentationDetents([.medium, .large])
@@ -99,7 +100,7 @@ struct ChatView: View {
                             .background(.ultraThinMaterial)
                             .foregroundColor(.textBase)
                             .cornerRadius(5)
-                    }
+                    }.offset(x: 12, y: 0)
                 }
             }
 
@@ -107,17 +108,17 @@ struct ChatView: View {
             .popup(isPresented: $showPrompts) {
                     Prompts().padding(.top, 40)
                 } customize: {
-                    $0.type(.floater()).closeOnTap(false)
+                    $0.type(.floater())
                 }
                 .popup(isPresented: $showChatHistory) {
                     ChatHistory(show: $showChatHistory).padding(.top, 40)
                 } customize: {
-                    $0.type(.floater()).closeOnTap(false)
+                    $0.type(.floater())
                 }
                 .popup(isPresented: $showSettings) {
                     Settings().padding(.top, 40)
                 } customize: {
-                    $0.type(.floater()).closeOnTap(false)
+                    $0.type(.floater())
                 }
 
             #endif

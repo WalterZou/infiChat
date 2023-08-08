@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		D10300952A80FD91007487E7 /* PromptLibraryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10300942A80FD91007487E7 /* PromptLibraryItem.swift */; };
+		D10300992A822F44007487E7 /* MessageEditorX.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10300982A822F44007487E7 /* MessageEditorX.swift */; };
 		D10A35342A4030E000C15F2F /* MessageEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10A35332A4030E000C15F2F /* MessageEditor.swift */; };
 		D11B4CF52A650B29007692F7 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11B4CF42A650B29007692F7 /* Settings.swift */; };
 		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
@@ -59,6 +60,7 @@
 
 /* Begin PBXFileReference section */
 		D10300942A80FD91007487E7 /* PromptLibraryItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptLibraryItem.swift; sourceTree = "<group>"; };
+		D10300982A822F44007487E7 /* MessageEditorX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageEditorX.swift; sourceTree = "<group>"; };
 		D10A35332A4030E000C15F2F /* MessageEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageEditor.swift; sourceTree = "<group>"; };
 		D11B4CF42A650B29007692F7 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingSpinner.swift; sourceTree = "<group>"; };
@@ -139,6 +141,7 @@
 			children = (
 				D18F9B6C2A3C622900A96209 /* MessageItem.swift */,
 				D10A35332A4030E000C15F2F /* MessageEditor.swift */,
+				D10300982A822F44007487E7 /* MessageEditorX.swift */,
 				D11BB3C32A4BFDB50072D021 /* MessageList.swift */,
 				D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */,
 				D1CEB7FA2A5CF1F3000D4052 /* PromptEditView.swift */,
@@ -297,6 +300,7 @@
 				D1D5EE372A4307A800D3AE5B /* AppState.swift in Sources */,
 				D15455C82A6E860D00CBD47E /* KeyboardShortcuts.swift in Sources */,
 				D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */,
+				D10300992A822F44007487E7 /* MessageEditorX.swift in Sources */,
 				D10A35342A4030E000C15F2F /* MessageEditor.swift in Sources */,
 				D120C2A22A78AF2B0033B7AC /* PromptsGrid.swift in Sources */,
 				D11B4CF52A650B29007692F7 /* Settings.swift in Sources */,

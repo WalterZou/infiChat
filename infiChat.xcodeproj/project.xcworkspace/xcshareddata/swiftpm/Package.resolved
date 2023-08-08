@@ -32,8 +32,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/LiYanan2004/MarkdownView",
       "state" : {
-        "revision" : "a0c5f07d930d203dc21d5792df4d789c01fcb47a",
-        "version" : "1.4.0"
+        "revision" : "f4fdaf6dfd993ed9b1c899aa22401a04becbc306",
+        "version" : "1.5.0"
       }
     },
     {

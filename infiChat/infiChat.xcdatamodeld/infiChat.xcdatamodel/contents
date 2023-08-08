@@ -4,6 +4,7 @@
         <attribute name="created" attributeType="Date" defaultDateTimeInterval="-6658531543" usesScalarValueType="NO"/>
         <attribute name="id" attributeType="UUID" defaultValueString="6372A9C4-7A0B-48E4-9A2A-3D2BFB810822" usesScalarValueType="NO"/>
         <attribute name="name" attributeType="String" defaultValueString=""/>
+        <attribute name="prompt" optional="YES" attributeType="String"/>
         <relationship name="messages" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Message" inverseName="conversation" inverseEntity="Message"/>
         <uniquenessConstraints>
             <uniquenessConstraint>
