@@ -11,8 +11,7 @@ struct ChatHistory: View {
     @EnvironmentObject var appState: AppState
     @State var toDeletedConversationId: UUID?
     @State var isShowingDialog = false
-    @Binding var show: Bool
-    @Environment(\.presentationMode) var presentationMode
+    @Binding var dismiss: Bool
 
     var body: some View {
         NavigationStack {
@@ -21,41 +20,46 @@ struct ChatHistory: View {
                     PopupHeader(title: "History") { EmptyView() }
                 #endif
                 if !appState.conversations.isEmpty {
-                    List(appState.conversations) { conversation in
-                        ConversationItem(conversation: conversation)
-                            .onTapGesture {
-                                appState.setCoversation(conversation.id)
-                                closeSheet()
-                            }
-                            .contextMenu {
-                                Button {
-                                    toDeletedConversationId = conversation.id
-                                    isShowingDialog = true
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
+                    List {
+                        ForEach(appState.conversations) { conversation in
+                            ConversationItem(conversation: conversation)
+                                .onTapGesture {
+                                    appState.setCoversation(conversation.id)
+                                    dismiss.toggle()
+                                }
+
+                                .contextMenu {
+                                    Button {
+                                        if let id = conversation.id {
+                                            deleteConversation(id)
+                                        }
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                }
+                        }
+                        .onDelete { offsets in
+                            let indices = Array(offsets)
+                            let deletedConversations = indices.map { appState.conversations[$0] }
+
+                            for conversation in deletedConversations {
+                                if let id = conversation.id {
+                                    deleteConversation(id)
                                 }
                             }
+                        }
                     }
-
                 } else {
-                    Text("Empty")
+                    Spacer()
+                    Text("No Chat History")
+                    Spacer()
                 }
             }
-            .confirmationDialog(
-                "Sure to delete?",
-                isPresented: $isShowingDialog
-            ) {
-                Button("Yes", role: .destructive) {
-                    deleteConversation()
-                }
-                Button("Cancel", role: .cancel) {
-                    isShowingDialog = false
-                }
-            }
+
             #if os(iOS)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Text("History")
+                ToolbarItem(placement: .principal) {
+                    Text("History").fontWeight(.bold)
                 }
             }
             #endif
@@ -69,16 +73,11 @@ struct ChatHistory: View {
         appState.conversations = appState.store.fetchStoredConversations()
     }
 
-    private func closeSheet() {
-        presentationMode.wrappedValue.dismiss()
-        show.toggle()
-    }
-
-    func deleteConversation() {
-        let isDeleteSelectedConversation = appState.conversation?.id == toDeletedConversationId
-        if let conversationId = toDeletedConversationId, let index = appState.conversations.firstIndex(where: { $0.id == conversationId }) {
+    func deleteConversation(_ id: UUID) {
+        let isDeleteSelectedConversation = appState.conversation?.id == id
+        if let index = appState.conversations.firstIndex(where: { $0.id == id }) {
             appState.conversations.remove(at: index)
-            appState.store.deleteConversation(conversationId)
+            appState.store.deleteConversation(id)
             if isDeleteSelectedConversation {
                 appState.setCoversation()
             }
