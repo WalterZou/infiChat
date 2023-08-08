@@ -92,8 +92,8 @@ struct Settings: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Text("Settings")
+                ToolbarItem(placement: .principal) {
+                    Text("Settings").fontWeight(.bold)
                 }
             }
         }
