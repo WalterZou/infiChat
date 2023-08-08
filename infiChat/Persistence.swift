@@ -191,6 +191,24 @@ struct PersistenceController {
         return results
     }
 
+    // 删除指定的Prompt
+    func deletePrompt(_ promptId: UUID) {
+        let viewContext = container.viewContext
+        let fetchRequest: NSFetchRequest<Prompt> = Prompt.fetchRequest()
+        fetchRequest.predicate = NSPredicate(format: "id = %@", promptId as CVarArg)
+
+        do {
+            let results = try viewContext.fetch(fetchRequest)
+            if let conversation = results.first {
+                viewContext.delete(conversation)
+                contextSave()
+            }
+        } catch {
+            print("Failed to delete prompt:", error)
+        }
+    }
+
+//
     // 创建新的 Message
     func newMessage(content: String? = "", role: String, prompt: Prompt? = nil, conversation: Conversation? = nil) -> Message {
         let viewContext = container.viewContext

@@ -18,8 +18,13 @@ struct PromptLibrary: View {
             }
             if self.prompts.count > 0 {
                 List {
-                    ForEach(self.$prompts) { $prompt in
-                        PromptLibraryItem(prompt: prompt)
+                    ForEach(promptCategories, id: \.self) { category in
+
+                        Section(header: Text(category)) {
+                            ForEach(prompts.filter { $0.category == category }) { prompt in
+                                PromptLibraryItem(prompt: prompt)
+                            }
+                        }
                     }
                 }
 
@@ -30,6 +35,10 @@ struct PromptLibrary: View {
         .onAppear {
             self.loadPromptLibrary()
         }
+    }
+
+    var promptCategories: [String] {
+        return Array(Set(prompts.map { $0.category })).sorted()
     }
 
     func loadPromptLibrary() {
@@ -45,6 +54,7 @@ struct PromptLibrary: View {
                 DispatchQueue.main.async {
                     do {
                         self.prompts = try decoder.decode([PromptInLibrary].self, from: data)
+
                         isLoading = false
                     } catch {
                         isLoading = false
@@ -66,6 +76,7 @@ struct PromptInLibrary: Decodable, Identifiable, Hashable {
     var desc: String
     var content: String
     var language: String
+    var category: String
 }
 
 #Preview {

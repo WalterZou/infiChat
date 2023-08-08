@@ -39,18 +39,34 @@ struct Prompts: View {
                     if appState.prompts.count > 0 {
                         List {
                             ForEach(appState.prompts) { prompt in
-                                PromptItem(prompt: prompt)
-                                    .onTapGesture {
-                                        openSheet(prompt)
-                                    }
-                            }
-                            .onDelete {
-                                appState.prompts.remove(atOffsets: $0)
-                                savePromptsOrder()
+                                VStack {
+                                    PromptItem(prompt: prompt)
+                                    #if os(macOS)
+                                        .contextMenu {
+                                            Button {
+                                                openSheet(prompt)
+                                            } label: {
+                                                Label("Edit", systemImage: "square.and.pencil")
+                                            }
+                                            Button {
+                                                deletePromptById(prompt.id!)
+                                            } label: {
+                                                Label("Delete", systemImage: "trash")
+                                            }
+                                        }
+                                    #else
+                                        .onTapGesture {
+                                                openSheet(prompt)
+                                            }
+                                    #endif
+                                }
                             }
                             .onMove {
                                 appState.prompts.move(fromOffsets: $0, toOffset: $1)
                                 savePromptsOrder()
+                            }
+                            .onDelete { offsets in
+                                deletePromptByOffsets(offsets)
                             }
                         }
 
@@ -78,8 +94,8 @@ struct Prompts: View {
                         Label("New Prompt", systemImage: "plus")
                     }
                 }
-                ToolbarItem(placement: .cancellationAction) {
-                    Text("Prompts")
+                ToolbarItem(placement: .navigation) {
+                    Text("Prompts").fontWeight(.bold)
                 }
             }
             #endif
@@ -94,6 +110,28 @@ struct Prompts: View {
             let window = NSWindowController(window: NSWindow())
             window.contentViewController = NSHostingController(rootView: PromptEditView(selectedPrompt: $selectedPrompt))
         #endif
+    }
+
+    func deletePromptByOffsets(_ offsets: IndexSet) {
+        let indices = Array(offsets)
+        let deletedPrompts = indices.map { appState.prompts[$0] }
+
+        for prompt in deletedPrompts {
+            if let id = prompt.id {
+                appState.store.deletePrompt(id)
+            }
+        }
+
+        appState.prompts.remove(atOffsets: offsets)
+        savePromptsOrder()
+    }
+
+    func deletePromptById(_ id: UUID) {
+        if let index = appState.prompts.firstIndex(where: { $0.id == id }) {
+            appState.store.deletePrompt(id)
+            appState.prompts.remove(at: index)
+            savePromptsOrder()
+        }
     }
 
     func savePromptsOrder() {
