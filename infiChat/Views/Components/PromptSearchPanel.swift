@@ -9,7 +9,7 @@ import SwiftUI
 
 struct PromptSearchPanel: View {
     @EnvironmentObject var appState: AppState
-    @State var preSelectedPromptIndex: Int?
+    @State var preSelectedPromptIndex: Int = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -65,15 +65,20 @@ struct PromptSearchPanel: View {
                                 }
                                 .buttonStyle(.plain)
                                 .padding(.leading, 20)
-                                .background(index == preSelectedPromptIndex ? .accent.opacity(0.2) : .clear)
-                                .id(appState.filteredPrompts[index].id)
+                                #if os(macOS)
+                                    .background(index == preSelectedPromptIndex ? .accent.opacity(0.2) : .clear)
+                                    .id(appState.filteredPrompts[index].id)
+                                #endif
+                                #if os(iOS)
+                                    Divider().frame(height: 0.5, alignment: .top).padding(.leading, 15).background(.borderSubdued)
+                                #endif
                             }
                         }
                     }
                     .frame(height: min(180, CGFloat(appState.filteredPrompts.count * 40 + 10)))
                     .scrollContentBackground(.hidden)
                     .scrollIndicators(.never)
-#if os(macOS)
+                    #if os(macOS)
                         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUpdateNotification)) { _ in
                             guard
                                 let event = NSApp.currentEvent,
@@ -110,19 +115,20 @@ struct PromptSearchPanel: View {
                                         appState.focusedPrompt = appState.filteredPrompts[index]
                                         appState.filteredPrompts.removeAll()
                                         appState.typingMessage = ""
+                                        preSelectedPromptIndex = 0
                                     }
 
                                 case 53: // Escape key code
                                     appState.focusedPrompt = nil
                                     appState.typingMessage = ""
+                                    preSelectedPromptIndex = 0
 
                                 default:
                                     break
                                 }
                             }
-                            print("onReceive", event.keyCode, preSelectedPromptIndex as Any)
                         }
-#endif
+                    #endif
                 }
             }
         }

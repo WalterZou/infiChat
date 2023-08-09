@@ -15,44 +15,6 @@ struct NavigationMenuButton: View {
     @State private var showSettings: Bool = false
 
     var body: some View {
-        // #if os(macOS)
-        // HStack(spacing: 15) {
-//    Button(action: {
-//        appState.createNewConversation()
-//    }) {
-//        Image(systemName: "plus.bubble")
-//    }
-//    .buttonStyle(.plain)
-//    .help("NewChat")
-//    Button(action: {
-//        appState.tooglePopupView("Prompts")
-//    }) {
-//        Image(systemName: "sparkles")
-//    }
-//    .buttonStyle(.plain)
-//    .help("Prompts")
-//    Button(action: {
-//        appState.tooglePopupView("ChatHistory")
-//    }) {
-//        Image(systemName: "clock.arrow.circlepath")
-//    }
-//    .buttonStyle(.plain)
-//    .help("History")
-//    Button(action: {
-//        appState.tooglePopupView("Settings")
-//    }) {
-//        Image(systemName: "gear")
-//    }
-//    .buttonStyle(.plain)
-//    .help("Settings")
-//    Spacer()
-        // }
-        // .font(.system(size: 16))
-        // .foregroundColor(.textSubdued)
-        // .padding(.horizontal, 15)
-        // .padding(.vertical, 5)
-        // #endif
-
         Menu {
             Section {
                 Button(action: {
@@ -94,9 +56,9 @@ struct NavigationMenuButton: View {
                 case "Prompts":
                     Prompts()
                 case "ChatHistory":
-                    ChatHistory()
+                    ChatHistory().presentationDetents([.medium, .large])
                 case "Settings":
-                    Settings()
+                    Settings().presentationDetents([.medium, .large])
                 default:
                     EmptyView()
                 }

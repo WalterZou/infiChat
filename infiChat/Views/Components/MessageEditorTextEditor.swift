@@ -35,7 +35,7 @@ struct MessageEditorTextEditor: View {
             #endif
                 .frame(minHeight: 44, maxHeight: 400)
                 .fixedSize(horizontal: false, vertical: true)
-                .background(RoundedRectangle(cornerRadius: 22).stroke(.borderBase, lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 22).stroke(.borderBase, lineWidth: 0.5))
                 .onChange(of: appState.typingMessage) { newValue in
                     searchPrompts(newValue)
                 }
