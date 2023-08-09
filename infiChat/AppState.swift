@@ -18,11 +18,13 @@ public final class AppState: ObservableObject {
     @Published var conversation: Conversation?
     @Published var conversations: [Conversation] = []
     @Published var prompts: [Prompt] = []
+    @Published var filteredPrompts: [Prompt] = []
     @Published var isResponding = false
     @Published var typingMessage = ""
     @Published var respondingMessage: Message?
     @Published var respondError: String?
     @Published var focusedPrompt: Prompt?
+    @Published var popupViewName: String?
 
     init() {
         setCoversation()
@@ -181,5 +183,9 @@ public final class AppState: ObservableObject {
             createNewConversation()
         }
         impactFeedback()
+    }
+
+    func tooglePopupView(_ viewName: String? = nil) {
+        popupViewName = viewName
     }
 }

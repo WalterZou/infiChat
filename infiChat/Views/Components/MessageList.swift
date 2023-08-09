@@ -11,6 +11,7 @@ struct MessageList: View {
     @EnvironmentObject var appState: AppState
     @State private var contentHeight: CGFloat = 0
     @State private var previousContentHeight: CGFloat = 0
+    @State private var keyboardHeight: CGFloat = 0
     var body: some View {
         if !appState.messages.isEmpty {
             ScrollViewReader { scroll in
@@ -25,17 +26,32 @@ struct MessageList: View {
                     .readSize { size in
                         contentHeight = size.height
                     }
-                    .padding(.vertical, 15)
+                    .padding(.bottom, 100)
                 }
-                #if os(iOS)
+#if os(iOS)
                 .scrollDismissesKeyboard(.interactively)
-                #endif
+#endif
                 .onAppear {
                     DispatchQueue.main.async {
                         withAnimation {
                             scroll.scrollTo(appState.messages.last?.id, anchor: .bottom)
                         }
                     }
+#if os(iOS)
+                    NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { notification in
+                        if let keyboardFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect {
+                            withAnimation(.smooth) {
+                                keyboardHeight = keyboardFrame.height
+                                scroll.scrollTo(appState.messages.last?.id, anchor: .bottom)
+                            }
+                        }
+                    }
+                    NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
+                        withAnimation {
+                            keyboardHeight = 0
+                        }
+                    }
+#endif
                 }
                 .onChange(of: contentHeight) { newHeight in
                     guard appState.isResponding else { return }
@@ -49,10 +65,11 @@ struct MessageList: View {
             }
 
         } else {
-            Spacer()
             VStack {
+                Spacer()
                 Image("infiChat").font(.system(size: 64))
                 Text("Chat Infinitely").font(.system(size: 10))
+                Spacer()
             }
             .foregroundStyle(
                 LinearGradient(
@@ -61,7 +78,6 @@ struct MessageList: View {
                     endPoint: .topTrailing
                 )
             )
-            Spacer()
         }
     }
 }

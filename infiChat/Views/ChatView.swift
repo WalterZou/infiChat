@@ -9,142 +9,30 @@ import SwiftUI
 
 struct ChatView: View {
     @EnvironmentObject var appState: AppState
-    @State private var showPrompts: Bool = false
-    @State private var showChatHistory: Bool = false
-    @State private var showSettings: Bool = false
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
+            ZStack(alignment: .bottom) {
                 MessageList()
-                #if os(macOS)
-                HStack(spacing: 15) {
-                    Button(action: {
-                        appState.createNewConversation()
-                    }) {
-                        Image(systemName: "plus.bubble")
-                    }
-                    .buttonStyle(.plain)
-                    .help("NewChat")
-                    Button(action: {
-                        togglePopups("Prompts")
-                    }) {
-                        Image(systemName: "sparkles")
-                    }
-                    .buttonStyle(.plain)
-                    .help("Prompts")
-                    Button(action: {
-                        togglePopups("ChatHistory")
-                    }) {
-                        Image(systemName: "clock.arrow.circlepath")
-                    }
-                    .buttonStyle(.plain)
-                    .help("History")
-                    Button(action: {
-                        togglePopups("Settings")
-                    }) {
-                        Image(systemName: "gear")
-                    }
-                    .buttonStyle(.plain)
-                    .help("Settings")
-                    Spacer()
-                }
-                .font(.system(size: 16))
-                .foregroundColor(.textSubdued)
-                .padding(.horizontal, 15)
-                .padding(.vertical, 5)
-                #endif
-                MessageEditor()
-            }
-            #if os(iOS)
-            .sheet(isPresented: $showPrompts) {
-                Prompts()
-            }
-            .sheet(isPresented: $showChatHistory) {
-                ChatHistory(dismiss: $showChatHistory).presentationDetents([.medium, .large])
-            }
-            .sheet(isPresented: $showSettings) {
-                Settings().presentationDetents([.medium, .large])
-            }
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Menu {
-                        Section {
-                            Button(action: {
-                                togglePopups("Prompts")
-                            }) {
-                                Label("Prompts", systemImage: "sparkles")
-                            }
-                            Button(action: {
-                                togglePopups("ChatHistory")
-                            }) {
-                                Label("History", systemImage: "clock.arrow.circlepath")
-                            }
-                            Button(action: {
-                                togglePopups("Settings")
-                            }) {
-                                Label("Settings", systemImage: "gear")
-                            }
-                        }
-                        Section {
-                            Button(action: {
-                                appState.createNewConversation()
-                            }) {
-                                Label("NewChat", systemImage: "plus.bubble")
-                            }
-                        }
-
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .frame(width: 36, height: 36)
-                            .background(.ultraThinMaterial)
-                            .foregroundColor(.textBase)
-                            .cornerRadius(5)
-                    }.offset(x: 12, y: 0)
-                }
+                MessageEditorX()
             }
 
-            #else
-            .popup(isPresented: $showPrompts) {
+            #if os(macOS)
+            .popup(isPresented: Binding<Bool>(get: { appState.popupViewName != nil }, set: { _ in appState.popupViewName = nil })) {
+                switch appState.popupViewName {
+                case "Prompts":
                     Prompts().padding(.top, 40)
-                } customize: {
-                    $0.type(.floater())
-                }
-                .popup(isPresented: $showChatHistory) {
-                    ChatHistory(show: $showChatHistory).padding(.top, 40)
-                } customize: {
-                    $0.type(.floater())
-                }
-                .popup(isPresented: $showSettings) {
+                case "ChatHistory":
+                    ChatHistory().padding(.top, 40)
+                case "Settings":
                     Settings().padding(.top, 40)
-                } customize: {
-                    $0.type(.floater())
+                default:
+                    EmptyView()
                 }
-
-            #endif
-        }
-    }
-
-    func togglePopups(_ viewName: String? = "") {
-        withAnimation(.interactiveSpring) {
-            switch viewName {
-            case "Prompts":
-                showPrompts.toggle()
-                showChatHistory = false
-                showSettings = false
-            case "ChatHistory":
-                showChatHistory.toggle()
-                showPrompts = false
-                showSettings = false
-            case "Settings":
-                showSettings.toggle()
-                showChatHistory = false
-                showPrompts = false
-            default:
-                showPrompts = false
-                showChatHistory = false
-                showSettings = false
+            } customize: {
+                $0.type(.floater())
             }
+            #endif
         }
     }
 }

@@ -99,7 +99,11 @@ struct Prompts: View {
                 }
             }
             #endif
-        }.background(.backgroundPrimary)
+        }
+        #if os(macOS)
+        .background(.ultraThinMaterial)
+        .cornerRadius(tl: 15, tr: 15)
+        #endif
     }
 
     func openSheet(_ prompt: Prompt? = nil) {

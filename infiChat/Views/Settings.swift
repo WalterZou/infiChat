@@ -50,7 +50,9 @@ struct Settings: View {
             .padding(20)
             Spacer()
         }
-        .background(.backgroundPrimary)
+        .background(.ultraThinMaterial)
+        .cornerRadius(tl: 15, tr: 15)
+
 #else
         NavigationStack {
             Form {

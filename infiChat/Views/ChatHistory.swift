@@ -11,13 +11,13 @@ struct ChatHistory: View {
     @EnvironmentObject var appState: AppState
     @State var toDeletedConversationId: UUID?
     @State var isShowingDialog = false
-    @Binding var dismiss: Bool
+    @Environment(\.dismiss) var dismiss
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 #if os(macOS)
-                    PopupHeader(title: "History") { EmptyView() }
+                PopupHeader(title: "History") { EmptyView() }
                 #endif
                 if !appState.conversations.isEmpty {
                     List {
@@ -25,7 +25,8 @@ struct ChatHistory: View {
                             ConversationItem(conversation: conversation)
                                 .onTapGesture {
                                     appState.setCoversation(conversation.id)
-                                    dismiss.toggle()
+                                    dismiss()
+                                    appState.popupViewName = nil
                                 }
 
                                 .contextMenu {
@@ -66,7 +67,11 @@ struct ChatHistory: View {
             .onAppear {
                 getConversations()
             }
-        }.background(.backgroundPrimary)
+        }
+        #if os(macOS)
+        .background(.ultraThinMaterial)
+        .cornerRadius(tl: 15, tr: 15)
+        #endif
     }
 
     func getConversations() {
