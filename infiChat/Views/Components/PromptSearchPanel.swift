@@ -22,7 +22,7 @@ struct PromptSearchPanel: View {
                             endPoint: .topTrailing
                         )
                     )
-                Text("Prompts").frame(height: 30)
+                Text("Prompt").frame(height: 30)
                 Spacer()
                 if let focusedPrompt = appState.focusedPrompt {
                     HStack(spacing: 1) {
@@ -43,7 +43,7 @@ struct PromptSearchPanel: View {
             .font(.system(size: 12))
             .padding(.horizontal, 15)
             .padding(.vertical, 5)
-            .frame(maxWidth: .infinity)
+            .background(appState.filteredPrompts.isEmpty && appState.focusedPrompt != nil ? .backgroundPrimary : .clear)
             Divider().frame(height: 0.5, alignment: .top).background(.borderSubdued)
 
             if !appState.filteredPrompts.isEmpty {

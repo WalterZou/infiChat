@@ -8,7 +8,7 @@
 import PopupView
 import SwiftUI
 #if os(macOS)
-    import AppKit
+import AppKit
 #endif
 
 struct MessageEditorX: View {
@@ -32,32 +32,31 @@ struct MessageEditorX: View {
             if showPromptsPanel() {
                 PromptSearchPanel()
             }
-            #if os(macOS)
-                MessageEditorToolbar()
-            #endif
 
+#if os(macOS)
+            MessageEditorToolbar().background(.backgroundPrimary)
+#endif
             HStack(spacing: 10) {
-                #if os(iOS)
-                    NavigationMenuButton()
-                #endif
+#if os(iOS)
+                NavigationMenuButton()
+#endif
                 MessageEditorTextEditor()
                 MessageEditorSubmitButton()
             }
             .padding(.horizontal, 15)
             .padding(.vertical, 5)
-            #if os(iOS)
-                .background(.backgroundPrimary)
-            #endif
-                .shadow(color: .backgroundPrimary.opacity(0.2), radius: 4, x: 0, y: -2)
+            .shadow(color: .backgroundPrimary.opacity(0.2), radius: 4, x: 0, y: -2)
+            .background(.backgroundPrimary)
         }
-        #if os(macOS)
-        .padding(.bottom, 10)
-        #endif
 
-        #if os(macOS)
-        .background(.ultraThinMaterial)
+#if os(macOS)
+        .padding(.bottom, 10)
+#endif
+
+#if os(macOS)
+
         .cornerRadius(tl: 15, tr: 15)
-        #endif
+#endif
     }
 
     private func showPromptsPanel() -> Bool {
