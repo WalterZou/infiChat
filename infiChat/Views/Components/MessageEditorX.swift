@@ -45,14 +45,18 @@ struct MessageEditorX: View {
             }
             .padding(.horizontal, 15)
             .padding(.vertical, 5)
-            .shadow(color: .backgroundPrimary.opacity(0.2), radius: 4, x: 0, y: -2)
+            #if os(iOS)
+                .background(.backgroundPrimary)
+            #endif
+                .shadow(color: .backgroundPrimary.opacity(0.2), radius: 4, x: 0, y: -2)
         }
         #if os(macOS)
         .padding(.bottom, 10)
         #endif
-        .background(.ultraThinMaterial)
+
         #if os(macOS)
-            .cornerRadius(tl: 15, tr: 15)
+        .background(.ultraThinMaterial)
+        .cornerRadius(tl: 15, tr: 15)
         #endif
     }
 

@@ -69,13 +69,14 @@ struct PromptSearchPanel: View {
                                     .background(index == preSelectedPromptIndex ? .accent.opacity(0.2) : .clear)
                                     .id(appState.filteredPrompts[index].id)
                                 #endif
-                                #if os(iOS)
-                                    Divider().frame(height: 0.5, alignment: .top).padding(.leading, 15).background(.borderSubdued)
-                                #endif
+//                                #if os(iOS)
+//                                    Divider().frame(height: 0.5, alignment: .top).padding(.leading, 15).background(.borderSubdued)
+//                                #endif
                             }
                         }
+                        .padding(.vertical, 10)
                     }
-                    .frame(height: min(180, CGFloat(appState.filteredPrompts.count * 40 + 10)))
+                    .frame(height: min(180, CGFloat(appState.filteredPrompts.count * 40 + 20)))
                     .scrollContentBackground(.hidden)
                     .scrollIndicators(.never)
                     #if os(macOS)
@@ -87,31 +88,27 @@ struct PromptSearchPanel: View {
                                 return
                             }
                             withAnimation {
+                                let index = preSelectedPromptIndex
                                 switch event.keyCode {
                                 case 125: // Down arrow key
-                                    if let index = preSelectedPromptIndex, index < appState.filteredPrompts.count - 1 {
+                                    if index < appState.filteredPrompts.count - 1 {
                                         preSelectedPromptIndex = index + 1
                                     } else {
                                         preSelectedPromptIndex = 0
                                     }
-                                    if let index = preSelectedPromptIndex {
-                                        scroll.scrollTo(appState.filteredPrompts[index].id, anchor: .bottom)
-                                    }
+                                    scroll.scrollTo(appState.filteredPrompts[index].id, anchor: .bottom)
 
                                 case 126: // Up arrow key
-                                    if let index = preSelectedPromptIndex, index > 0 {
+                                    if index > 0 {
                                         preSelectedPromptIndex = index - 1
                                     } else {
                                         preSelectedPromptIndex = appState.filteredPrompts.count - 1
                                     }
-
-                                    if let index = preSelectedPromptIndex {
-                                        scroll.scrollTo(appState.filteredPrompts[index].id, anchor: .bottom)
-                                    }
+                                    scroll.scrollTo(appState.filteredPrompts[index].id, anchor: .bottom)
 
                                 case 36: // Enter key
 
-                                    if let index = preSelectedPromptIndex,!appState.filteredPrompts.isEmpty {
+                                    if !appState.filteredPrompts.isEmpty {
                                         appState.focusedPrompt = appState.filteredPrompts[index]
                                         appState.filteredPrompts.removeAll()
                                         appState.typingMessage = ""
@@ -132,7 +129,9 @@ struct PromptSearchPanel: View {
                 }
             }
         }
+        .background(.ultraThinMaterial)
         .transition(AnyTransition.opacity.combined(with: .offset(x: 0, y: -10)))
+        .cornerRadius(tl: 15, tr: 15)
     }
 }
 
