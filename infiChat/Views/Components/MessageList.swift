@@ -28,7 +28,7 @@ struct MessageList: View {
                     VStack(spacing: 0) {
                         ForEach(appState.messages, id: \.id) { message in
                             MessageItem(message: message)
-                                .padding(.bottom, message.id == appState.messages.last?.id && appState.focusedPrompt != nil ? 55 : 15)
+                                .padding(.bottom, message.id == appState.messages.last?.id && appState.selectedPrompt != nil ? 55 : 15)
                                 .id(message.id)
                         }
                     }

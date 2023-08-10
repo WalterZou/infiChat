@@ -12,7 +12,7 @@ struct PromptSearchPanel: View {
     @State var preSelectedPromptIndex: Int = 0
     private var showPromptPanel: Bool {
         withAnimation(.spring) {
-            !appState.filteredPrompts.isEmpty || appState.focusedPrompt != nil
+            !appState.filteredPrompts.isEmpty || appState.selectedPrompt != nil
         }
     }
 
@@ -36,10 +36,10 @@ struct PromptSearchPanel: View {
                         )
                     Text("Prompt")
                     Spacer()
-                    if let focusedPrompt = appState.focusedPrompt {
+                    if let selectedPrompt = appState.selectedPrompt {
                         HStack(spacing: 1) {
                             Image(systemName: "sparkles")
-                            Text(focusedPrompt.name ?? "")
+                            Text(selectedPrompt.name ?? "")
                         }
                         .font(.system(size: 12))
                         .padding(.horizontal, 10)
@@ -57,7 +57,7 @@ struct PromptSearchPanel: View {
                 .font(.system(size: 12))
                 .padding(.horizontal, 15)
                 .frame(height: 40)
-                .background(appState.filteredPrompts.isEmpty && appState.focusedPrompt != nil ? .backgroundPrimary : .clear)
+                .background(appState.filteredPrompts.isEmpty && appState.selectedPrompt != nil ? .backgroundPrimary : .clear)
                 Divider().frame(height: 0.5, alignment: .top).background(.borderSubdued)
 
                 if showPromptList {
@@ -66,7 +66,7 @@ struct PromptSearchPanel: View {
                             VStack(alignment: .leading, spacing: 0) {
                                 ForEach(appState.filteredPrompts.indices, id: \.self) { index in
                                     Button(action: {
-                                        setFocusedPrompt(index)
+                                        setSelectedPrompt(index)
                                     }) {
                                         HStack(alignment: .center) {
                                             Text(appState.filteredPrompts[index].name ?? "")
@@ -80,14 +80,14 @@ struct PromptSearchPanel: View {
                                     .buttonStyle(.borderless)
                                     .padding(.horizontal, 20)
                                     .foregroundStyle(.textBase)
-#if os(macOS)
+                                    #if os(macOS)
                                         .buttonStyle(.plain)
                                         .background(index == preSelectedPromptIndex ? .accent.opacity(0.2) : .clear)
                                         .id(appState.filteredPrompts[index].id)
-#endif
-#if os(iOS)
-                                    Divider().frame(height: 0.5, alignment: .top).background(.borderSubdued).padding(.leading, 15)
-#endif
+                                    #endif
+                                    #if os(iOS)
+                                        Divider().frame(height: 0.5, alignment: .top).background(.borderSubdued).padding(.leading, 15)
+                                    #endif
                                 }
                             }
                             .padding(.bottom, 10)
@@ -95,7 +95,7 @@ struct PromptSearchPanel: View {
                         .frame(height: min(170, CGFloat(appState.filteredPrompts.count * 40 + 10)))
                         .scrollContentBackground(.hidden)
                         .scrollIndicators(.never)
-#if os(macOS)
+                        #if os(macOS)
                             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUpdateNotification)) { _ in
                                 guard
                                     let event = NSApp.currentEvent,
@@ -125,18 +125,18 @@ struct PromptSearchPanel: View {
                                     case 36: // Enter key
 
                                         if !appState.filteredPrompts.isEmpty {
-                                            setFocusedPrompt(index)
+                                            setSelectedPrompt(index)
                                         }
 
                                     case 53: // Escape key code
-                                        setFocusedPrompt()
+                                        setSelectedPrompt()
 
                                     default:
                                         break
                                     }
                                 }
                             }
-#endif
+                        #endif
                     }
                 }
             }
@@ -144,23 +144,23 @@ struct PromptSearchPanel: View {
             .transition(.move(edge: .bottom))
             .cornerRadius(tl: 15, tr: 15)
             .onAppear {
-#if os(iOS)
-                NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
-                    withAnimation {
-                        appState.filteredPrompts.removeAll()
+                #if os(iOS)
+                    NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
+                        withAnimation {
+                            appState.filteredPrompts.removeAll()
+                        }
                     }
-                }
-#endif
+                #endif
             }
         }
     }
 
-    func setFocusedPrompt(_ index: Int? = nil) {
+    func setSelectedPrompt(_ index: Int? = nil) {
         withAnimation {
             if let index = index {
-                appState.focusedPrompt = appState.filteredPrompts[index]
+                appState.selectedPrompt = appState.filteredPrompts[index]
             } else {
-                appState.focusedPrompt = nil
+                appState.selectedPrompt = nil
             }
             appState.filteredPrompts.removeAll()
             appState.typingMessage = ""

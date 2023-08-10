@@ -5,14 +5,13 @@
 //  Created by Walter on 2023/8/1.
 //
 
-import ExyteGrid
 import SwiftUI
 
 struct PromptsGrid: View {
     @EnvironmentObject var appState: AppState
 
     var body: some View {
-        Grid(tracks: 3) {
+        Grid {
             ForEach(appState.prompts) { prompt in
                 HStack {
                     Text(prompt.name ?? "")

@@ -49,7 +49,7 @@ struct MessageEditorTextEditor: View {
                         return
                     }
                     if !appState.typingMessage.isEmpty, !appState.typingMessage.hasPrefix("/") {
-                        appState.startGenerateing(appState.focusedPrompt)
+                        appState.startGenerateing(appState.selectedPrompt)
                     }
                 }
             #endif

@@ -23,7 +23,7 @@ public final class AppState: ObservableObject {
     @Published var typingMessage = ""
     @Published var respondingMessage: Message?
     @Published var respondError: String?
-    @Published var focusedPrompt: Prompt?
+    @Published var selectedPrompt: Prompt?
     @Published var popupViewName: String?
 
     init() {
@@ -82,10 +82,10 @@ public final class AppState: ObservableObject {
 
         Task {
             await MainActor.run {
-                respondingMessage = store.newMessage(role: "assistant", conversation: conversation!)
+                isResponding = true
                 typingMessage = ""
                 respondError = ""
-                isResponding = true
+                respondingMessage = store.newMessage(role: "assistant", conversation: conversation!)
                 messages.append(respondingMessage!)
             }
         }
@@ -128,7 +128,7 @@ public final class AppState: ObservableObject {
         if let promptContent = messages.last?.prompt?.content, !promptContent.isEmpty {
             let systemMessage = Chat(role: .system, content: promptContent)
             let userMessage = Chat(role: .user, content: lastMessage?.content)
-            if focusedPrompt != nil {
+            if selectedPrompt != nil {
                 contextMessages.insert(systemMessage, at: 0)
             } else {
                 contextMessages = [systemMessage, userMessage]
@@ -162,8 +162,7 @@ public final class AppState: ObservableObject {
     }
 
     func startGenerateing(_ prompt: Prompt? = nil) {
-        guard !isResponding else { return }
-        guard !typingMessage.isEmpty else { return }
+        guard !isResponding && !typingMessage.isEmpty else { return }
         Task {
             await fetchChatResult(typingMessage, prompt)
         }
@@ -178,7 +177,7 @@ public final class AppState: ObservableObject {
     }
 
     func togglePromptMode(_ prompt: Prompt? = nil) {
-        focusedPrompt = prompt
+        selectedPrompt = prompt
         if prompt != nil {
             createNewConversation()
         }

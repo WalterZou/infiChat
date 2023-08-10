@@ -66,10 +66,10 @@ struct MessageEditor: View {
 
             // 快捷 SystemPrompt
             HStack {
-                if let focusedPrompt = appState.focusedPrompt {
+                if let selectedPrompt = appState.selectedPrompt {
                     HStack(spacing: 1) {
                         Image(systemName: "sparkles")
-                        Text(focusedPrompt.name ?? "")
+                        Text(selectedPrompt.name ?? "")
                     }
                     .font(.system(size: 12))
                     .padding(.horizontal, 10)
@@ -132,7 +132,7 @@ struct MessageEditor: View {
                     if appState.isResponding {
                         appState.stopGenerating()
                     } else {
-                        appState.startGenerateing(appState.focusedPrompt)
+                        appState.startGenerateing(appState.selectedPrompt)
                     }
                     impactFeedback()
                 }, label: {
@@ -146,7 +146,7 @@ struct MessageEditor: View {
             }
             .padding(.vertical, 10)
             .overlay {
-                if appState.focusedPrompt != nil {
+                if appState.selectedPrompt != nil {
                     Text("Focus Mode")
                         .font(.system(size: 12))
                         .italic()
@@ -171,7 +171,7 @@ struct MessageEditor: View {
                         let isReturnKeyFromCandidateWindow = nsevent.charactersIgnoringModifiers == "\r" && isCandidateWindow
 
                         if !isReturnKeyFromCandidateWindow {
-                            appState.startGenerateing(appState.focusedPrompt)
+                            appState.startGenerateing(appState.selectedPrompt)
                             return nil
                         }
                     }

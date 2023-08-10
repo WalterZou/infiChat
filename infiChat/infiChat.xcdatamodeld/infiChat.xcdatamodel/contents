@@ -29,6 +29,7 @@
     <entity name="Prompt" representedClassName="Prompt" syncable="YES" codeGenerationType="class">
         <attribute name="content" attributeType="String" defaultValueString=""/>
         <attribute name="desc" optional="YES" attributeType="String"/>
+        <attribute name="icon" attributeType="String" defaultValueString="✨"/>
         <attribute name="id" attributeType="UUID" defaultValueString="6372A9C4-7A0B-48E4-9A2A-3D2BFB810822" usesScalarValueType="NO"/>
         <attribute name="name" attributeType="String" defaultValueString=""/>
         <relationship name="message" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Message" inverseName="prompt" inverseEntity="Message"/>

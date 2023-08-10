@@ -1,15 +1,6 @@
 {
   "pins" : [
     {
-      "identity" : "grid",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/exyte/Grid",
-      "state" : {
-        "revision" : "65329599b1bbedbfd06eb5a432bab58403c27a8e",
-        "version" : "1.5.0"
-      }
-    },
-    {
       "identity" : "highlightr",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/raspu/Highlightr.git",
@@ -34,6 +25,15 @@
       "state" : {
         "revision" : "a0c5f07d930d203dc21d5792df4d789c01fcb47a",
         "version" : "1.4.0"
+      }
+    },
+    {
+      "identity" : "mcemojipicker",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/izyumkin/MCEmojiPicker",
+      "state" : {
+        "revision" : "d77f5c693cc1aa7c57c5bfb15ca01a76b84f1cc7",
+        "version" : "1.2.1"
       }
     },
     {

@@ -45,7 +45,7 @@ struct MessageEditorSubmitButton: View {
                 appState.stopGenerating()
             } else {
                 isResponding = true
-                appState.startGenerateing(appState.focusedPrompt)
+                appState.startGenerateing(appState.selectedPrompt)
             }
         }
         impactFeedback()
