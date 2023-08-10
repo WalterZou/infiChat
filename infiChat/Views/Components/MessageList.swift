@@ -10,57 +10,53 @@ import SwiftUI
 struct MessageList: View {
     @EnvironmentObject var appState: AppState
     @State private var contentHeight: CGFloat = 0
+    @State private var scrollViewHeight: CGFloat = 0
     @State private var previousContentHeight: CGFloat = 0
     @State private var keyboardHeight: CGFloat = 0
+
+    private var spacerHeight: CGFloat {
+        withAnimation {
+            max(0, scrollViewHeight - contentHeight)
+        }
+    }
+
     var body: some View {
         if !appState.messages.isEmpty {
             ScrollViewReader { scroll in
                 ScrollView {
+                    Rectangle().frame(height: spacerHeight).opacity(0)
                     VStack(spacing: 0) {
                         ForEach(appState.messages, id: \.id) { message in
                             MessageItem(message: message)
+                                .padding(.bottom, message.id == appState.messages.last?.id && appState.focusedPrompt != nil ? 55 : 15)
                                 .id(message.id)
-                                .padding(.bottom, 15)
                         }
                     }
                     .readSize { size in
                         contentHeight = size.height
                     }
-                    .padding(.bottom, 100)
+                    .onChange(of: contentHeight) { newHeight in
+                        guard appState.isResponding else { return }
+                        if newHeight - previousContentHeight > 10 {
+                            scrollToBottom(scroll)
+                            previousContentHeight = newHeight
+                        }
+                    }
                 }
-#if os(iOS)
+                .readSize { size in
+                    scrollViewHeight = size.height
+                }
+
+                .onChange(of: scrollViewHeight) { _ in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        scrollToBottom(scroll)
+                    }
+                }
+                #if os(iOS)
                 .scrollDismissesKeyboard(.interactively)
-#endif
+                #endif
                 .onAppear {
-                    DispatchQueue.main.async {
-                        withAnimation {
-                            scroll.scrollTo(appState.messages.last?.id, anchor: .bottom)
-                        }
-                    }
-#if os(iOS)
-                    NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { notification in
-                        if let keyboardFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect {
-                            withAnimation(.smooth) {
-                                keyboardHeight = keyboardFrame.height
-                                scroll.scrollTo(appState.messages.last?.id, anchor: .bottom)
-                            }
-                        }
-                    }
-                    NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
-                        withAnimation {
-                            keyboardHeight = 0
-                        }
-                    }
-#endif
-                }
-                .onChange(of: contentHeight) { newHeight in
-                    guard appState.isResponding else { return }
-                    if newHeight - previousContentHeight > 10 {
-                        withAnimation(.spring) {
-                            scroll.scrollTo(appState.messages.last?.id, anchor: .bottom)
-                        }
-                        previousContentHeight = newHeight
-                    }
+                    scrollToBottom(scroll)
                 }
             }
 
@@ -78,6 +74,14 @@ struct MessageList: View {
                     endPoint: .topTrailing
                 )
             )
+        }
+    }
+
+    func scrollToBottom(_ scroll: ScrollViewProxy) {
+        DispatchQueue.main.async {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                scroll.scrollTo(appState.messages.last?.id, anchor: .bottom)
+            }
         }
     }
 }
