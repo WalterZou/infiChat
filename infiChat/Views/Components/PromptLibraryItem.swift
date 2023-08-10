@@ -44,7 +44,7 @@ struct PromptLibraryItem: View {
     }
 
     func importPrompt() {
-        let newPrompt = appState.store.newPrompt(name: prompt.name, content: prompt.content)
+        let newPrompt = appState.store.newPrompt(name: prompt.name, content: prompt.content, icon: prompt.icon)
         appState.prompts.insert(newPrompt, at: 0)
         imported = true
     }

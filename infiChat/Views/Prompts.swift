@@ -110,10 +110,6 @@ struct Prompts: View {
         selectedPrompt = prompt
         sheetTitle = (selectedPrompt != nil) ? "Edit Prompt" : "New Prompt"
         isShowingSheet = true
-        #if os(macOS)
-            let window = NSWindowController(window: NSWindow())
-            window.contentViewController = NSHostingController(rootView: PromptEditView(selectedPrompt: $selectedPrompt))
-        #endif
     }
 
     func deletePromptByOffsets(_ offsets: IndexSet) {

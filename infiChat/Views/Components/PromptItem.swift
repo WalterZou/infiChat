@@ -11,6 +11,7 @@ struct PromptItem: View {
     @State var prompt: Prompt
     var body: some View {
         HStack {
+            Text(prompt.icon ?? "✨").frame(width: 40, height: 40).font(.system(size: 32))
             VStack(alignment: .leading) {
                 HStack {
                     Text(prompt.name ?? "")
@@ -19,22 +20,24 @@ struct PromptItem: View {
                 HStack {
                     Rectangle()
                         .frame(width: 4)
-                        .foregroundColor(.textSubdued.opacity(0.2))
+                        .foregroundColor(.borderSubdued)
+                        .frame(height: 32)
                     Text(prompt.content!)
                         .lineLimit(2)
                 }
                 .font(.system(size: 14))
-                .foregroundColor(.textSubdued)
+                .foregroundStyle(.textSubdued)
             }
             .padding(.vertical, 10)
             Image(systemName: "line.3.horizontal")
-                .foregroundColor(.textSubdued.opacity(0.3))
+                .foregroundColor(.borderSubdued)
                 .padding(.leading, 10)
         }
+        .contentShape(Rectangle())
         #if os(macOS)
-        .padding(10)
-        .background(.backgroundNeutral)
-        .cornerRadius(5)
+            .padding(10)
+            .background(.backgroundNeutral)
+            .cornerRadius(5)
         #endif
     }
 }
