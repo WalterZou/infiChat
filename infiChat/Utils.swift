@@ -11,14 +11,12 @@
 #endif
 
 // iOS下调用手机震动反馈
-
+var lastImpactTime: Date?
 func impactFeedback() {
     #if os(iOS)
-        var lastImpactTime: Date?
         let generator = UIImpactFeedbackGenerator(style: .soft)
-
         let now = Date()
-        if let lastTime = lastImpactTime, now.timeIntervalSince(lastTime) < 0.01 {
+        if let lastTime = lastImpactTime, now.timeIntervalSince(lastTime) < 0.05 {
             return
         }
 
@@ -56,5 +54,14 @@ func setPasteboardString(_ string: String) {
     #elseif os(macOS)
         pasteBoard().clearContents()
         pasteBoard().setString(string, forType: .string)
+    #endif
+}
+
+// 获取屏幕高度
+func getScreenHeight() -> CGFloat {
+    #if os(iOS)
+        return UIScreen.main.bounds.height
+    #elseif os(macOS)
+        return NSScreen.main?.frame.height ?? 0
     #endif
 }
