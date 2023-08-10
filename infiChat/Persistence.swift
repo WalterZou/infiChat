@@ -153,12 +153,13 @@ struct PersistenceController {
     }
 
 //
-    func newPrompt(name: String, content: String) -> Prompt {
+    func newPrompt(name: String, content: String, icon: String) -> Prompt {
         let viewContext = container.viewContext
         let newPrompt = Prompt(context: viewContext)
         newPrompt.id = UUID()
         newPrompt.name = name
         newPrompt.content = content
+        newPrompt.icon = icon
         contextSave()
         return newPrompt
     }
