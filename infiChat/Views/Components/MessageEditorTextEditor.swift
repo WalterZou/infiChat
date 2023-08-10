@@ -61,18 +61,20 @@ struct MessageEditorTextEditor: View {
     }
 
     private func searchPrompts(_ query: String) {
-        if !query.hasPrefix("/") {
-            appState.filteredPrompts = []
-        } else {
-            let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-
-            if trimmedValue.isEmpty {
-                appState.filteredPrompts = Array(appState.prompts)
-                print("trimmedValue", appState.filteredPrompts)
+        withAnimation {
+            if !query.hasPrefix("/") {
+                appState.filteredPrompts = []
             } else {
-                appState.filteredPrompts = appState.prompts.lazy.filter { prompt in
-                    (prompt.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (prompt.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)
-                }.map { $0 }
+                let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+
+                if trimmedValue.isEmpty {
+                    appState.filteredPrompts = Array(appState.prompts)
+                    print("trimmedValue", appState.filteredPrompts)
+                } else {
+                    appState.filteredPrompts = appState.prompts.lazy.filter { prompt in
+                        (prompt.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (prompt.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)
+                    }.map { $0 }
+                }
             }
         }
     }

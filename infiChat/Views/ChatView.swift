@@ -14,24 +14,25 @@ struct ChatView: View {
         NavigationStack {
             ZStack(alignment: .bottom) {
                 MessageList()
-                MessageEditorX()
-            }
 
-            #if os(macOS)
-            .popup(isPresented: Binding<Bool>(get: { appState.popupViewName != nil }, set: { _ in appState.popupViewName = nil })) {
-                switch appState.popupViewName {
-                case "Prompts":
-                    Prompts().padding(.top, 40)
-                case "ChatHistory":
-                    ChatHistory().padding(.top, 40)
-                case "Settings":
-                    Settings().padding(.top, 40)
-                default:
-                    EmptyView()
-                }
-            } customize: {
-                $0.type(.floater())
+                PromptSearchPanel()
             }
+            MessageEditorX()
+            #if os(macOS)
+                .popup(isPresented: Binding<Bool>(get: { appState.popupViewName != nil }, set: { _ in appState.popupViewName = nil })) {
+                    switch appState.popupViewName {
+                    case "Prompts":
+                        Prompts().padding(.top, 40)
+                    case "ChatHistory":
+                        ChatHistory().padding(.top, 40)
+                    case "Settings":
+                        Settings().padding(.top, 40)
+                    default:
+                        EmptyView()
+                    }
+                } customize: {
+                    $0.type(.floater())
+                }
             #endif
         }
     }

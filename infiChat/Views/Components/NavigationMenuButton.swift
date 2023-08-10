@@ -43,7 +43,7 @@ struct NavigationMenuButton: View {
             }
 
         } label: {
-            Image(systemName: "sparkles.rectangle.stack")
+            Image(systemName: "ellipsis")
                 .frame(width: 30, height: 30)
                 .font(.system(size: 20))
                 .foregroundColor(.textSubdued)

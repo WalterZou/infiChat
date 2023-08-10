@@ -29,9 +29,6 @@ struct MessageEditorX: View {
                     .frame(minHeight: 44)
                 }
             }
-            if showPromptsPanel() {
-                PromptSearchPanel()
-            }
 
 #if os(macOS)
             MessageEditorToolbar().background(.backgroundPrimary)
@@ -51,18 +48,8 @@ struct MessageEditorX: View {
 
 #if os(macOS)
         .padding(.bottom, 10)
-#endif
-
-#if os(macOS)
-
         .cornerRadius(tl: 15, tr: 15)
 #endif
-    }
-
-    private func showPromptsPanel() -> Bool {
-        return withAnimation(.spring) {
-            !appState.filteredPrompts.isEmpty || appState.focusedPrompt != nil
-        }
     }
 }
 

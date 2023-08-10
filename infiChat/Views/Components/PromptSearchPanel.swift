@@ -10,128 +10,162 @@ import SwiftUI
 struct PromptSearchPanel: View {
     @EnvironmentObject var appState: AppState
     @State var preSelectedPromptIndex: Int = 0
+    private var showPromptPanel: Bool {
+        withAnimation(.spring) {
+            !appState.filteredPrompts.isEmpty || appState.focusedPrompt != nil
+        }
+    }
+
+    private var showPromptList: Bool {
+        withAnimation {
+            !appState.filteredPrompts.isEmpty
+        }
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Image(systemName: "sparkles")
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [.blue, Color(.accent), .pink],
-                            startPoint: .bottomLeading,
-                            endPoint: .topTrailing
+        if showPromptPanel {
+            VStack(spacing: 0) {
+                HStack {
+                    Image(systemName: "sparkles")
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [.blue, Color(.accent), .pink],
+                                startPoint: .bottomLeading,
+                                endPoint: .topTrailing
+                            )
                         )
-                    )
-                Text("Prompt").frame(height: 30)
-                Spacer()
-                if let focusedPrompt = appState.focusedPrompt {
-                    HStack(spacing: 1) {
-                        Image(systemName: "sparkles")
-                        Text(focusedPrompt.name ?? "")
+                    Text("Prompt")
+                    Spacer()
+                    if let focusedPrompt = appState.focusedPrompt {
+                        HStack(spacing: 1) {
+                            Image(systemName: "sparkles")
+                            Text(focusedPrompt.name ?? "")
+                        }
+                        .font(.system(size: 12))
+                        .padding(.horizontal, 10)
+                        .frame(height: 30, alignment: .leading)
+                        .foregroundStyle(.white)
+                        .background(.accent)
+                        .cornerRadius(15)
+                        .onTapGesture {
+                            appState.togglePromptMode()
+                        }
+                    } else {
+                        Text("Select one as system message").foregroundStyle(.textSubdued).font(.system(size: 12))
                     }
-                    .font(.system(size: 12))
-                    .padding(.horizontal, 10)
-                    .frame(height: 30, alignment: .leading)
-                    .foregroundColor(.white)
-                    .background(.accent)
-                    .cornerRadius(15)
-                    .onTapGesture {
-                        appState.togglePromptMode()
+                }
+                .font(.system(size: 12))
+                .padding(.horizontal, 15)
+                .frame(height: 40)
+                .background(appState.filteredPrompts.isEmpty && appState.focusedPrompt != nil ? .backgroundPrimary : .clear)
+                Divider().frame(height: 0.5, alignment: .top).background(.borderSubdued)
+
+                if showPromptList {
+                    ScrollViewReader { scroll in
+                        ScrollView(.vertical) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                ForEach(appState.filteredPrompts.indices, id: \.self) { index in
+                                    Button(action: {
+                                        setFocusedPrompt(index)
+                                    }) {
+                                        HStack(alignment: .center) {
+                                            Text(appState.filteredPrompts[index].name ?? "")
+                                            Spacer()
+                                            Text(appState.filteredPrompts[index].icon ?? "✨")
+                                        }
+                                        .frame(height: 40)
+                                        .font(.system(size: 14))
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.borderless)
+                                    .padding(.horizontal, 20)
+                                    .foregroundStyle(.textBase)
+#if os(macOS)
+                                        .buttonStyle(.plain)
+                                        .background(index == preSelectedPromptIndex ? .accent.opacity(0.2) : .clear)
+                                        .id(appState.filteredPrompts[index].id)
+#endif
+#if os(iOS)
+                                    Divider().frame(height: 0.5, alignment: .top).background(.borderSubdued).padding(.leading, 15)
+#endif
+                                }
+                            }
+                            .padding(.bottom, 10)
+                        }
+                        .frame(height: min(170, CGFloat(appState.filteredPrompts.count * 40 + 10)))
+                        .scrollContentBackground(.hidden)
+                        .scrollIndicators(.never)
+#if os(macOS)
+                            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUpdateNotification)) { _ in
+                                guard
+                                    let event = NSApp.currentEvent,
+                                    event.type == .keyDown
+                                else {
+                                    return
+                                }
+                                withAnimation {
+                                    let index = preSelectedPromptIndex
+                                    switch event.keyCode {
+                                    case 125: // Down arrow key
+                                        if index < appState.filteredPrompts.count - 1 {
+                                            preSelectedPromptIndex = index + 1
+                                        } else {
+                                            preSelectedPromptIndex = 0
+                                        }
+                                        scroll.scrollTo(appState.filteredPrompts[index].id, anchor: .bottom)
+
+                                    case 126: // Up arrow key
+                                        if index > 0 {
+                                            preSelectedPromptIndex = index - 1
+                                        } else {
+                                            preSelectedPromptIndex = appState.filteredPrompts.count - 1
+                                        }
+                                        scroll.scrollTo(appState.filteredPrompts[index].id, anchor: .bottom)
+
+                                    case 36: // Enter key
+
+                                        if !appState.filteredPrompts.isEmpty {
+                                            setFocusedPrompt(index)
+                                        }
+
+                                    case 53: // Escape key code
+                                        setFocusedPrompt()
+
+                                    default:
+                                        break
+                                    }
+                                }
+                            }
+#endif
                     }
                 }
             }
-            .font(.system(size: 12))
-            .padding(.horizontal, 15)
-            .padding(.vertical, 5)
-            .background(appState.filteredPrompts.isEmpty && appState.focusedPrompt != nil ? .backgroundPrimary : .clear)
-            Divider().frame(height: 0.5, alignment: .top).background(.borderSubdued)
-
-            if !appState.filteredPrompts.isEmpty {
-                ScrollViewReader { scroll in
-                    ScrollView(.vertical) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(appState.filteredPrompts.indices, id: \.self) { index in
-                                Button(action: {
-                                    appState.focusedPrompt = appState.filteredPrompts[index]
-                                    appState.typingMessage = ""
-                                }) {
-                                    HStack(alignment: .center) {
-                                        Text(appState.filteredPrompts[index].name ?? "")
-                                        Spacer()
-                                    }
-                                    .frame(height: 40)
-                                    .font(.system(size: 14))
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                                .padding(.leading, 20)
-                                #if os(macOS)
-                                    .background(index == preSelectedPromptIndex ? .accent.opacity(0.2) : .clear)
-                                    .id(appState.filteredPrompts[index].id)
-                                #endif
-//                                #if os(iOS)
-//                                    Divider().frame(height: 0.5, alignment: .top).padding(.leading, 15).background(.borderSubdued)
-//                                #endif
-                            }
-                        }
-                        .padding(.vertical, 10)
+            .background(.ultraThinMaterial)
+            .transition(.move(edge: .bottom))
+            .cornerRadius(tl: 15, tr: 15)
+            .onAppear {
+#if os(iOS)
+                NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
+                    withAnimation {
+                        appState.filteredPrompts.removeAll()
                     }
-                    .frame(height: min(180, CGFloat(appState.filteredPrompts.count * 40 + 20)))
-                    .scrollContentBackground(.hidden)
-                    .scrollIndicators(.never)
-                    #if os(macOS)
-                        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUpdateNotification)) { _ in
-                            guard
-                                let event = NSApp.currentEvent,
-                                event.type == .keyDown
-                            else {
-                                return
-                            }
-                            withAnimation {
-                                let index = preSelectedPromptIndex
-                                switch event.keyCode {
-                                case 125: // Down arrow key
-                                    if index < appState.filteredPrompts.count - 1 {
-                                        preSelectedPromptIndex = index + 1
-                                    } else {
-                                        preSelectedPromptIndex = 0
-                                    }
-                                    scroll.scrollTo(appState.filteredPrompts[index].id, anchor: .bottom)
-
-                                case 126: // Up arrow key
-                                    if index > 0 {
-                                        preSelectedPromptIndex = index - 1
-                                    } else {
-                                        preSelectedPromptIndex = appState.filteredPrompts.count - 1
-                                    }
-                                    scroll.scrollTo(appState.filteredPrompts[index].id, anchor: .bottom)
-
-                                case 36: // Enter key
-
-                                    if !appState.filteredPrompts.isEmpty {
-                                        appState.focusedPrompt = appState.filteredPrompts[index]
-                                        appState.filteredPrompts.removeAll()
-                                        appState.typingMessage = ""
-                                        preSelectedPromptIndex = 0
-                                    }
-
-                                case 53: // Escape key code
-                                    appState.focusedPrompt = nil
-                                    appState.typingMessage = ""
-                                    preSelectedPromptIndex = 0
-
-                                default:
-                                    break
-                                }
-                            }
-                        }
-                    #endif
                 }
+#endif
             }
         }
-        .background(.ultraThinMaterial)
-        .transition(AnyTransition.opacity.combined(with: .offset(x: 0, y: -10)))
-        .cornerRadius(tl: 15, tr: 15)
+    }
+
+    func setFocusedPrompt(_ index: Int? = nil) {
+        withAnimation {
+            if let index = index {
+                appState.focusedPrompt = appState.filteredPrompts[index]
+            } else {
+                appState.focusedPrompt = nil
+            }
+            appState.filteredPrompts.removeAll()
+            appState.typingMessage = ""
+            preSelectedPromptIndex = 0
+        }
     }
 }
 
