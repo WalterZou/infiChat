@@ -42,10 +42,11 @@ struct ConversationItem: View {
                 .foregroundColor(.textBase)
                 .cornerRadius(25)
         }
+        .contentShape(Rectangle())
         #if os(macOS)
-        .padding(10)
-        .background(.backgroundNeutral)
-        .cornerRadius(5)
+            .padding(10)
+            .background(.backgroundNeutral)
+            .cornerRadius(5)
         #endif
     }
 }
