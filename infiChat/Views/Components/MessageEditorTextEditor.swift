@@ -9,7 +9,7 @@ import SwiftUI
 
 struct MessageEditorTextEditor: View {
     @EnvironmentObject var appState: AppState
-    @FocusState var isFocused: Bool
+
     var body: some View {
         ZStack(alignment: .trailing) {
             TextEditor(text: $appState.typingMessage)
@@ -17,28 +17,31 @@ struct MessageEditorTextEditor: View {
                 .scrollIndicators(.never)
                 .scrollContentBackground(.hidden)
                 .autocorrectionDisabled()
-                .focused($isFocused)
             #if os(macOS)
                 .font(.system(size: 14))
-                .padding(15)
+                .padding(10)
                 .frame(minHeight: 64, maxHeight: 400)
                 .background(RoundedRectangle(cornerRadius: 10).stroke(.borderBase, lineWidth: 0.5))
-//                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUpdateNotification)) { _ in
-//                    guard
-//                        let event = NSApp.currentEvent,
-//                        event.type == .keyDown,
-//                        event.keyCode == 36,
-//                        event.modifierFlags.isEmpty
-//                    else {
-//                        return
-//                    }
-//
-//                    if !appState.typingMessage.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty, appState.filteredPrompts.isEmpty {
-//                        appState.startGenerating(appState.selectedPrompt)
-//                    }
-//                }
+                .onAppear {
+                    #if os(macOS)
+//                    TODO: 修复中文输入法Enter确认候选词导致的误提交
+                        NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
+                            let isReturnKey = nsevent.keyCode == 36
+                            let hasOnlyReturnKey = nsevent.modifierFlags.intersection([.shift]).isEmpty && isReturnKey
+                            let isTypingMessageNotEmpty = !appState.typingMessage.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty
+                            let isFilteredPromptsEmpty = appState.filteredPrompts.isEmpty
+
+                            if hasOnlyReturnKey, isTypingMessageNotEmpty, isFilteredPromptsEmpty {
+                                appState.startGenerating(self.appState.selectedPrompt)
+                                return nil
+                            }
+                            return nsevent
+                        }
+
+                    #endif
+                }
             #else
-                    .padding(.horizontal, 15)
+                .padding(.horizontal, 15)
                     .overlay {
                         if appState.typingMessage.isEmpty {
                             HStack {

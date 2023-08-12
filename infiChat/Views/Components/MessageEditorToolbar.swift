@@ -48,7 +48,7 @@ struct MessageEditorToolbar: View {
         }
         .font(.system(size: 16))
         .foregroundColor(.textSubdued)
-        .padding(EdgeInsets(top: 10, leading: 20, bottom: 5, trailing: 20))
+        .padding(EdgeInsets(top: 5, leading: 15, bottom: 5, trailing: 15))
     }
 }
 
