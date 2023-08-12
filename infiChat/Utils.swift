@@ -65,3 +65,8 @@ func getScreenHeight() -> CGFloat {
         return NSScreen.main?.frame.height ?? 0
     #endif
 }
+
+enum PromptMode {
+    case contextless
+    case contextual
+}
