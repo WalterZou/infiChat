@@ -23,14 +23,14 @@ struct PromptsGrid: View {
                 .onTapGesture {
                     if appState.typingMessage.isEmpty {
                     } else {
-                        appState.startGenerateing(prompt)
+                        appState.startGenerating(prompt)
                     }
                     impactFeedback()
                 }
                 .simultaneousGesture(
                     TapGesture(count: 2)
                         .onEnded {
-                            appState.togglePromptMode(prompt)
+                            appState.togglePromptMode()
                         }
                 )
             }

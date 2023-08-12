@@ -103,14 +103,15 @@ struct MessageEditor: View {
                                         .stroke(.borderSubdued, lineWidth: 1)
                                 )
                                 .onTapGesture(count: 2) {
-                                    appState.togglePromptMode(prompt)
+                                    appState.selectedPrompt = prompt
+                                    appState.togglePromptMode()
                                     impactFeedback()
                                 }
                                 .onTapGesture {
                                     if appState.typingMessage.isEmpty {
                                         showPromptShortcutTip.toggle()
                                     } else {
-                                        appState.startGenerateing(prompt)
+                                        appState.startGenerating(prompt)
                                     }
                                     impactFeedback()
                                 }
@@ -132,7 +133,7 @@ struct MessageEditor: View {
                     if appState.isResponding {
                         appState.stopGenerating()
                     } else {
-                        appState.startGenerateing(appState.selectedPrompt)
+                        appState.startGenerating(appState.selectedPrompt)
                     }
                     impactFeedback()
                 }, label: {
@@ -171,7 +172,7 @@ struct MessageEditor: View {
                         let isReturnKeyFromCandidateWindow = nsevent.charactersIgnoringModifiers == "\r" && isCandidateWindow
 
                         if !isReturnKeyFromCandidateWindow {
-                            appState.startGenerateing(appState.selectedPrompt)
+                            appState.startGenerating(self.appState.selectedPrompt)
                             return nil
                         }
                     }
