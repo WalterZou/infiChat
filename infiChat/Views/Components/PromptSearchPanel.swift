@@ -57,17 +57,17 @@ struct PromptSearchPanel: View {
 
                             } else {
                                 HStack {
-#if os(macOS)
-                                    Text("Enter").background(.accent.opacity(0.2))
-#else
-                                    Text("Tap").background(.accent.opacity(0.2))
-#endif
+                                    #if os(macOS)
+                                        Text("Enter").background(.accent.opacity(0.2))
+                                    #else
+                                        Text("Tap").background(.accent.opacity(0.2))
+                                    #endif
                                     Text(":Contextless Mode.")
-#if os(macOS)
-                                    Text("Tab").background(.accent.opacity(0.2))
-#else
-                                    Text("DoubbleTab").background(.accent.opacity(0.2))
-#endif
+                                    #if os(macOS)
+                                        Text("Tab").background(.accent.opacity(0.2))
+                                    #else
+                                        Text("DoubbleTab").background(.accent.opacity(0.2))
+                                    #endif
                                     Text(":Contextual Mode.")
                                 }
                                 .foregroundStyle(.textSubdued)
@@ -82,7 +82,8 @@ struct PromptSearchPanel: View {
                         if showPromptList {
                             ScrollView(.vertical) {
                                 VStack(alignment: .leading, spacing: 0) {
-                                    ForEach(Array(appState.filteredPrompts.enumerated()), id: \.element.id) { index, prompt in
+                                    ForEach(0 ..< appState.filteredPrompts.count, id: \.self) { index in
+                                        let prompt = appState.filteredPrompts[index]
                                         HStack(alignment: .center) {
                                             Text(prompt.icon ?? "✨")
                                             Text(prompt.name ?? "")
@@ -100,19 +101,22 @@ struct PromptSearchPanel: View {
                                         .onTapGesture {
                                             appState.setSelectedPrompt(prompt)
                                         }
-#if os(macOS)
+                                        #if os(macOS)
                                         .buttonStyle(.plain)
                                         .background(index == preSelectedPromptIndex ? .accent.opacity(0.2) : .clear)
                                         .id(prompt.id)
-#endif
-#if os(iOS)
-                                        Divider().frame(height: 0.5, alignment: .top).background(.borderSubdued.opacity(0.5)).padding(.leading, 15)
-#endif
+                                        .onAppear {
+                                            let index = preSelectedPromptIndex < appState.filteredPrompts.count ? preSelectedPromptIndex : 0
+                                            scroll.scrollTo(appState.filteredPrompts[index].id, anchor: .bottom)
+                                        }
+                                        #endif
+                                        #if os(iOS)
+                                            Divider().frame(height: 0.5, alignment: .top).background(.borderSubdued.opacity(0.5)).padding(.leading, 15)
+                                        #endif
                                     }
                                 }
-                                .padding(.bottom, 10)
                             }
-                            .frame(height: min(170, CGFloat(appState.filteredPrompts.count * 40 + 10)))
+                            .frame(height: min(160, CGFloat(appState.filteredPrompts.count * 40)))
                             .scrollContentBackground(.hidden)
                             .scrollIndicators(.never)
                         }
@@ -122,17 +126,18 @@ struct PromptSearchPanel: View {
                     .cornerRadius(tl: 15, tr: 15)
 
                     .onAppear {
-#if os(iOS)
-                        NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
-                            withAnimation {
-                                appState.filteredPrompts.removeAll()
+                        #if os(iOS)
+                            NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
+                                withAnimation {
+                                    appState.filteredPrompts.removeAll()
+                                }
                             }
-                        }
-#endif
+
+                        #endif
                     }
                 }
             }
-#if os(macOS)
+            #if os(macOS)
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUpdateNotification)) { _ in
                 guard
                     let event = NSApp.currentEvent,
@@ -141,7 +146,7 @@ struct PromptSearchPanel: View {
                     return
                 }
                 withAnimation {
-                    let index = preSelectedPromptIndex
+                    let index = preSelectedPromptIndex < appState.filteredPrompts.count ? preSelectedPromptIndex : 0
                     switch event.keyCode {
                     case 125: // Down arrow key
                         if index < appState.filteredPrompts.count - 1 {
@@ -164,23 +169,10 @@ struct PromptSearchPanel: View {
 
                         if !appState.filteredPrompts.isEmpty {
                             appState.setSelectedPrompt(appState.filteredPrompts[preSelectedPromptIndex])
-
-                        } else {
-                            // TODO: 禁止 Enter 换行
-                            if !event.modifierFlags.contains(.option) {
-                                if !event.modifierFlags.contains(.shift) {
-                                    let isCandidateWindow = NSApp.currentEvent?.characters == nil
-                                    let isReturnKeyFromCandidateWindow = event.charactersIgnoringModifiers == "\r" && isCandidateWindow
-                                    if !isReturnKeyFromCandidateWindow {
-                                        appState.startGenerating(self.appState.selectedPrompt)
-                                    }
-                                }
-                            }
                         }
 
                     case 53: // Escape key code
                         appState.setSelectedPrompt()
-
                     case 48: // Tab key
                         if !appState.filteredPrompts.isEmpty {
                             appState.setSelectedPrompt(appState.filteredPrompts[preSelectedPromptIndex], mode: .contextual)
@@ -191,7 +183,7 @@ struct PromptSearchPanel: View {
                     }
                 }
             }
-#endif
+            #endif
         }
     }
 }
