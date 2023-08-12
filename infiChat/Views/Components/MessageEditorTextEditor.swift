@@ -9,6 +9,7 @@ import SwiftUI
 
 struct MessageEditorTextEditor: View {
     @EnvironmentObject var appState: AppState
+    @FocusState var isFocused: Bool
     var body: some View {
         ZStack(alignment: .trailing) {
             TextEditor(text: $appState.typingMessage)
@@ -16,43 +17,46 @@ struct MessageEditorTextEditor: View {
                 .scrollIndicators(.never)
                 .scrollContentBackground(.hidden)
                 .autocorrectionDisabled()
+                .focused($isFocused)
             #if os(macOS)
                 .font(.system(size: 14))
                 .padding(15)
+                .frame(minHeight: 64, maxHeight: 400)
+                .background(RoundedRectangle(cornerRadius: 10).stroke(.borderBase, lineWidth: 0.5))
+//                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUpdateNotification)) { _ in
+//                    guard
+//                        let event = NSApp.currentEvent,
+//                        event.type == .keyDown,
+//                        event.keyCode == 36,
+//                        event.modifierFlags.isEmpty
+//                    else {
+//                        return
+//                    }
+//
+//                    if !appState.typingMessage.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty, appState.filteredPrompts.isEmpty {
+//                        appState.startGenerating(appState.selectedPrompt)
+//                    }
+//                }
             #else
-                .padding(EdgeInsets(top: 3, leading: 15, bottom: 3, trailing: 15))
-                .overlay {
-                    if appState.typingMessage.isEmpty {
-                        HStack {
-                            Text("Message").foregroundColor(.textSubdued)
-                            Spacer()
+                    .padding(.horizontal, 15)
+                    .overlay {
+                        if appState.typingMessage.isEmpty {
+                            HStack {
+                                Text("/ or Message").foregroundColor(.textSubdued)
+                                Spacer()
+                            }
+                            .padding(.leading, 20)
+                            .frame(minHeight: 40)
+                            .font(.system(size: 14))
                         }
-                        .padding(.leading, 20)
-                        .frame(minHeight: 44)
-                        .font(.system(size: 14))
                     }
-                }
+                    .frame(minHeight: 40, maxHeight: 400)
+                    .background(RoundedRectangle(cornerRadius: 20).stroke(.borderBase, lineWidth: 0.5))
             #endif
-                .frame(minHeight: 44, maxHeight: 400)
-                .fixedSize(horizontal: false, vertical: true)
-                .background(RoundedRectangle(cornerRadius: 22).stroke(.borderBase, lineWidth: 0.5))
-                .onChange(of: appState.typingMessage) { newValue in
-                    searchPrompts(newValue)
-                }
-            #if os(macOS)
-                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUpdateNotification)) { _ in
-                    guard
-                        let event = NSApp.currentEvent,
-                        event.type == .keyDown,
-                        event.keyCode == 36
-                    else {
-                        return
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onChange(of: appState.typingMessage) { newValue in
+                        searchPrompts(newValue)
                     }
-                    if !appState.typingMessage.isEmpty, !appState.typingMessage.hasPrefix("/") {
-                        appState.startGenerateing(appState.selectedPrompt)
-                    }
-                }
-            #endif
 
             if appState.isResponding {
                 LoadingSpinner()

@@ -11,6 +11,9 @@ struct MessageEditorToolbar: View {
     @EnvironmentObject var appState: AppState
     var body: some View {
         HStack(spacing: 15) {
+            PromptSearchPanelToggleButton()
+            Spacer()
+
             Button(action: {
                 appState.createNewConversation()
             }) {
@@ -18,14 +21,15 @@ struct MessageEditorToolbar: View {
             }
             .buttonStyle(.plain)
             .help("NewChat")
-            Spacer()
+
             Button(action: {
                 appState.tooglePopupView("Prompts")
             }) {
                 Image(systemName: "sparkles")
             }
             .buttonStyle(.plain)
-            .help("Prompts")
+            .help("Manage Prompts")
+
             Button(action: {
                 appState.tooglePopupView("ChatHistory")
             }) {
@@ -33,6 +37,7 @@ struct MessageEditorToolbar: View {
             }
             .buttonStyle(.plain)
             .help("History")
+
             Button(action: {
                 appState.tooglePopupView("Settings")
             }) {

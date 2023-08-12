@@ -14,6 +14,12 @@ import AppKit
 struct MessageEditorX: View {
     @EnvironmentObject var appState: AppState
     @AppStorage("apiToken") var apiToken = UserDefaults.standard.apiToken
+    var showMenuButton: Bool {
+        withAnimation {
+            let trimmedMessage = appState.typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+            return !appState.isResponding && (trimmedMessage.isEmpty || trimmedMessage == "/")
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -31,25 +37,32 @@ struct MessageEditorX: View {
             }
 
 #if os(macOS)
-            MessageEditorToolbar().background(.backgroundPrimary)
+            MessageEditorToolbar()
 #endif
             HStack(spacing: 10) {
 #if os(iOS)
-                NavigationMenuButton()
-#endif
+                PromptSearchPanelToggleButton()
+                MessageEditorTextEditor()
+
+                if showMenuButton {
+                    NavigationMenuButton()
+                } else {
+                    MessageEditorSubmitButton()
+                }
+#else
                 MessageEditorTextEditor()
                 MessageEditorSubmitButton()
+#endif
             }
-            .padding(.horizontal, 15)
-            .padding(.vertical, 5)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
             .shadow(color: .backgroundPrimary.opacity(0.2), radius: 4, x: 0, y: -2)
-            .background(.backgroundPrimary)
         }
-
 #if os(macOS)
         .padding(.bottom, 10)
         .cornerRadius(tl: 15, tr: 15)
 #endif
+        .background(.backgroundPrimary)
     }
 }
 
