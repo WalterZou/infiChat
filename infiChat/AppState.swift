@@ -6,6 +6,7 @@
 //
 import CoreData
 import OpenAI
+import SwiftUI
 #if os(macOS)
     import AppKit
     import KeyboardShortcuts
@@ -24,6 +25,7 @@ public final class AppState: ObservableObject {
     @Published var respondingMessage: Message?
     @Published var respondError: String?
     @Published var selectedPrompt: Prompt?
+    @Published var promptMode: PromptMode = .contextless
     @Published var popupViewName: String?
 
     init() {
@@ -125,10 +127,10 @@ public final class AppState: ObservableObject {
         var contextMessages = messages.suffix(contextMessageCount).map { message in
             Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)
         }
-        if let promptContent = messages.last?.prompt?.content, !promptContent.isEmpty {
+        if let promptContent = selectedPrompt?.content, !promptContent.isEmpty {
             let systemMessage = Chat(role: .system, content: promptContent)
             let userMessage = Chat(role: .user, content: lastMessage?.content)
-            if selectedPrompt != nil {
+            if promptMode == .contextual {
                 contextMessages.insert(systemMessage, at: 0)
             } else {
                 contextMessages = [systemMessage, userMessage]
@@ -161,8 +163,12 @@ public final class AppState: ObservableObject {
         setCoversation(conversation?.id)
     }
 
-    func startGenerateing(_ prompt: Prompt? = nil) {
-        guard !isResponding && !typingMessage.isEmpty else { return }
+    func startGenerating(_ prompt: Prompt? = nil) {
+        var canSubmit: Bool {
+            let trimmedMessage = typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+            return !isResponding && !trimmedMessage.isEmpty && trimmedMessage != "/"
+        }
+        guard canSubmit else { return }
         Task {
             await fetchChatResult(typingMessage, prompt)
         }
@@ -176,10 +182,25 @@ public final class AppState: ObservableObject {
         }
     }
 
-    func togglePromptMode(_ prompt: Prompt? = nil) {
-        selectedPrompt = prompt
-        if prompt != nil {
+    func setSelectedPrompt(_ prompt: Prompt? = nil, mode: PromptMode = .contextless) {
+        withAnimation {
+            if let prompt = prompt {
+                selectedPrompt = prompt
+                promptMode = mode
+            } else {
+                selectedPrompt = nil
+            }
+            typingMessage = ""
+            filteredPrompts.removeAll()
+        }
+    }
+
+    func togglePromptMode() {
+        if promptMode == .contextless {
+            promptMode = .contextual
             createNewConversation()
+        } else {
+            promptMode = .contextless
         }
         impactFeedback()
     }
