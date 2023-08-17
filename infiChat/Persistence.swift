@@ -12,46 +12,6 @@ struct PersistenceController {
 
     static var preview: PersistenceController = {
         let result = PersistenceController(inMemory: true)
-        let viewContext = result.container.viewContext
-        let conversation = Conversation(context: viewContext)
-        conversation.id = UUID()
-        conversation.created = Date()
-//        // 添加 Message 测试数据
-        let userMessage = Message(context: viewContext)
-        userMessage.id = UUID()
-        userMessage.content = "Swift UI"
-        userMessage.role = "user"
-        userMessage.created = Date()
-        let assistantMessage = Message(context: viewContext)
-        assistantMessage.id = UUID()
-        assistantMessage.content = "SwiftUI帮助您使用Swift的强大功能，在所有Apple平台上构建出色的应用程序，而只需编写相对较少的代码。您可以使用同一套工具和API，为任何Apple设备上的所有用户带来更好的体验。"
-        assistantMessage.role = "assistant"
-        assistantMessage.created = Date()
-        // 添加 Prompts 测试数据
-
-        [
-            ["DA4BA7AB-60DA-40BA-8ABA-9B6897795409", "翻译", "请将下面内容进行翻译位中文"],
-            ["774F1D4B-2E8B-4CAE-84F4-B5396DD5D1F2", "总结", "请用中文总结下面内容"],
-            ["E0D0A7D8-88A7-464A-8B1D-EDC96DE1EE5C", "Swift", "你是一个 Swift 开发大师，请用中文回答下面关于 Swift 开发相关的问题"],
-            ["F6EE03C5-3CFB-4DDE-BAA6-034D6D53B4DE", "小红书", "请将下面的内容用小红书风格的风格改写"]
-        ].forEach { item in
-            let prompt = Prompt(context: viewContext)
-            prompt.id = UUID(uuidString: item[0])
-            prompt.content = item[2]
-            prompt.name = item[1]
-        }
-
-        conversation.addToMessages(userMessage)
-        conversation.addToMessages(assistantMessage)
-
-        do {
-            try viewContext.save()
-        } catch {
-            // Replace this implementation with code to handle the error appropriately.
-            // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-            let nsError = error as NSError
-            fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
-        }
         return result
     }()
 
@@ -153,35 +113,35 @@ struct PersistenceController {
     }
 
 //
-    func newPrompt(name: String, content: String, icon: String) -> Prompt {
+    func newCommand(name: String, content: String, icon: String) -> Command {
         let viewContext = container.viewContext
-        let newPrompt = Prompt(context: viewContext)
-        newPrompt.id = UUID()
-        newPrompt.name = name
-        newPrompt.content = content
-        newPrompt.icon = icon
+        let newCommand = Command(context: viewContext)
+        newCommand.id = UUID()
+        newCommand.name = name
+        newCommand.content = content
+        newCommand.icon = icon
         contextSave()
-        return newPrompt
+        return newCommand
     }
 
-    // 获取 Prompts 并根据用户自定义顺序排序
-    func fetchStoredPrompts() -> [Prompt] {
+    // 获取 Commands 并根据用户自定义顺序排序
+    func fetchStoredCommands() -> [Command] {
         let viewContext = container.viewContext
-        let fetchRequest: NSFetchRequest<Prompt> = Prompt.fetchRequest()
-        var results: [Prompt] = []
+        let fetchRequest: NSFetchRequest<Command> = Command.fetchRequest()
+        var results: [Command] = []
 
         do {
             results = try viewContext.fetch(fetchRequest)
         } catch {
-            print("Failed to fetch stored prompts:", error)
+            print("Failed to fetch stored commands:", error)
             return []
         }
 
-        let promptsOrder = UserDefaults.standard.promptsOrder
-        if !promptsOrder.isEmpty {
-            results.sort { prompt1, prompt2 -> Bool in
-                if let index1 = promptsOrder.firstIndex(where: { $0 == prompt1.id }),
-                   let index2 = promptsOrder.firstIndex(where: { $0 == prompt2.id })
+        let commandsOrder = UserDefaults.standard.commandsOrder
+        if !commandsOrder.isEmpty {
+            results.sort { command1, command2 -> Bool in
+                if let index1 = commandsOrder.firstIndex(where: { $0 == command1.id }),
+                   let index2 = commandsOrder.firstIndex(where: { $0 == command2.id })
                 {
                     return index1 < index2
                 } else {
@@ -192,11 +152,11 @@ struct PersistenceController {
         return results
     }
 
-    // 删除指定的Prompt
-    func deletePrompt(_ promptId: UUID) {
+    // 删除指定的Command
+    func deleteCommand(_ commandId: UUID) {
         let viewContext = container.viewContext
-        let fetchRequest: NSFetchRequest<Prompt> = Prompt.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "id = %@", promptId as CVarArg)
+        let fetchRequest: NSFetchRequest<Command> = Command.fetchRequest()
+        fetchRequest.predicate = NSPredicate(format: "id = %@", commandId as CVarArg)
 
         do {
             let results = try viewContext.fetch(fetchRequest)
@@ -205,13 +165,13 @@ struct PersistenceController {
                 contextSave()
             }
         } catch {
-            print("Failed to delete prompt:", error)
+            print("Failed to delete command:", error)
         }
     }
 
 //
     // 创建新的 Message
-    func newMessage(content: String? = "", role: String, prompt: Prompt? = nil, conversation: Conversation? = nil) -> Message {
+    func newMessage(content: String? = "", role: String, command: Command? = nil, conversation: Conversation? = nil) -> Message {
         let viewContext = container.viewContext
         let message = Message(context: viewContext)
         message.id = UUID()
@@ -219,7 +179,7 @@ struct PersistenceController {
         message.role = role
         message.created = Date()
         message.externalId = ""
-        message.prompt = prompt
+        message.command = command
         message.conversation = conversation
         contextSave()
         return message

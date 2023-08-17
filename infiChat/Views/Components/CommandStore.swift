@@ -1,14 +1,14 @@
 //
-//  PromptLibrary.swift
+//  CommandStore.swift
 //  infiChat
 //
 //  Created by Walter on 2023/8/4.
 //
 import SwiftUI
 
-struct PromptLibrary: View {
+struct CommandStore: View {
     @EnvironmentObject var appState: AppState
-    @State var prompts: [PromptInLibrary] = []
+    @State var commands: [FeaturedCommand] = []
     @State var isLoading: Bool = false
 
     var body: some View {
@@ -16,13 +16,13 @@ struct PromptLibrary: View {
             if isLoading {
                 LoadingSpinner()
             }
-            if self.prompts.count > 0 {
+            if self.commands.count > 0 {
                 List {
-                    ForEach(promptCategories, id: \.self) { category in
+                    ForEach(commandCategories, id: \.self) { category in
 
                         Section(header: Text(category)) {
-                            ForEach(prompts.filter { $0.category == category }) { prompt in
-                                PromptLibraryItem(prompt: prompt)
+                            ForEach(commands.filter { $0.category == category }) { command in
+                                FeaturedCommandItem(command: command)
                             }
                         }
                     }
@@ -33,17 +33,17 @@ struct PromptLibrary: View {
             }
         }
         .onAppear {
-            self.loadPromptLibrary()
+            self.loadCommandLibrary()
         }
     }
 
-    var promptCategories: [String] {
-        return Array(Set(prompts.map { $0.category })).sorted()
+    var commandCategories: [String] {
+        return Array(Set(commands.map { $0.category })).sorted()
     }
 
-    func loadPromptLibrary() {
+    func loadCommandLibrary() {
         isLoading = true
-        let pathString = Bundle.main.path(forResource: "PromptLibrary", ofType: "json")
+        let pathString = Bundle.main.path(forResource: "CommandLibrary", ofType: "json")
         if let path = pathString {
             let url = URL(fileURLWithPath: path)
 
@@ -53,7 +53,7 @@ struct PromptLibrary: View {
                 let decoder = JSONDecoder()
                 DispatchQueue.main.async {
                     do {
-                        self.prompts = try decoder.decode([PromptInLibrary].self, from: data)
+                        self.commands = try decoder.decode([FeaturedCommand].self, from: data)
 
                         isLoading = false
                     } catch {
@@ -69,7 +69,7 @@ struct PromptLibrary: View {
     }
 }
 
-struct PromptInLibrary: Decodable, Identifiable, Hashable {
+struct FeaturedCommand: Decodable, Identifiable, Hashable {
     var id: Int
     var icon: String
     var name: String
@@ -80,5 +80,5 @@ struct PromptInLibrary: Decodable, Identifiable, Hashable {
 }
 
 #Preview {
-    PromptLibrary().previewDevice("Macbook Pro")
+    CommandStore().previewDevice("Macbook Pro")
 }

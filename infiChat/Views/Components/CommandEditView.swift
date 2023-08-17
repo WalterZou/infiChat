@@ -1,5 +1,5 @@
 //
-//  PromptEditView.swift
+//  CommandEditView.swift
 //  infiChat
 //
 //  Created by Walter on 2023/7/11.
@@ -9,29 +9,29 @@
 #endif
 import SwiftUI
 
-struct PromptEditView: View {
+struct CommandEditView: View {
     @EnvironmentObject var appState: AppState
-    @Binding var selectedPrompt: Prompt?
-    @State private var promptName = ""
-    @State private var promptContent = ""
+    @Binding var selectedCommand: Command?
+    @State private var commandName = ""
+    @State private var commandContent = ""
     @State private var selectedEmoji = "✨"
-    @State private var sheetTitle = "Create New Prompt"
+    @State private var sheetTitle = "Create New Command"
     @State private var showEmojiPicker = false
     @Environment(\.dismiss) var dismiss
 
-    private func getSeletedPromptIndex() -> Int? {
-        return appState.prompts.firstIndex(where: { $0.id == self.selectedPrompt?.id })
+    private func getSeletedCommandIndex() -> Int? {
+        return appState.commands.firstIndex(where: { $0.id == self.selectedCommand?.id })
     }
 
-    private func savePrompt() {
-        if let seletedPromptIndex = getSeletedPromptIndex() {
-            selectedPrompt?.name = promptName
-            selectedPrompt?.content = promptContent
-            appState.prompts[seletedPromptIndex] = selectedPrompt!
+    private func saveCommand() {
+        if let seletedCommandIndex = getSeletedCommandIndex() {
+            selectedCommand?.name = commandName
+            selectedCommand?.content = commandContent
+            appState.commands[seletedCommandIndex] = selectedCommand!
             appState.store.contextSave()
         } else {
-            let newPrompt = appState.store.newPrompt(name: promptName, content: promptContent, icon: selectedEmoji)
-            appState.prompts.insert(newPrompt, at: 0)
+            let newCommand = appState.store.newCommand(name: commandName, content: commandContent, icon: selectedEmoji)
+            appState.commands.insert(newCommand, at: 0)
         }
         dismiss()
     }
@@ -67,7 +67,7 @@ struct PromptEditView: View {
                             .background(.ultraThinMaterial)
                             .cornerRadius(5)
                     #endif
-                    TextField("Name", text: $promptName)
+                    TextField("Name", text: $commandName)
 
                         .padding(.horizontal, 15)
                         .frame(height: 50)
@@ -75,8 +75,8 @@ struct PromptEditView: View {
 
                         .cornerRadius(5)
                 }
-                Text("Prompt").font(.system(size: 24)).fontWeight(/*@START_MENU_TOKEN@*/ .bold/*@END_MENU_TOKEN@*/).foregroundStyle(.textSubdued).padding(.top, 30)
-                TextEditor(text: $promptContent)
+                Text("Command").font(.system(size: 24)).fontWeight(/*@START_MENU_TOKEN@*/ .bold/*@END_MENU_TOKEN@*/).foregroundStyle(.textSubdued).padding(.top, 30)
+                TextEditor(text: $commandContent)
                     .scrollIndicators(.hidden)
                     .scrollContentBackground(.hidden)
                     .autocorrectionDisabled()
@@ -98,16 +98,16 @@ struct PromptEditView: View {
                     Text(sheetTitle)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action: savePrompt) {
+                    Button(action: saveCommand) {
                         Text("Save")
                     }
                 }
             }
             .onAppear {
-                if let selectedPrompt = selectedPrompt {
-                    promptName = selectedPrompt.name ?? ""
-                    promptContent = selectedPrompt.content ?? ""
-                    sheetTitle = "Edit Prompt"
+                if let selectedCommand = selectedCommand {
+                    commandName = selectedCommand.name ?? ""
+                    commandContent = selectedCommand.content ?? ""
+                    sheetTitle = "Edit Command"
                 }
             }
         }

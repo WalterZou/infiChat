@@ -1,5 +1,5 @@
 //
-//  PromptsView.swift
+//  CommandsView.swift
 //  infiChat
 //
 //  Created by Walter on 2023/7/11.
@@ -7,66 +7,66 @@
 
 import SwiftUI
 
-struct Prompts: View {
+struct Commands: View {
     @EnvironmentObject var appState: AppState
     @State private var isShowingSheet = false
-    @State private var selectedPrompt: Prompt? = nil
-    @State private var promptName = ""
-    @State private var promptContent = ""
-    @State private var sheetTitle = "New Prompt"
-    @State private var promptsTab = "myPrompts"
+    @State private var selectedCommand: Command? = nil
+    @State private var commandName = ""
+    @State private var commandContent = ""
+    @State private var sheetTitle = "New Command"
+    @State private var commandsTab = "myCommands"
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 #if os(macOS)
                     PopupHeader(
-                        title: "Prompts", extra: {
+                        title: "Commands", extra: {
                             Button(action: { openSheet() }) {
-                                Label("New Prompt", systemImage: "plus")
+                                Label("New Command", systemImage: "plus")
                             }.buttonStyle(.plain)
                         }
                     )
                 #endif
 
-                Picker("", selection: $promptsTab) {
-                    Text("My Prompts(\(appState.prompts.count))").tag("myPrompts")
-                    Text("Prompt Library").tag("promptLibrary")
+                Picker("", selection: $commandsTab) {
+                    Text("My Commands(\(appState.commands.count))").tag("myCommands")
+                    Text("Command Library").tag("commandLibrary")
                 }
                 .pickerStyle(.segmented)
 
-                if promptsTab == "myPrompts" {
-                    if appState.prompts.count > 0 {
+                if commandsTab == "myCommands" {
+                    if appState.commands.count > 0 {
                         List {
-                            ForEach(appState.prompts) { prompt in
+                            ForEach(appState.commands) { command in
                                 VStack {
-                                    PromptItem(prompt: prompt)
+                                    CommandItem(command: command)
                                     #if os(macOS)
                                         .contextMenu {
                                             Button {
-                                                openSheet(prompt)
+                                                openSheet(command)
                                             } label: {
                                                 Label("Edit", systemImage: "square.and.pencil")
                                             }
                                             Button {
-                                                deletePromptById(prompt.id!)
+                                                deleteCommandById(command.id!)
                                             } label: {
                                                 Label("Delete", systemImage: "trash")
                                             }
                                         }
                                     #else
                                         .onTapGesture {
-                                                openSheet(prompt)
+                                                openSheet(command)
                                             }
                                     #endif
                                 }
                             }
                             .onMove {
-                                appState.prompts.move(fromOffsets: $0, toOffset: $1)
-                                savePromptsOrder()
+                                appState.commands.move(fromOffsets: $0, toOffset: $1)
+                                saveCommandsOrder()
                             }
                             .onDelete { offsets in
-                                deletePromptByOffsets(offsets)
+                                deleteCommandByOffsets(offsets)
                             }
                         }
 
@@ -74,28 +74,28 @@ struct Prompts: View {
                         Spacer()
                         VStack(alignment: .center) {
                             Image(systemName: "sparkles").font(.system(size: 64)).padding(.bottom, 10)
-                            Text("Import from Prompt Library \n or \n Add your own prompts").multilineTextAlignment(.center)
+                            Text("Import from Command Library \n or \n Add your own commands").multilineTextAlignment(.center)
                         }.foregroundColor(.textSubdued)
                         Spacer()
                     }
                 } else {
-                    PromptLibrary()
+                    CommandStore()
                 }
             }
             .sheet(
                 isPresented: $isShowingSheet
             ) {
-                PromptEditView(selectedPrompt: $selectedPrompt)
+                CommandEditView(selectedCommand: $selectedCommand)
             }
             #if os(iOS)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action: { openSheet() }) {
-                        Label("New Prompt", systemImage: "plus")
+                        Label("New Command", systemImage: "plus")
                     }
                 }
                 ToolbarItem(placement: .navigation) {
-                    Text("Prompts").fontWeight(.bold)
+                    Text("Commands").fontWeight(.bold)
                 }
             }
             #endif
@@ -106,42 +106,42 @@ struct Prompts: View {
         #endif
     }
 
-    func openSheet(_ prompt: Prompt? = nil) {
-        selectedPrompt = prompt
-        sheetTitle = (selectedPrompt != nil) ? "Edit Prompt" : "New Prompt"
+    func openSheet(_ command: Command? = nil) {
+        selectedCommand = command
+        sheetTitle = (selectedCommand != nil) ? "Edit Command" : "New Command"
         isShowingSheet = true
     }
 
-    func deletePromptByOffsets(_ offsets: IndexSet) {
+    func deleteCommandByOffsets(_ offsets: IndexSet) {
         let indices = Array(offsets)
-        let deletedPrompts = indices.map { appState.prompts[$0] }
+        let deletedCommands = indices.map { appState.commands[$0] }
 
-        for prompt in deletedPrompts {
-            if let id = prompt.id {
-                appState.store.deletePrompt(id)
+        for command in deletedCommands {
+            if let id = command.id {
+                appState.store.deleteCommand(id)
             }
         }
 
-        appState.prompts.remove(atOffsets: offsets)
-        savePromptsOrder()
+        appState.commands.remove(atOffsets: offsets)
+        saveCommandsOrder()
     }
 
-    func deletePromptById(_ id: UUID) {
-        if let index = appState.prompts.firstIndex(where: { $0.id == id }) {
-            appState.store.deletePrompt(id)
-            appState.prompts.remove(at: index)
-            savePromptsOrder()
+    func deleteCommandById(_ id: UUID) {
+        if let index = appState.commands.firstIndex(where: { $0.id == id }) {
+            appState.store.deleteCommand(id)
+            appState.commands.remove(at: index)
+            saveCommandsOrder()
         }
     }
 
-    func savePromptsOrder() {
-        let promptsOrder = appState.prompts.compactMap { $0.id }
-        UserDefaults.standard.promptsOrder = promptsOrder
+    func saveCommandsOrder() {
+        let commandsOrder = appState.commands.compactMap { $0.id }
+        UserDefaults.standard.commandsOrder = commandsOrder
     }
 }
 
-struct PromptsView_Previews: PreviewProvider {
+struct CommandsView_Previews: PreviewProvider {
     static var previews: some View {
-        Prompts().environmentObject(AppState())
+        Commands().environmentObject(AppState())
     }
 }

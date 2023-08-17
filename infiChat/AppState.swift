@@ -18,19 +18,19 @@ public final class AppState: ObservableObject {
     @Published var messages: [Message] = []
     @Published var conversation: Conversation?
     @Published var conversations: [Conversation] = []
-    @Published var prompts: [Prompt] = []
-    @Published var filteredPrompts: [Prompt] = []
+    @Published var commands: [Command] = []
+    @Published var filteredCommands: [Command] = []
     @Published var isResponding = false
     @Published var typingMessage = ""
     @Published var respondingMessage: Message?
-    @Published var respondError: String?
-    @Published var selectedPrompt: Prompt?
-    @Published var promptMode: PromptMode = .contextless
-    @Published var popupViewName: String?
+    @Published var respondError: String = ""
+    @Published var selectedCommand: Command?
+    @Published var commandMode: CommandMode = .contextless
+    @Published var uniSheetView: AnyView? = nil
 
     init() {
         setCoversation()
-        prompts = store.fetchStoredPrompts()
+        commands = store.fetchStoredCommands()
         setHotkeyObverver()
     }
 
@@ -68,9 +68,9 @@ public final class AppState: ObservableObject {
     }
 
     @MainActor
-    func fetchChatResult(_ messageContent: String?, _ prompt: Prompt?) async {
+    func fetchChatResult(_ messageContent: String?, _ command: Command?) async {
         guard messageContent != nil else { return }
-        let userMessage = store.newMessage(content: messageContent, role: "user", prompt: prompt, conversation: conversation)
+        let userMessage = store.newMessage(content: messageContent, role: "user", command: command, conversation: conversation)
         messages.append(userMessage)
 
         await requestChatStream()
@@ -127,10 +127,10 @@ public final class AppState: ObservableObject {
         var contextMessages = messages.suffix(contextMessageCount).map { message in
             Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)
         }
-        if let promptContent = selectedPrompt?.content, !promptContent.isEmpty {
-            let systemMessage = Chat(role: .system, content: promptContent)
+        if let commandContent = selectedCommand?.content, !commandContent.isEmpty {
+            let systemMessage = Chat(role: .system, content: commandContent)
             let userMessage = Chat(role: .user, content: lastMessage?.content)
-            if promptMode == .contextual {
+            if commandMode == .contextual {
                 contextMessages.insert(systemMessage, at: 0)
             } else {
                 contextMessages = [systemMessage, userMessage]
@@ -163,14 +163,14 @@ public final class AppState: ObservableObject {
         setCoversation(conversation?.id)
     }
 
-    func startGenerating(_ prompt: Prompt? = nil) {
+    func startGenerating(_ command: Command? = nil) {
         var canSubmit: Bool {
             let trimmedMessage = typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
             return !isResponding && !trimmedMessage.isEmpty && trimmedMessage != "/"
         }
         guard canSubmit else { return }
         Task {
-            await fetchChatResult(typingMessage, prompt)
+            await fetchChatResult(typingMessage, command)
         }
     }
 
@@ -182,30 +182,30 @@ public final class AppState: ObservableObject {
         }
     }
 
-    func setSelectedPrompt(_ prompt: Prompt? = nil, mode: PromptMode = .contextless) {
+    func setSelectedCommand(_ command: Command? = nil, mode: CommandMode = .contextless) {
         withAnimation {
-            if let prompt = prompt {
-                selectedPrompt = prompt
-                promptMode = mode
+            if let command = command {
+                selectedCommand = command
+                commandMode = mode
             } else {
-                selectedPrompt = nil
+                selectedCommand = nil
             }
             typingMessage = ""
-            filteredPrompts.removeAll()
+            filteredCommands.removeAll()
         }
     }
 
-    func togglePromptMode() {
-        if promptMode == .contextless {
-            promptMode = .contextual
+    func toggleCommandMode() {
+        if commandMode == .contextless {
+            commandMode = .contextual
             createNewConversation()
         } else {
-            promptMode = .contextless
+            commandMode = .contextless
         }
         impactFeedback()
     }
 
-    func tooglePopupView(_ viewName: String? = nil) {
-        popupViewName = viewName
+    func dismissUniSheet() {
+        uniSheetView = nil
     }
 }
