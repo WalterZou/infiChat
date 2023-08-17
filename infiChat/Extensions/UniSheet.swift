@@ -20,7 +20,7 @@ public extension View {
         }
         #elseif os(macOS)
         self.popup(isPresented: isPresented) {
-            content()
+            prompt()
         } customize: { parameters in
             customize(parameters)
         }

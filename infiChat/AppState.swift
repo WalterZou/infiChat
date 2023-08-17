@@ -18,18 +18,19 @@ public final class AppState: ObservableObject {
     @Published var messages: [Message] = []
     @Published var conversation: Conversation?
     @Published var conversations: [Conversation] = []
-    @Published var commands: [Command] = []
-    @Published var filteredCommands: [Command] = []
-    @Published var isResponding = false
     @Published var typingMessage = ""
+    @Published var isResponding = false
     @Published var respondingMessage: Message?
     @Published var respondError: String = ""
+    @Published var commands: [Command] = []
     @Published var selectedCommand: Command?
+    @Published var filteredCommands: [Command] = []
+    @Published var showCommandPanel = false
     @Published var commandMode: CommandMode = .contextless
     @Published var uniSheetView: AnyView? = nil
 
     init() {
-        setCoversation()
+        setConversation()
         commands = store.fetchStoredCommands()
         setHotkeyObverver()
     }
@@ -47,7 +48,7 @@ public final class AppState: ObservableObject {
         #endif
     }
 
-    func setCoversation(_ conversationId: UUID? = nil) {
+    func setConversation(_ conversationId: UUID? = nil) {
         if let conversationId = conversationId {
             conversation = store.fetchStoredConversationById(conversationId)
             UserDefaults.standard.conversationId = conversationId
@@ -65,6 +66,38 @@ public final class AppState: ObservableObject {
 
         let _messages = conversation?.messages?.allObjects as? [Message] ?? []
         messages = _messages.sorted(by: { ($0.created ?? Date.distantPast) < ($1.created ?? Date.distantPast) })
+    }
+
+    func startGenerating(_ command: Command? = nil) {
+        var canSubmit: Bool {
+            let trimmedMessage = typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+            return !isResponding && !trimmedMessage.isEmpty && trimmedMessage != "/"
+        }
+        guard canSubmit else { return }
+        Task {
+            await fetchChatResult(typingMessage, command)
+        }
+    }
+
+    func stopGenerating() {
+        Task {
+            await MainActor.run {
+                isResponding = false
+            }
+        }
+        store.contextSave()
+    }
+
+    @MainActor
+    func regenerateAssitantMessage(_ message: Message) async {
+        removeMessages(from: message)
+        await requestChatStream()
+    }
+
+    private func removeMessages(from message: Message) {
+        guard let messageIndex = messages.firstIndex(where: { $0.id == message.id }), messageIndex < messages.count else { return }
+        messages.removeSubrange(messageIndex ..< messages.count)
+        store.deleteStoredMessages(from: message)
     }
 
     @MainActor
@@ -103,11 +136,8 @@ public final class AppState: ObservableObject {
                         respondingMessage?.created = Date(timeIntervalSince1970: TimeInterval(result.created))
                         respondingMessage?.content = updatedContent
                         messages[index] = respondingMessage!
-
                         impactFeedback() // iOS下有效
-
                         if choice.finishReason != nil {
-                            store.contextSave()
                             stopGenerating()
                         }
                     }
@@ -121,14 +151,14 @@ public final class AppState: ObservableObject {
     }
 
     private func initializeQuery() -> ChatQuery {
-        let contextMessageCount = UserDefaults.standard.contextMessageCount
+        let contextSize = UserDefaults.standard.contextSize
         let gptModel = UserDefaults.standard.gptModel
         let lastMessage = messages.last
-        var contextMessages = messages.suffix(contextMessageCount).map { message in
+        var contextMessages = messages.suffix(contextSize).map { message in
             Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)
         }
-        if let commandContent = selectedCommand?.content, !commandContent.isEmpty {
-            let systemMessage = Chat(role: .system, content: commandContent)
+        if let prompt = selectedCommand?.prompt {
+            let systemMessage = Chat(role: .system, content: prompt)
             let userMessage = Chat(role: .user, content: lastMessage?.content)
             if commandMode == .contextual {
                 contextMessages.insert(systemMessage, at: 0)
@@ -137,18 +167,6 @@ public final class AppState: ObservableObject {
             }
         }
         return ChatQuery(model: gptModel, messages: contextMessages)
-    }
-
-    private func removeMessages(from message: Message) {
-        guard let messageIndex = messages.firstIndex(where: { $0.id == message.id }), messageIndex < messages.count else { return }
-        messages.removeSubrange(messageIndex ..< messages.count)
-        store.deleteStoredMessages(from: message)
-    }
-
-    @MainActor
-    func regenerateAssitantMessage(_ message: Message) async {
-        removeMessages(from: message)
-        await requestChatStream()
     }
 
     func rewriteUserMessage(_ message: Message) {
@@ -160,26 +178,7 @@ public final class AppState: ObservableObject {
         if let messagesCount = conversation?.messages?.count, messagesCount == 0 { return }
         conversation = store.newConversation()
         UserDefaults.standard.conversationId = conversation?.id
-        setCoversation(conversation?.id)
-    }
-
-    func startGenerating(_ command: Command? = nil) {
-        var canSubmit: Bool {
-            let trimmedMessage = typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
-            return !isResponding && !trimmedMessage.isEmpty && trimmedMessage != "/"
-        }
-        guard canSubmit else { return }
-        Task {
-            await fetchChatResult(typingMessage, command)
-        }
-    }
-
-    func stopGenerating() {
-        Task {
-            await MainActor.run {
-                isResponding = false
-            }
-        }
+        setConversation(conversation?.id)
     }
 
     func setSelectedCommand(_ command: Command? = nil, mode: CommandMode = .contextless) {

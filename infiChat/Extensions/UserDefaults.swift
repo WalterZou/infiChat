@@ -12,9 +12,10 @@ extension UserDefaults {
     enum UserDefaultsKeys: String {
         case apiToken
         case gptModel
-        case contextMessageCount
+        case contextSize
         case conversationId
         case commandsOrder
+        case commandStoreVersion
     }
 
     func getValue<T>(forKey key: UserDefaultsKeys) -> T? {
@@ -43,12 +44,12 @@ extension UserDefaults {
         }
     }
 
-    var contextMessageCount: Int {
+    var contextSize: Int {
         get {
-            return getValue(forKey: .contextMessageCount) ?? 10
+            return getValue(forKey: .contextSize) ?? 10
         }
         set {
-            setValue(newValue, forKey: .contextMessageCount)
+            setValue(newValue, forKey: .contextSize)
         }
     }
 
@@ -81,6 +82,15 @@ extension UserDefaults {
             if let data = try? JSONEncoder().encode(newValue) {
                 set(data, forKey: UserDefaultsKeys.commandsOrder.rawValue)
             }
+        }
+    }
+
+    var commandStoreVersion: String {
+        get {
+            return getValue(forKey: .commandStoreVersion) ?? ""
+        }
+        set {
+            setValue(newValue, forKey: .commandStoreVersion)
         }
     }
 }

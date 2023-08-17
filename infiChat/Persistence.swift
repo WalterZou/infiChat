@@ -112,15 +112,49 @@ struct PersistenceController {
         }
     }
 
-//
-    func newCommand(name: String, content: String, icon: String) -> Command {
+    // 从本地 JSON 文件加载 Commands 并存储到 CoreData（仅执行一次）
+    func loadCommandLibrary() {
+        let latestVersion = "1.0.1"
+        let currentVersion = UserDefaults.standard.commandStoreVersion
+        guard currentVersion != latestVersion else { return }
+
+        var commands: [FeaturedCommand] = []
+        let pathString = Bundle.main.path(forResource: "CommandStore", ofType: "json")
+        if let path = pathString {
+            let url = URL(fileURLWithPath: path)
+
+            do {
+                let data = try Data(contentsOf: url)
+
+                let decoder = JSONDecoder()
+
+                DispatchQueue.main.async {
+                    do {
+                        commands = try decoder.decode([FeaturedCommand].self, from: data)
+                        for command in commands {
+                            newCommand(name: command.name, prompt: command.prompt, icon: command.icon)
+                        }
+                        UserDefaults.standard.commandStoreVersion = latestVersion
+
+                    } catch {
+                        print("Decode Json Error")
+                    }
+                }
+            } catch {
+                print("Parse Data Error")
+            }
+        }
+    }
+
+    // 创建新的 Command
+    func newCommand(name: String, prompt: String, icon: String) -> Command {
         let viewContext = container.viewContext
         let newCommand = Command(context: viewContext)
         newCommand.id = UUID()
         newCommand.name = name
-        newCommand.content = content
+        newCommand.prompt = prompt
         newCommand.icon = icon
-        contextSave()
+//        contextSave()
         return newCommand
     }
 
@@ -181,7 +215,7 @@ struct PersistenceController {
         message.externalId = ""
         message.command = command
         message.conversation = conversation
-        contextSave()
+//        contextSave()
         return message
     }
 
