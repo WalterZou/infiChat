@@ -18,11 +18,13 @@ struct MessageEditorTextEditor: View {
                 .scrollIndicators(.never)
                 .scrollContentBackground(.hidden)
                 .autocorrectionDisabled()
+                .tint(.action)
                 .focused($isFocused)
                 .padding(.horizontal, 15)
-                .padding(.vertical, 3)
+                .padding(.vertical, 2)
             #if os(macOS)
                 .padding(.top, 9)
+                .font(.system(size: 14))
                 .onAppear {
                     // TODO: 修复中文输入法Enter确认候选词导致的误提交
                     NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
@@ -41,7 +43,6 @@ struct MessageEditorTextEditor: View {
             #endif
                 .frame(minHeight: 40, maxHeight: 400)
                 .fixedSize(horizontal: false, vertical: true)
-                .font(.system(size: 14))
                 .background(RoundedRectangle(cornerRadius: 20).stroke(isFocused ? .textBase : .borderBase, lineWidth: 0.5))
                 .overlay {
                     if appState.typingMessage.isEmpty {
@@ -67,17 +68,23 @@ struct MessageEditorTextEditor: View {
     private func searchCommands(_ query: String) {
         withAnimation {
             if !query.hasPrefix("/") {
-                appState.filteredCommands = []
+                withAnimation {
+                    appState.filteredCommands = []
+                    appState.showCommandPanel = false
+                }
+
             } else {
                 let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-
-                if trimmedValue.isEmpty {
-                    appState.filteredCommands = Array(appState.commands)
-                    print("trimmedValue", appState.filteredCommands)
-                } else {
-                    appState.filteredCommands = appState.commands.lazy.filter { command in
-                        (command.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (command.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)
-                    }.map { $0 }
+                withAnimation {
+                    appState.showCommandPanel = true
+                    if trimmedValue.isEmpty {
+                        appState.filteredCommands = Array(appState.commands)
+                        print("trimmedValue", appState.filteredCommands)
+                    } else {
+                        appState.filteredCommands = appState.commands.lazy.filter { command in
+                            (command.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (command.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)
+                        }.map { $0 }
+                    }
                 }
             }
         }

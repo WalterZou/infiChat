@@ -23,7 +23,7 @@ struct History: View {
                         ForEach(appState.conversations) { conversation in
                             ConversationItem(conversation: conversation)
                                 .onTapGesture {
-                                    appState.setCoversation(conversation.id)
+                                    appState.setConversation(conversation.id)
                                     appState.dismissUniSheet()
                                 }
 
@@ -82,7 +82,7 @@ struct History: View {
             appState.conversations.remove(at: index)
             appState.store.deleteConversation(id)
             if isDeleteSelectedConversation {
-                appState.setCoversation()
+                appState.setConversation()
             }
         }
     }

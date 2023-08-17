@@ -39,7 +39,7 @@ struct MessageEditorSubmitButton: View {
             Image(systemName: imageName)
                 .font(.system(size: 30))
                 .frame(width: 30, height: 30)
-                .foregroundStyle(.accent)
+                .foregroundStyle(.action)
         })
         .buttonStyle(.plain)
         .disabled(isDisabled())

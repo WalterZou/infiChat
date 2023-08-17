@@ -34,6 +34,6 @@ struct PopupHeader<Content: View>: View {
         }
         .background(.backgroundSecondary)
         .cornerRadius(tl: 20, tr: 20)
-        .overlay(Rectangle().frame(height: 1, alignment: .top).foregroundColor(.borderSubdued), alignment: .bottom)
+        .overlay(Rectangle().frame(height: 1, alignment: .top).foregroundColor(.borderNeutral), alignment: .bottom)
     }
 }

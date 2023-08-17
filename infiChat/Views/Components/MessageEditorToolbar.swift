@@ -17,14 +17,14 @@ struct MessageEditorToolbar: View {
                     Text(selectedCommand.name ?? "")
                 }
                 .fontWeight(appState.commandMode == .contextual ? .bold : .regular)
-                .foregroundStyle(appState.commandMode == .contextual ? .accent : .textBase)
+                .foregroundStyle(appState.commandMode == .contextual ? .action : .textBase)
                 .onTapGesture {
                     appState.selectedCommand = nil
                 }
                 Spacer()
                 HStack {
                     Image(systemName: appState.commandMode == .contextless ? "circlebadge.2" : "circlebadge.2.fill")
-                        .foregroundStyle(.accent)
+                        .foregroundStyle(.action)
                     Text(appState.commandMode == .contextual ? "Contextless Mode" : "Contextual Mode")
                 }
                 .foregroundStyle(.textSubdued)
@@ -39,7 +39,7 @@ struct MessageEditorToolbar: View {
             .padding(.top, 10)
         }
         #if os(macOS)
-            Divider().frame(height: 0.5).background(.borderSubdued).padding(.top, 10).padding(.bottom, 5)
+            Divider().frame(height: 0.5).background(.borderNeutral).padding(.top, 10).padding(.bottom, 5)
             HStack(spacing: 15) {
 //            CommandSearchPanelToggleButton()
 

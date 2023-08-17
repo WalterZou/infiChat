@@ -81,7 +81,7 @@ struct MessageList: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(10)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.borderSubdued, lineWidth: 0.5))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.borderNeutral, lineWidth: 0.5))
             }
             .padding(30)
         }

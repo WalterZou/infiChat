@@ -75,7 +75,7 @@ struct MessageEditor: View {
                     .padding(.horizontal, 10)
                     .frame(height: 30, alignment: .leading)
                     .foregroundColor(.white)
-                    .background(.accent)
+                    .background(.action)
                     .cornerRadius(15)
                     .onTapGesture {
                         appState.toggleCommandMode()

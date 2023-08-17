@@ -11,16 +11,16 @@ struct AnimateInfiChat: View {
     @State var textIsAppName: Bool = true
     var body: some View {
         VStack {
-            Image("infiChat").font(.system(size: 60)).foregroundStyle(.accent).opacity(textIsAppName ? 0.8 : 1)
+            Image("infiChat").font(.system(size: 60)).foregroundStyle(.action).opacity(textIsAppName ? 0.8 : 1)
             if textIsAppName {
                 Text("infiChat")
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
                 HStack {
                     Text("Chat Infinitely")
-                    Image(systemName: "infinity").foregroundStyle(.accent)
+                    Image(systemName: "infinity").foregroundStyle(.action)
                     Text("with")
-                    Image(systemName: "sparkle").foregroundStyle(.accent)
+                    Image(systemName: "sparkle").foregroundStyle(.action)
                     Text("AI Commands")
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))

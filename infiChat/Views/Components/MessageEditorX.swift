@@ -8,7 +8,7 @@
 import PopupView
 import SwiftUI
 #if os(macOS)
-    import AppKit
+import AppKit
 #endif
 
 struct MessageEditorX: View {
@@ -26,17 +26,16 @@ struct MessageEditorX: View {
             MessageEditorToolbar()
             HStack(spacing: 10) {
                 #if os(iOS)
-//                CommandSearchPanelToggleButton()
-                    MessageEditorTextEditor()
+                MessageEditorTextEditor()
 
-                    if showMenuButton {
-                        NavigationMenuButton()
-                    } else {
-                        MessageEditorSubmitButton()
-                    }
+                if showMenuButton {
+                    NavigationMenuButton().transition(.opacity)
+                } else {
+                    MessageEditorSubmitButton().transition(.opacity)
+                }
                 #else
-                    MessageEditorTextEditor()
-                    MessageEditorSubmitButton()
+                MessageEditorTextEditor()
+                MessageEditorSubmitButton()
                 #endif
             }
             .padding(.horizontal, 10)

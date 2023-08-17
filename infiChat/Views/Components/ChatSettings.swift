@@ -10,7 +10,7 @@ import SwiftUI
 
 struct ChatSettings: View {
     @AppStorage("gptModel") private var gptModel: Model = UserDefaults.standard.gptModel
-    @AppStorage("contextMessageCount") private var contextMessageCount: Int = UserDefaults.standard.contextMessageCount
+    @AppStorage("contextSize") private var contextSize: Int = UserDefaults.standard.contextSize
     @AppStorage("apiToken") private var apiToken: String = UserDefaults.standard.apiToken
     @State private var hotKey: String = "Command+Option+Space"
     private let availableModels: [Model] = [
@@ -23,7 +23,7 @@ struct ChatSettings: View {
         #if os(iOS)
             Section("Chat") {
                 HStack {
-                    Label("API Key", systemImage: "key.viewfinder").font(.system(size: 14)).foregroundStyle(.textBase)
+                    Label("API Key", systemImage: "key.viewfinder").font(.system(size: 14))
                     TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
                         .foregroundStyle(.textSubdued)
                         .multilineTextAlignment(.trailing)
@@ -34,7 +34,7 @@ struct ChatSettings: View {
                             .font(.system(size: 16))
                     } else {
                         Image(systemName: "xmark.circle")
-                            .foregroundStyle(.textBase)
+
                             .font(.system(size: 12))
                             .onTapGesture {
                                 apiToken = ""
@@ -46,15 +46,15 @@ struct ChatSettings: View {
                         Text(verbatim: model)
                     }
                 } label: {
-                    Label("Model", systemImage: "cube.transparent").font(.system(size: 14)).foregroundStyle(.textBase)
+                    Label("Model", systemImage: "cube.transparent").font(.system(size: 14))
                 }
 
-                Picker(selection: $contextMessageCount) {
+                Picker(selection: $contextSize) {
                     ForEach(0 ..< 51, id: \.self) { count in
                         Text(String(count))
                     }
                 } label: {
-                    Label("Memory", systemImage: "brain.head.profile").font(.system(size: 14)).foregroundStyle(.textBase)
+                    Label("Memory", systemImage: "brain.head.profile").font(.system(size: 14))
                 }
             }
         #else
@@ -64,7 +64,7 @@ struct ChatSettings: View {
                     Text(verbatim: model)
                 }
             }
-            Picker("Memory", selection: $contextMessageCount) {
+            Picker("Memory", selection: $contextSize) {
                 ForEach(0 ..< 51, id: \.self) { count in
                     Text(String(count))
                 }

@@ -136,7 +136,7 @@ struct MessageItem: View {
     }
 
     private func getBackgroundColor() -> Color {
-        return isAssitant() ? .backgroundSecondary : .accent
+        return isAssitant() ? .backgroundSecondary : .action
     }
 
     private func getMessageAlignment() -> Alignment {
