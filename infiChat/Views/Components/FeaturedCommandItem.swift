@@ -44,7 +44,7 @@ struct FeaturedCommandItem: View {
     }
 
     func importCommand() {
-        let newCommand = appState.store.newCommand(name: command.name, content: command.content, icon: command.icon)
+        let newCommand = appState.store.newCommand(name: command.name, prompt: command.prompt, icon: command.icon)
         appState.commands.insert(newCommand, at: 0)
         imported = true
     }
