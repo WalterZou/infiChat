@@ -20,9 +20,9 @@ struct CommandItem: View {
                 HStack {
                     Rectangle()
                         .frame(width: 4)
-                        .foregroundColor(.textSubdued)
+                        .foregroundColor(.borderNeutral)
                         .frame(height: 32)
-                    Text(command.content!)
+                    Text(command.prompt!)
                         .lineLimit(2)
                 }
                 .font(.system(size: 14))

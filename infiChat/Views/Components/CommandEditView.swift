@@ -26,11 +26,11 @@ struct CommandEditView: View {
     private func saveCommand() {
         if let seletedCommandIndex = getSeletedCommandIndex() {
             selectedCommand?.name = commandName
-            selectedCommand?.content = commandContent
+            selectedCommand?.prompt = commandContent
             appState.commands[seletedCommandIndex] = selectedCommand!
             appState.store.contextSave()
         } else {
-            let newCommand = appState.store.newCommand(name: commandName, content: commandContent, icon: selectedEmoji)
+            let newCommand = appState.store.newCommand(name: commandName, prompt: commandContent, icon: selectedEmoji)
             appState.commands.insert(newCommand, at: 0)
         }
         dismiss()
@@ -46,7 +46,7 @@ struct CommandEditView: View {
                             .font(.system(size: 16))
                     }
                 #endif
-                Text("Name").font(.system(size: 24)).fontWeight(/*@START_MENU_TOKEN@*/ .bold/*@END_MENU_TOKEN@*/).foregroundStyle(.textSubdued)
+                Text("Name").font(.system(size: 24)).fontWeight(/*@START_MENU_TOKEN@*/ .bold/*@END_MENU_TOKEN@*/).foregroundStyle(.textBase)
                 HStack {
                     #if os(iOS)
                         Button(selectedEmoji) {
@@ -75,7 +75,7 @@ struct CommandEditView: View {
 
                         .cornerRadius(5)
                 }
-                Text("Command").font(.system(size: 24)).fontWeight(/*@START_MENU_TOKEN@*/ .bold/*@END_MENU_TOKEN@*/).foregroundStyle(.textSubdued).padding(.top, 30)
+                Text("Command").font(.system(size: 24)).fontWeight(/*@START_MENU_TOKEN@*/ .bold/*@END_MENU_TOKEN@*/).foregroundStyle(.textBase).padding(.top, 30)
                 TextEditor(text: $commandContent)
                     .scrollIndicators(.hidden)
                     .scrollContentBackground(.hidden)
@@ -106,7 +106,7 @@ struct CommandEditView: View {
             .onAppear {
                 if let selectedCommand = selectedCommand {
                     commandName = selectedCommand.name ?? ""
-                    commandContent = selectedCommand.content ?? ""
+                    commandContent = selectedCommand.prompt ?? ""
                     sheetTitle = "Edit Command"
                 }
             }

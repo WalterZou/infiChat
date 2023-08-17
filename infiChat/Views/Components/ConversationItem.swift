@@ -17,7 +17,7 @@ struct ConversationItem: View {
         self.conversation = conversation
         var messages = conversation.messages?.allObjects as? [Message] ?? []
         messages.sort(by: { $0.created! < $1.created! })
-        count = messages.count
+        count = messages.filter { $0.content?.isEmpty == false }.count
         title = messages.first?.content ?? "new conversation"
         content = count > 1 ? messages[1].content! : "no messages"
         created = conversation.created?.formatted() ?? ""

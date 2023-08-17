@@ -15,23 +15,24 @@ struct Commands: View {
     @State private var commandContent = ""
     @State private var sheetTitle = "New Command"
     @State private var commandsTab = "myCommands"
+    @State var featuredCommands: [FeaturedCommand] = []
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 #if os(macOS)
-                    PopupHeader(
-                        title: "Commands", extra: {
-                            Button(action: { openSheet() }) {
-                                Label("New Command", systemImage: "plus")
-                            }.buttonStyle(.plain)
-                        }
-                    )
+                PopupHeader(
+                    title: "AI Commands", extra: {
+                        Button(action: { openSheet() }) {
+                            Label("New Command", systemImage: "plus")
+                        }.buttonStyle(.plain)
+                    }
+                )
                 #endif
 
                 Picker("", selection: $commandsTab) {
                     Text("My Commands(\(appState.commands.count))").tag("myCommands")
-                    Text("Command Library").tag("commandLibrary")
+                    Text("Command Store(\(featuredCommands.count))").tag("commandLibrary")
                 }
                 .pickerStyle(.segmented)
 
@@ -56,8 +57,8 @@ struct Commands: View {
                                         }
                                     #else
                                         .onTapGesture {
-                                                openSheet(command)
-                                            }
+                                            openSheet(command)
+                                        }
                                     #endif
                                 }
                             }
@@ -69,17 +70,25 @@ struct Commands: View {
                                 deleteCommandByOffsets(offsets)
                             }
                         }
-
                     } else {
                         Spacer()
                         VStack(alignment: .center) {
                             Image(systemName: "sparkles").font(.system(size: 64)).padding(.bottom, 10)
-                            Text("Import from Command Library \n or \n Add your own commands").multilineTextAlignment(.center)
+                            Text("Import from Command Store \n or \n Add your own commands").multilineTextAlignment(.center)
                         }.foregroundColor(.textSubdued)
                         Spacer()
                     }
                 } else {
-                    CommandStore()
+                    List {
+                        ForEach(commandCategories, id: \.self) { category in
+
+                            Section(header: Text(category)) {
+                                ForEach(featuredCommands.filter { $0.category == category }) { command in
+                                    FeaturedCommandItem(command: command)
+                                }
+                            }
+                        }
+                    }
                 }
             }
             .sheet(
@@ -95,10 +104,13 @@ struct Commands: View {
                     }
                 }
                 ToolbarItem(placement: .navigation) {
-                    Text("Commands").fontWeight(.bold)
+                    Text("AI Commands").fontWeight(.bold)
                 }
             }
             #endif
+        }
+        .onAppear {
+            loadCommandStore()
         }
         #if os(macOS)
         .background(.ultraThinMaterial)
@@ -137,6 +149,32 @@ struct Commands: View {
     func saveCommandsOrder() {
         let commandsOrder = appState.commands.compactMap { $0.id }
         UserDefaults.standard.commandsOrder = commandsOrder
+    }
+
+    var commandCategories: [String] {
+        return Array(Set(featuredCommands.map { $0.category })).sorted()
+    }
+
+    func loadCommandStore() {
+        let pathString = Bundle.main.path(forResource: "CommandStore", ofType: "json")
+        if let path = pathString {
+            let url = URL(fileURLWithPath: path)
+
+            do {
+                let data = try Data(contentsOf: url)
+
+                let decoder = JSONDecoder()
+                DispatchQueue.main.async {
+                    do {
+                        featuredCommands = try decoder.decode([FeaturedCommand].self, from: data)
+                    } catch {
+                        print("Decode Json Error")
+                    }
+                }
+            } catch {
+                print("Parse Data Error")
+            }
+        }
     }
 }
 

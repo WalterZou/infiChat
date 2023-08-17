@@ -43,7 +43,7 @@ struct CommandStore: View {
 
     func loadCommandLibrary() {
         isLoading = true
-        let pathString = Bundle.main.path(forResource: "CommandLibrary", ofType: "json")
+        let pathString = Bundle.main.path(forResource: "CommandStore", ofType: "json")
         if let path = pathString {
             let url = URL(fileURLWithPath: path)
 
@@ -74,7 +74,7 @@ struct FeaturedCommand: Decodable, Identifiable, Hashable {
     var icon: String
     var name: String
     var desc: String
-    var content: String
+    var prompt: String
     var language: String
     var category: String
 }
