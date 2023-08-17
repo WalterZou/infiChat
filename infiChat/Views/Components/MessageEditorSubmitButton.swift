@@ -10,6 +10,13 @@ import SwiftUI
 struct MessageEditorSubmitButton: View {
     @EnvironmentObject var appState: AppState
     @State var isResponding: Bool = false
+    func isDisabled() -> Bool {
+        let trimmedMessage = appState.typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+        return
+            withAnimation {
+                isResponding || trimmedMessage.isEmpty || trimmedMessage == "/"
+            }
+    }
 
     private var imageName: String {
         withAnimation {
@@ -25,7 +32,7 @@ struct MessageEditorSubmitButton: View {
             } else {
                 if !isResponding {
                     isResponding = true
-                    appState.startGenerating(appState.selectedPrompt)
+                    appState.startGenerating(appState.selectedCommand)
                 }
             }
         }, label: {
@@ -35,6 +42,7 @@ struct MessageEditorSubmitButton: View {
                 .foregroundStyle(.accent)
         })
         .buttonStyle(.plain)
+        .disabled(isDisabled())
         .onChange(of: appState.isResponding) { _ in
             isResponding = appState.isResponding
         }

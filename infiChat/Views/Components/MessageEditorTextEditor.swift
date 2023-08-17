@@ -9,6 +9,7 @@ import SwiftUI
 
 struct MessageEditorTextEditor: View {
     @EnvironmentObject var appState: AppState
+    @FocusState var isFocused
 
     var body: some View {
         ZStack(alignment: .trailing) {
@@ -17,49 +18,45 @@ struct MessageEditorTextEditor: View {
                 .scrollIndicators(.never)
                 .scrollContentBackground(.hidden)
                 .autocorrectionDisabled()
-            #if os(macOS)
-                .font(.system(size: 14))
-                .padding(10)
-                .frame(minHeight: 64, maxHeight: 400)
-                .background(RoundedRectangle(cornerRadius: 10).stroke(.borderBase, lineWidth: 0.5))
-                .onAppear {
-                    #if os(macOS)
-//                    TODO: 修复中文输入法Enter确认候选词导致的误提交
-                        NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
-                            let isReturnKey = nsevent.keyCode == 36
-                            let hasOnlyReturnKey = nsevent.modifierFlags.intersection([.shift]).isEmpty && isReturnKey
-                            let isTypingMessageNotEmpty = !appState.typingMessage.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty
-                            let isFilteredPromptsEmpty = appState.filteredPrompts.isEmpty
-
-                            if hasOnlyReturnKey, isTypingMessageNotEmpty, isFilteredPromptsEmpty {
-                                appState.startGenerating(self.appState.selectedPrompt)
-                                return nil
-                            }
-                            return nsevent
-                        }
-
-                    #endif
-                }
-            #else
+                .focused($isFocused)
                 .padding(.horizontal, 15)
-                    .overlay {
-                        if appState.typingMessage.isEmpty {
-                            HStack {
-                                Text("/ or Message").foregroundColor(.textSubdued)
-                                Spacer()
-                            }
-                            .padding(.leading, 20)
-                            .frame(minHeight: 40)
-                            .font(.system(size: 14))
+                .padding(.vertical, 3)
+            #if os(macOS)
+                .padding(.top, 9)
+                .onAppear {
+                    // TODO: 修复中文输入法Enter确认候选词导致的误提交
+                    NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
+                        let isReturnKey = nsevent.keyCode == 36
+                        let hasOnlyReturnKey = nsevent.modifierFlags.intersection([.shift]).isEmpty && isReturnKey
+                        let isTypingMessageNotEmpty = !appState.typingMessage.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty
+                        let isFilteredCommandsEmpty = appState.filteredCommands.isEmpty
+
+                        if hasOnlyReturnKey, isTypingMessageNotEmpty, isFilteredCommandsEmpty {
+                            appState.startGenerating(self.appState.selectedCommand)
+                            return nil
                         }
+                        return nsevent
                     }
-                    .frame(minHeight: 40, maxHeight: 400)
-                    .background(RoundedRectangle(cornerRadius: 20).stroke(.borderBase, lineWidth: 0.5))
+                }
             #endif
-                    .fixedSize(horizontal: false, vertical: true)
-                    .onChange(of: appState.typingMessage) { newValue in
-                        searchPrompts(newValue)
+                .frame(minHeight: 40, maxHeight: 400)
+                .fixedSize(horizontal: false, vertical: true)
+                .font(.system(size: 14))
+                .background(RoundedRectangle(cornerRadius: 20).stroke(isFocused ? .textBase : .borderBase, lineWidth: 0.5))
+                .overlay {
+                    if appState.typingMessage.isEmpty {
+                        HStack {
+                            Text("/ or Message").foregroundColor(.textSubdued)
+                            Spacer()
+                        }
+                        .padding(.leading, 20)
+                        .frame(minHeight: 40)
+                        .font(.system(size: 14))
                     }
+                }
+                .onChange(of: appState.typingMessage) { newValue in
+                    searchCommands(newValue)
+                }
 
             if appState.isResponding {
                 LoadingSpinner()
@@ -67,19 +64,19 @@ struct MessageEditorTextEditor: View {
         }
     }
 
-    private func searchPrompts(_ query: String) {
+    private func searchCommands(_ query: String) {
         withAnimation {
             if !query.hasPrefix("/") {
-                appState.filteredPrompts = []
+                appState.filteredCommands = []
             } else {
                 let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
 
                 if trimmedValue.isEmpty {
-                    appState.filteredPrompts = Array(appState.prompts)
-                    print("trimmedValue", appState.filteredPrompts)
+                    appState.filteredCommands = Array(appState.commands)
+                    print("trimmedValue", appState.filteredCommands)
                 } else {
-                    appState.filteredPrompts = appState.prompts.lazy.filter { prompt in
-                        (prompt.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (prompt.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)
+                    appState.filteredCommands = appState.commands.lazy.filter { command in
+                        (command.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (command.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)
                     }.map { $0 }
                 }
             }

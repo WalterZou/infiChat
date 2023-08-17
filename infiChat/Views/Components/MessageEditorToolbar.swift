@@ -10,45 +10,76 @@ import SwiftUI
 struct MessageEditorToolbar: View {
     @EnvironmentObject var appState: AppState
     var body: some View {
-        HStack(spacing: 15) {
-            PromptSearchPanelToggleButton()
-            Spacer()
-
-            Button(action: {
-                appState.createNewConversation()
-            }) {
-                Image(systemName: "plus.bubble")
+        if let selectedCommand = appState.selectedCommand {
+            HStack {
+                HStack {
+                    Text(selectedCommand.icon ?? "✨")
+                    Text(selectedCommand.name ?? "")
+                }
+                .fontWeight(appState.commandMode == .contextual ? .bold : .regular)
+                .foregroundStyle(appState.commandMode == .contextual ? .accent : .textBase)
+                .onTapGesture {
+                    appState.selectedCommand = nil
+                }
+                Spacer()
+                HStack {
+                    Image(systemName: appState.commandMode == .contextless ? "circlebadge.2" : "circlebadge.2.fill")
+                        .foregroundStyle(.accent)
+                    Text(appState.commandMode == .contextual ? "Contextless Mode" : "Contextual Mode")
+                }
+                .foregroundStyle(.textSubdued)
+                .onLongPressGesture {
+                    appState.toggleCommandMode()
+                    impactFeedback()
+                }
+                .onTapGesture {}
             }
-            .buttonStyle(.plain)
-            .help("NewChat")
-
-            Button(action: {
-                appState.tooglePopupView("Prompts")
-            }) {
-                Image(systemName: "sparkles")
-            }
-            .buttonStyle(.plain)
-            .help("Manage Prompts")
-
-            Button(action: {
-                appState.tooglePopupView("ChatHistory")
-            }) {
-                Image(systemName: "clock.arrow.circlepath")
-            }
-            .buttonStyle(.plain)
-            .help("History")
-
-            Button(action: {
-                appState.tooglePopupView("Settings")
-            }) {
-                Image(systemName: "gear")
-            }
-            .buttonStyle(.plain)
-            .help("Settings")
+            .font(.system(size: 12))
+            .padding(.horizontal, 15)
+            .padding(.top, 10)
         }
-        .font(.system(size: 16))
-        .foregroundColor(.textSubdued)
-        .padding(EdgeInsets(top: 5, leading: 15, bottom: 5, trailing: 15))
+        #if os(macOS)
+            Divider().frame(height: 0.5).background(.borderSubdued).padding(.top, 10).padding(.bottom, 5)
+            HStack(spacing: 15) {
+//            CommandSearchPanelToggleButton()
+
+                Button(action: {
+                    appState.createNewConversation()
+                }) {
+                    Image(systemName: "plus.bubble")
+                }
+                .buttonStyle(.plain)
+                .help("NewChat")
+                Spacer()
+                Button(action: {
+                    appState.uniSheetView = AnyView(Commands().padding(.top, 40))
+                }) {
+                    Image(systemName: "sparkles.rectangle.stack")
+                }
+                .buttonStyle(.plain)
+                .help("Manage Commands")
+
+                Button(action: {
+                    appState.uniSheetView = AnyView(History().padding(.top, 40))
+                }) {
+                    Image(systemName: "clock.arrow.circlepath")
+                }
+                .buttonStyle(.plain)
+                .help("History")
+
+                Button(action: {
+                    appState.uniSheetView = AnyView(Settings().padding(.top, 40))
+                }) {
+                    Image(systemName: "gear")
+                }
+                .buttonStyle(.plain)
+                .help("Settings")
+            }
+            .font(.system(size: 16))
+            .foregroundColor(.textSubdued)
+            .padding(EdgeInsets(top: 5, leading: 15, bottom: 5, trailing: 15))
+
+        #endif
     }
 }
 

@@ -14,82 +14,83 @@ struct MessageItem: View {
     @State var copyFinished = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            VStack { // 控制消息的左右对齐
-                VStack(alignment: .leading) {
-                    if self.showLoadingSpinner() {
-                        LoadingSpinner()
-                    }
+        if let content = message.content,!content.isEmpty || hasError() {
+            VStack(spacing: 0) {
+                VStack { // 控制消息的左右对齐
+                    VStack(alignment: .leading) {
+                        if showLoadingSpinner() {
+                            LoadingSpinner()
+                        }
 
-                    if let content = message.content,!content.isEmpty {
-                        if isAssitant() && isMarkdown(content) {
-                            MarkdownView(text: content)
-                            #if os(macOS)
-                                .font(.system(size: 14), for: .body)
-                            #endif
-                        } else {
-                            Text(content)
-                            #if os(macOS)
-                                .font(.system(size: 14))
-                            #endif
+                        if !content.isEmpty {
+                            if isAssitant() && isMarkdown(content) {
+                                MarkdownView(text: content)
+#if os(macOS)
+                                    .font(.system(size: 14), for: .body)
+#endif
+                            } else {
+                                Text(content)
+#if os(macOS)
+                                    .font(.system(size: 14))
+#endif
+                            }
                         }
-                    }
 
-                    if self.hasError() {
-                        HStack {
-                            Text(self.appState.respondError ?? "")
-                            Image(systemName: "arrow.counterclockwise")
-                                .font(.system(size: 14))
-                        }
-                        .foregroundColor(.red)
-                        .onTapGesture {
-                            self.regenerateAssitantMessage()
+                        if hasError() {
+                            HStack {
+                                Text("[OpenaAI] \(appState.respondError)")
+                                Image(systemName: "arrow.counterclockwise")
+                                    .font(.system(size: 14))
+                            }
+                            .foregroundColor(.red)
+                            .onTapGesture {
+                                regenerateAssitantMessage()
+                            }
                         }
                     }
+                    .padding(10)
+                    .background(getBackgroundColor())
+                    .textSelection(.enabled)
+                    .foregroundColor(getForegroundColor())
+                    .cornerRadius(tl: 10, tr: 10, bl: isAssitant() ? 3 : 10, br: isAssitant() ? 10 : 3)
+#if os(iOS)
+                        .contextMenu {
+                            if isAssitant() {
+                                Button {
+                                    regenerateAssitantMessage()
+                                } label: {
+                                    Label("Regenerate", systemImage: "arrow.counterclockwise")
+                                }
+                            } else {
+                                Button {
+                                    appState.rewriteUserMessage(message)
+                                } label: {
+                                    Label("Rewrite", systemImage: "square.and.pencil")
+                                }
+                            }
+
+                            Button {
+                                setPasteboardString(message.content ?? "")
+                            } label: {
+                                Label("Copy", systemImage: "doc.on.doc")
+                            }
+                        }
+#endif
                 }
-                .padding(10)
-                .background(getBackgroundColor())
-                .textSelection(.enabled)
-                .foregroundColor(getForegroundColor())
-                .cornerRadius(tl: 10, tr: 10, bl: isAssitant() ? 3 : 10, br: isAssitant() ? 10 : 3)
-                #if os(iOS)
-                    .contextMenu {
-                        if self.isAssitant() {
-                            Button {
-                                self.regenerateAssitantMessage()
-                            } label: {
-                                Label("Regenerate", systemImage: "arrow.counterclockwise")
-                            }
-                        } else {
-                            Button {
-                                self.appState.rewriteUserMessage(self.message)
-                            } label: {
-                                Label("Rewrite", systemImage: "square.and.pencil")
-                            }
-                        }
-
-                        Button {
-                            setPasteboardString(self.message.content ?? "")
-                        } label: {
-                            Label("Copy", systemImage: "doc.on.doc")
-                        }
-                    }
-                #endif
-            }
-            .padding(.horizontal, 15)
-            .frame(maxWidth: .infinity, alignment: self.getMessageAlignment())
-            #if os(macOS)
-                if !self.showLoadingSpinner() {
+                .padding(.horizontal, 15)
+                .frame(maxWidth: .infinity, alignment: getMessageAlignment())
+#if os(macOS)
+                if !showLoadingSpinner() {
                     HStack {
-                        if self.isAssitant() {
+                        if isAssitant() {
                             Button {
-                                self.regenerateAssitantMessage()
+                                regenerateAssitantMessage()
                             } label: {
                                 Label("Regenerate", systemImage: "arrow.counterclockwise")
                             }.buttonStyle(.plain)
                         } else {
                             Button {
-                                self.appState.rewriteUserMessage(self.message)
+                                appState.rewriteUserMessage(message)
                             } label: {
                                 Label("Edit", systemImage: "square.and.pencil")
                             }.buttonStyle(.plain)
@@ -107,9 +108,10 @@ struct MessageItem: View {
                     .padding(.horizontal, 15)
                     .padding(.top, 5)
                     .foregroundColor(.textSubdued)
-                    .frame(maxWidth: .infinity, alignment: self.getMessageAlignment())
+                    .frame(maxWidth: .infinity, alignment: getMessageAlignment())
                 }
-            #endif
+#endif
+            }
         }
     }
 
@@ -120,8 +122,8 @@ struct MessageItem: View {
     }
 
     private func hasError() -> Bool {
-        if let respondingMessageId = appState.respondingMessage?.id, let respondError = appState.respondError {
-            return message.id == respondingMessageId && !respondError.isEmpty
+        if let respondingMessageId = appState.respondingMessage?.id {
+            return message.id == respondingMessageId && !appState.respondError.isEmpty
         } else { return false }
     }
 
@@ -134,7 +136,7 @@ struct MessageItem: View {
     }
 
     private func getBackgroundColor() -> Color {
-        return isAssitant() ? .backgroundSecondary : .accentColor
+        return isAssitant() ? .backgroundSecondary : .accent
     }
 
     private func getMessageAlignment() -> Alignment {
@@ -143,7 +145,7 @@ struct MessageItem: View {
 
     private func regenerateAssitantMessage() {
         Task {
-            await self.appState.regenerateAssitantMessage(self.message)
+            await appState.regenerateAssitantMessage(message)
         }
     }
 

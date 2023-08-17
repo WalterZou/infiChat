@@ -7,11 +7,10 @@
 
 import SwiftUI
 
-struct ChatHistory: View {
+struct History: View {
     @EnvironmentObject var appState: AppState
     @State var toDeletedConversationId: UUID?
     @State var isShowingDialog = false
-    @Environment(\.dismiss) var dismiss
 
     var body: some View {
         NavigationStack {
@@ -25,8 +24,7 @@ struct ChatHistory: View {
                             ConversationItem(conversation: conversation)
                                 .onTapGesture {
                                     appState.setCoversation(conversation.id)
-                                    dismiss()
-                                    appState.popupViewName = nil
+                                    appState.dismissUniSheet()
                                 }
 
                                 .contextMenu {

@@ -13,7 +13,7 @@ import SwiftUI
 struct MessageEditor: View {
     @EnvironmentObject var appState: AppState
     @AppStorage("apiToken") var apiToken = UserDefaults.standard.apiToken
-    @State private var showPromptShortcutTip: Bool = false
+    @State private var showCommandShortcutTip: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -64,12 +64,12 @@ struct MessageEditor: View {
                 setupKeyDownEvent()
             }
 
-            // 快捷 SystemPrompt
+            // 快捷 SystemCommand
             HStack {
-                if let selectedPrompt = appState.selectedPrompt {
+                if let selectedCommand = appState.selectedCommand {
                     HStack(spacing: 1) {
                         Image(systemName: "sparkles")
-                        Text(selectedPrompt.name ?? "")
+                        Text(selectedCommand.name ?? "")
                     }
                     .font(.system(size: 12))
                     .padding(.horizontal, 10)
@@ -78,7 +78,7 @@ struct MessageEditor: View {
                     .background(.accent)
                     .cornerRadius(15)
                     .onTapGesture {
-                        appState.togglePromptMode()
+                        appState.toggleCommandMode()
                     }
 
                 } else {
@@ -89,9 +89,9 @@ struct MessageEditor: View {
                     .buttonStyle(.plain)
                     ScrollView(.horizontal) {
                         HStack(spacing: 10) {
-                            ForEach(appState.prompts) { prompt in
+                            ForEach(appState.commands) { command in
                                 HStack {
-                                    Text(prompt.name ?? "")
+                                    Text(command.name ?? "")
                                 }
                                 .buttonStyle(.plain)
                                 .padding(.horizontal, 10)
@@ -103,15 +103,15 @@ struct MessageEditor: View {
                                         .stroke(.borderSubdued, lineWidth: 1)
                                 )
                                 .onTapGesture(count: 2) {
-                                    appState.selectedPrompt = prompt
-                                    appState.togglePromptMode()
+                                    appState.selectedCommand = command
+                                    appState.toggleCommandMode()
                                     impactFeedback()
                                 }
                                 .onTapGesture {
                                     if appState.typingMessage.isEmpty {
-                                        showPromptShortcutTip.toggle()
+                                        showCommandShortcutTip.toggle()
                                     } else {
-                                        appState.startGenerating(prompt)
+                                        appState.startGenerating(command)
                                     }
                                     impactFeedback()
                                 }
@@ -133,7 +133,7 @@ struct MessageEditor: View {
                     if appState.isResponding {
                         appState.stopGenerating()
                     } else {
-                        appState.startGenerating(appState.selectedPrompt)
+                        appState.startGenerating(appState.selectedCommand)
                     }
                     impactFeedback()
                 }, label: {
@@ -147,7 +147,7 @@ struct MessageEditor: View {
             }
             .padding(.vertical, 10)
             .overlay {
-                if appState.selectedPrompt != nil {
+                if appState.selectedCommand != nil {
                     Text("Focus Mode")
                         .font(.system(size: 12))
                         .italic()
@@ -172,7 +172,7 @@ struct MessageEditor: View {
                         let isReturnKeyFromCandidateWindow = nsevent.charactersIgnoringModifiers == "\r" && isCandidateWindow
 
                         if !isReturnKeyFromCandidateWindow {
-                            appState.startGenerating(self.appState.selectedPrompt)
+                            appState.startGenerating(self.appState.selectedCommand)
                             return nil
                         }
                     }

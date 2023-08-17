@@ -9,27 +9,23 @@ import SwiftUI
 
 struct NavigationMenuButton: View {
     @EnvironmentObject var appState: AppState
-    @AppStorage("apiToken") var apiToken = UserDefaults.standard.apiToken
-    @State private var showPrompts: Bool = false
-    @State private var showChatHistory: Bool = false
-    @State private var showSettings: Bool = false
 
     var body: some View {
         Menu {
             Section {
                 Button(action: {
-                    appState.tooglePopupView("Settings")
+                    appState.uniSheetView = AnyView(Settings().presentationDetents([.medium, .large]))
                 }) {
                     Label("Settings", systemImage: "gear")
                 }
 
                 Button(action: {
-                    appState.tooglePopupView("Prompts")
+                    appState.uniSheetView = AnyView(Commands())
                 }) {
-                    Label("Prompts", systemImage: "sparkles")
+                    Label("AI Commands", systemImage: "sparkles.rectangle.stack.fill")
                 }
                 Button(action: {
-                    appState.tooglePopupView("ChatHistory")
+                    appState.uniSheetView = AnyView(History().presentationDetents([.medium, .large]))
                 }) {
                     Label("History", systemImage: "clock.arrow.circlepath")
                 }
@@ -46,24 +42,10 @@ struct NavigationMenuButton: View {
             Image(systemName: "ellipsis")
                 .frame(width: 30, height: 30)
                 .font(.system(size: 20))
-                .foregroundColor(.textSubdued)
+                .foregroundColor(.textBase)
         }
-        .menuStyle(.borderlessButton)
+
         .frame(width: 30, height: 30)
-        #if os(iOS)
-            .sheet(isPresented: Binding<Bool>(get: { appState.popupViewName != nil }, set: { _ in appState.popupViewName = nil })) {
-                switch appState.popupViewName {
-                case "Prompts":
-                    Prompts()
-                case "ChatHistory":
-                    ChatHistory().presentationDetents([.medium, .large])
-                case "Settings":
-                    Settings().presentationDetents([.medium, .large])
-                default:
-                    EmptyView()
-                }
-            }
-        #endif
     }
 }
 

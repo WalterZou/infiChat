@@ -66,7 +66,7 @@ func getScreenHeight() -> CGFloat {
     #endif
 }
 
-enum PromptMode {
+enum CommandMode {
     case contextless
     case contextual
 }

@@ -14,7 +14,7 @@ extension UserDefaults {
         case gptModel
         case contextMessageCount
         case conversationId
-        case promptsOrder
+        case commandsOrder
     }
 
     func getValue<T>(forKey key: UserDefaultsKeys) -> T? {
@@ -36,7 +36,7 @@ extension UserDefaults {
 
     var gptModel: String {
         get {
-            return getValue(forKey: .gptModel) ?? .gpt3_5Turbo_16k
+            return getValue(forKey: .gptModel) ?? .gpt3_5Turbo
         }
         set {
             setValue(newValue, forKey: .gptModel)
@@ -68,18 +68,18 @@ extension UserDefaults {
         }
     }
 
-    var promptsOrder: [UUID] {
+    var commandsOrder: [UUID] {
         get {
-            guard let data = data(forKey: UserDefaultsKeys.promptsOrder.rawValue),
-                  let promptsOrder = try? JSONDecoder().decode([UUID].self, from: data)
+            guard let data = data(forKey: UserDefaultsKeys.commandsOrder.rawValue),
+                  let commandsOrder = try? JSONDecoder().decode([UUID].self, from: data)
             else {
                 return []
             }
-            return promptsOrder
+            return commandsOrder
         }
         set {
             if let data = try? JSONEncoder().encode(newValue) {
-                set(data, forKey: UserDefaultsKeys.promptsOrder.rawValue)
+                set(data, forKey: UserDefaultsKeys.commandsOrder.rawValue)
             }
         }
     }

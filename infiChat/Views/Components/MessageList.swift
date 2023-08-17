@@ -13,6 +13,7 @@ struct MessageList: View {
     @State private var scrollViewHeight: CGFloat = 0
     @State private var previousContentHeight: CGFloat = 0
     @State private var keyboardHeight: CGFloat = 0
+    @AppStorage("apiToken") var apiToken = UserDefaults.standard.apiToken
 
     private var spacerHeight: CGFloat {
         withAnimation {
@@ -28,7 +29,7 @@ struct MessageList: View {
                     VStack(spacing: 0) {
                         ForEach(appState.messages, id: \.id) { message in
                             MessageItem(message: message)
-                                .padding(.bottom, message.id == appState.messages.last?.id && appState.selectedPrompt != nil ? 55 : 15)
+                                .padding(.bottom, 15)
                                 .id(message.id)
                         }
                     }
@@ -43,6 +44,7 @@ struct MessageList: View {
                         }
                     }
                 }
+
                 .readSize { size in
                     scrollViewHeight = size.height
                 }
@@ -59,21 +61,29 @@ struct MessageList: View {
                     scrollToBottom(scroll)
                 }
             }
-
         } else {
             VStack {
                 Spacer()
-                Image("infiChat").font(.system(size: 64))
-                Text("Chat Infinitely").font(.system(size: 10))
+                AnimateInfiChat()
                 Spacer()
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Vitural Girl Freind").font(.system(size: 14))
+                    Text("make me not lonely").foregroundStyle(.textSubdued).font(.system(size: 12))
+                }
+                .frame(maxWidth: .infinity)
+                .frame(alignment: .leading)
+                .padding(10)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.borderSubdued, lineWidth: 0.5))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Vitural Girl Freind").font(.system(size: 14))
+                    Text("make me not lonely").foregroundStyle(.textSubdued).font(.system(size: 12))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(10)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.borderSubdued, lineWidth: 0.5))
             }
-            .foregroundStyle(
-                LinearGradient(
-                    colors: [.blue, Color(.accent), .pink],
-                    startPoint: .bottomLeading,
-                    endPoint: .topTrailing
-                )
-            )
+            .padding(30)
         }
     }
 
