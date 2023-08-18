@@ -32,7 +32,7 @@ struct MessageEditorSubmitButton: View {
             } else {
                 if !isResponding {
                     isResponding = true
-                    appState.startGenerating(appState.selectedCommand)
+                    appState.startGenerating()
                 }
             }
         }, label: {

@@ -34,7 +34,7 @@ struct MessageEditorTextEditor: View {
                         let isFilteredCommandsEmpty = appState.filteredCommands.isEmpty
 
                         if hasOnlyReturnKey, isTypingMessageNotEmpty, isFilteredCommandsEmpty {
-                            appState.startGenerating(self.appState.selectedCommand)
+                            appState.startGenerating()
                             return nil
                         }
                         return nsevent
@@ -70,16 +70,13 @@ struct MessageEditorTextEditor: View {
             if !query.hasPrefix("/") {
                 withAnimation {
                     appState.filteredCommands = []
-                    appState.showCommandPanel = false
                 }
 
             } else {
                 let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
                 withAnimation {
-                    appState.showCommandPanel = true
                     if trimmedValue.isEmpty {
                         appState.filteredCommands = Array(appState.commands)
-                        print("trimmedValue", appState.filteredCommands)
                     } else {
                         appState.filteredCommands = appState.commands.lazy.filter { command in
                             (command.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (command.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)

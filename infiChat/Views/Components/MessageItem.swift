@@ -14,7 +14,7 @@ struct MessageItem: View {
     @State var copyFinished = false
 
     var body: some View {
-        if let content = message.content,!content.isEmpty || hasError() {
+        if let content = message.content,!content.isEmpty || hasError() || showLoadingSpinner() {
             VStack(spacing: 0) {
                 VStack { // 控制消息的左右对齐
                     VStack(alignment: .leading) {

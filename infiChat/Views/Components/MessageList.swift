@@ -32,6 +32,12 @@ struct MessageList: View {
                                 .padding(.bottom, 15)
                                 .id(message.id)
                         }
+                        Text("END")
+                            .id("bottom")
+                            .padding(.bottom, 20)
+                            .foregroundStyle(.textNeutral)
+                            .font(.system(size: 12))
+                            .italic()
                     }
                     .readSize { size in
                         contentHeight = size.height
@@ -90,7 +96,7 @@ struct MessageList: View {
     func scrollToBottom(_ scroll: ScrollViewProxy) {
         DispatchQueue.main.async {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                scroll.scrollTo(appState.messages.last?.id, anchor: .bottom)
+                scroll.scrollTo("bottom", anchor: .bottom)
             }
         }
     }
