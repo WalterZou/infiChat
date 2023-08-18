@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct NavigationMenuButton: View {
+struct NavigationMenu: View {
     @EnvironmentObject var appState: AppState
 
     var body: some View {
@@ -44,11 +44,10 @@ struct NavigationMenuButton: View {
                 .font(.system(size: 20))
                 .foregroundColor(.textBase)
         }
-
         .frame(width: 30, height: 30)
     }
 }
 
 #Preview {
-    NavigationMenuButton()
+    NavigationMenu()
 }
