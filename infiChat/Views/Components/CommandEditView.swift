@@ -26,11 +26,11 @@ struct CommandEditView: View {
     private func saveCommand() {
         if let seletedCommandIndex = getSeletedCommandIndex() {
             selectedCommand?.name = commandName
-            selectedCommand?.prompt = commandContent
+            selectedCommand?.content = commandContent
             appState.commands[seletedCommandIndex] = selectedCommand!
             appState.store.contextSave()
         } else {
-            let newCommand = appState.store.newCommand(name: commandName, prompt: commandContent, icon: selectedEmoji)
+            let newCommand = appState.store.newCommand(name: commandName, content: commandContent, icon: selectedEmoji)
             appState.commands.insert(newCommand, at: 0)
         }
         dismiss()
@@ -106,7 +106,7 @@ struct CommandEditView: View {
             .onAppear {
                 if let selectedCommand = selectedCommand {
                     commandName = selectedCommand.name ?? ""
-                    commandContent = selectedCommand.prompt ?? ""
+                    commandContent = selectedCommand.content ?? ""
                     sheetTitle = "Edit Command"
                 }
             }

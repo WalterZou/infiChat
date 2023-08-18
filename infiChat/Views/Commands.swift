@@ -29,52 +29,50 @@ struct Commands: View {
                     }
                 )
                 #endif
-
-                Picker("", selection: $commandsTab) {
-                    Text("My Commands(\(appState.commands.count))").tag("myCommands")
-                    Text("Command Store(\(featuredCommands.count))").tag("commandLibrary")
-                }
-                .pickerStyle(.segmented)
-
                 if commandsTab == "myCommands" {
                     if appState.commands.count > 0 {
                         List {
-                            ForEach(appState.commands) { command in
-                                VStack {
-                                    CommandItem(command: command)
-                                    #if os(macOS)
-                                        .contextMenu {
-                                            Button {
+                            Section(header: Text("My Commands"), footer: Text("Only the commands in this list are searchable using the symbol \" / \".")) {
+                                ForEach(appState.commands) { command in
+                                    VStack {
+                                        CommandItem(command: command)
+                                        #if os(macOS)
+                                            .contextMenu {
+                                                Button {
+                                                    openSheet(command)
+                                                } label: {
+                                                    Label("Edit", systemImage: "square.and.pencil")
+                                                }
+                                                Button {
+                                                    deleteCommandById(command.id!)
+                                                } label: {
+                                                    Label("Delete", systemImage: "trash")
+                                                }
+                                            }
+                                        #else
+                                            .onTapGesture {
                                                 openSheet(command)
-                                            } label: {
-                                                Label("Edit", systemImage: "square.and.pencil")
                                             }
-                                            Button {
-                                                deleteCommandById(command.id!)
-                                            } label: {
-                                                Label("Delete", systemImage: "trash")
-                                            }
-                                        }
-                                    #else
-                                        .onTapGesture {
-                                            openSheet(command)
-                                        }
-                                    #endif
+                                        #endif
+                                    }
+                                }
+                                .onMove {
+                                    appState.commands.move(fromOffsets: $0, toOffset: $1)
+                                    saveCommandsOrder()
+                                }
+                                .onDelete { offsets in
+                                    deleteCommandByOffsets(offsets)
                                 }
                             }
-                            .onMove {
-                                appState.commands.move(fromOffsets: $0, toOffset: $1)
-                                saveCommandsOrder()
-                            }
-                            .onDelete { offsets in
-                                deleteCommandByOffsets(offsets)
-                            }
-                        }
+                        }.frame(maxHeight: .infinity)
                     } else {
                         Spacer()
                         VStack(alignment: .center) {
-                            Image(systemName: "sparkles").font(.system(size: 64)).padding(.bottom, 10)
-                            Text("Import from Command Store \n or \n Add your own commands").multilineTextAlignment(.center)
+                            Image(systemName: "sparkles").font(.system(size: 50)).padding(.bottom, 10)
+                            Text("Import commands from the Command Store \n or create your own commands.")
+                                .padding(.horizontal, 30)
+                                .multilineTextAlignment(.center)
+                                .font(.system(size: 12))
                         }.foregroundColor(.textSubdued)
                         Spacer()
                     }
@@ -84,12 +82,21 @@ struct Commands: View {
 
                             Section(header: Text(category)) {
                                 ForEach(featuredCommands.filter { $0.category == category }) { command in
-                                    FeaturedCommandItem(command: command)
+                                    CommandItem(featuredCommand: command)
                                 }
                             }
                         }
                     }
+                    .frame(maxHeight: .infinity)
                 }
+
+                Picker("", selection: $commandsTab) {
+                    Text("My Commands(\(appState.commands.count))").tag("myCommands")
+                    Text("Command Store(\(featuredCommands.count))").tag("commandLibrary")
+                }
+                .pickerStyle(.segmented)
+                .padding(10)
+                .background(.backgroundSecondary)
             }
             .sheet(
                 isPresented: $isShowingSheet
