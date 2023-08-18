@@ -26,6 +26,14 @@ struct ConversationItem: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 5) {
+                if let command = conversation.command {
+                    HStack {
+                        Text(command.icon ?? "✨")
+                        Text(command.name ?? "")
+                    }
+                    .foregroundColor(.textSubdued)
+                    .font(.system(size: 12))
+                }
                 Text(title)
                     .lineLimit(1)
                 VStack(alignment: .leading, spacing: 5) {

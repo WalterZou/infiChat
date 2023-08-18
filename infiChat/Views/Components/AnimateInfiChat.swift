@@ -16,11 +16,13 @@ struct AnimateInfiChat: View {
                 Text("infiChat")
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
-                HStack {
+                VStack {
                     Text("Chat Infinitely")
-                    Image(systemName: "infinity").foregroundStyle(.action)
-                    Text("with")
-                    Image(systemName: "sparkle").foregroundStyle(.action)
+                    HStack {
+                        Image(systemName: "infinity").foregroundStyle(.action)
+                        Text("with")
+                        Image(systemName: "sparkle").foregroundStyle(.action)
+                    }
                     Text("AI Commands")
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))

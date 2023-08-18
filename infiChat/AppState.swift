@@ -25,8 +25,6 @@ public final class AppState: ObservableObject {
     @Published var commands: [Command] = []
     @Published var selectedCommand: Command?
     @Published var filteredCommands: [Command] = []
-    @Published var showCommandPanel = false
-    @Published var commandMode: CommandMode = .contextless
     @Published var uniSheetView: AnyView? = nil
 
     init() {
@@ -68,14 +66,18 @@ public final class AppState: ObservableObject {
         messages = _messages.sorted(by: { ($0.created ?? Date.distantPast) < ($1.created ?? Date.distantPast) })
     }
 
-    func startGenerating(_ command: Command? = nil) {
+    func startGenerating(message: String? = nil, command: String? = nil) {
         var canSubmit: Bool {
             let trimmedMessage = typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
             return !isResponding && !trimmedMessage.isEmpty && trimmedMessage != "/"
         }
         guard canSubmit else { return }
+        let message = message != nil ? message : typingMessage
+        let command = command != nil ? command : selectedCommand?.content
+        let userMessage = store.newMessage(content: message, role: "user", conversation: conversation)
+        messages.append(userMessage)
         Task {
-            await fetchChatResult(typingMessage, command)
+            await fetchChatResult(message: message, command: command)
         }
     }
 
@@ -85,13 +87,14 @@ public final class AppState: ObservableObject {
                 isResponding = false
             }
         }
-        store.contextSave()
     }
 
     @MainActor
     func regenerateAssitantMessage(_ message: Message) async {
         removeMessages(from: message)
-        await requestChatStream()
+        if let userMessage = messages.last?.content {
+            await fetchChatResult(message: userMessage)
+        }
     }
 
     private func removeMessages(from message: Message) {
@@ -101,19 +104,39 @@ public final class AppState: ObservableObject {
     }
 
     @MainActor
-    func fetchChatResult(_ messageContent: String?, _ command: Command?) async {
-        guard messageContent != nil else { return }
-        let userMessage = store.newMessage(content: messageContent, role: "user", command: command, conversation: conversation)
-        messages.append(userMessage)
+    func fetchChatResult(message: String?, command: String? = nil) async {
+        guard let message = message else { return }
 
-        await requestChatStream()
-    }
-
-    @MainActor
-    private func requestChatStream() async {
         let apiToken = UserDefaults.standard.apiToken
+        let gptModel = UserDefaults.standard.gptModel
+        let contextSize = UserDefaults.standard.contextSize
+
         let openAI = OpenAI(apiToken: apiToken)
-        let query = initializeQuery()
+
+        var contextMessages = messages.suffix(contextSize).map { message in
+            Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)
+        }
+
+        var systemMessageContent: String?
+        if let command = command {
+            systemMessageContent = command
+        } else if let selectedCommand = selectedCommand {
+            systemMessageContent = selectedCommand.content
+        } else if let command = conversation?.command {
+            systemMessageContent = command.content
+        }
+
+        if let systemMessageContent = systemMessageContent {
+            let systemMessage = Chat(role: .system, content: systemMessageContent)
+            let userMessage = Chat(role: .user, content: message)
+            if conversation?.command != nil && selectedCommand == nil {
+                contextMessages.insert(systemMessage, at: 0)
+            } else {
+                contextMessages = [systemMessage, userMessage]
+            }
+        }
+
+        let query = ChatQuery(model: gptModel, messages: contextMessages)
 
         Task {
             await MainActor.run {
@@ -139,34 +162,15 @@ public final class AppState: ObservableObject {
                         impactFeedback() // iOS下有效
                         if choice.finishReason != nil {
                             stopGenerating()
+                            store.contextSave()
                         }
                     }
                 }
             }
-
         } catch {
             stopGenerating()
             respondError = error.localizedDescription
         }
-    }
-
-    private func initializeQuery() -> ChatQuery {
-        let contextSize = UserDefaults.standard.contextSize
-        let gptModel = UserDefaults.standard.gptModel
-        let lastMessage = messages.last
-        var contextMessages = messages.suffix(contextSize).map { message in
-            Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)
-        }
-        if let prompt = selectedCommand?.prompt {
-            let systemMessage = Chat(role: .system, content: prompt)
-            let userMessage = Chat(role: .user, content: lastMessage?.content)
-            if commandMode == .contextual {
-                contextMessages.insert(systemMessage, at: 0)
-            } else {
-                contextMessages = [systemMessage, userMessage]
-            }
-        }
-        return ChatQuery(model: gptModel, messages: contextMessages)
     }
 
     func rewriteUserMessage(_ message: Message) {
@@ -174,37 +178,48 @@ public final class AppState: ObservableObject {
         typingMessage = message.content ?? ""
     }
 
-    func createNewConversation() {
-        if let messagesCount = conversation?.messages?.count, messagesCount == 0 { return }
-        conversation = store.newConversation()
-        UserDefaults.standard.conversationId = conversation?.id
-        setConversation(conversation?.id)
+    func createNewConversation(command: Command? = nil) {
+        guard let messagesCount = conversation?.messages?.count, messagesCount == 0 else {
+            conversation = store.newConversation(command: command)
+            UserDefaults.standard.conversationId = conversation?.id
+            setConversation(conversation?.id)
+            return
+        }
+
+        conversation?.command = command
+        store.contextSave()
     }
 
-    func setSelectedCommand(_ command: Command? = nil, mode: CommandMode = .contextless) {
+    func setSelectedCommand(_ command: Command? = nil, isNewChat: Bool = false) {
         withAnimation {
             if let command = command {
-                selectedCommand = command
-                commandMode = mode
+                if isNewChat {
+                    createNewConversation(command: command)
+                    selectedCommand = nil
+                    impactFeedback()
+                } else {
+                    selectedCommand = command
+                }
             } else {
                 selectedCommand = nil
             }
+
             typingMessage = ""
             filteredCommands.removeAll()
         }
     }
 
-    func toggleCommandMode() {
-        if commandMode == .contextless {
-            commandMode = .contextual
-            createNewConversation()
-        } else {
-            commandMode = .contextless
-        }
-        impactFeedback()
-    }
-
     func dismissUniSheet() {
         uniSheetView = nil
     }
+}
+
+struct FeaturedCommand: Decodable, Identifiable, Hashable {
+    var id: Int
+    var icon: String
+    var name: String
+    var desc: String
+    var content: String
+    var language: String
+    var category: String
 }

@@ -54,11 +54,12 @@ struct PersistenceController {
     }
 
     // 创建新的会话
-    func newConversation() -> Conversation {
+    func newConversation(command: Command? = nil) -> Conversation {
         let viewContext = container.viewContext
         let conversation = Conversation(context: viewContext)
         conversation.id = UUID()
         conversation.created = Date()
+        conversation.command = command
         contextSave()
         return conversation
     }
@@ -112,49 +113,15 @@ struct PersistenceController {
         }
     }
 
-    // 从本地 JSON 文件加载 Commands 并存储到 CoreData（仅执行一次）
-    func loadCommandLibrary() {
-        let latestVersion = "1.0.1"
-        let currentVersion = UserDefaults.standard.commandStoreVersion
-        guard currentVersion != latestVersion else { return }
-
-        var commands: [FeaturedCommand] = []
-        let pathString = Bundle.main.path(forResource: "CommandStore", ofType: "json")
-        if let path = pathString {
-            let url = URL(fileURLWithPath: path)
-
-            do {
-                let data = try Data(contentsOf: url)
-
-                let decoder = JSONDecoder()
-
-                DispatchQueue.main.async {
-                    do {
-                        commands = try decoder.decode([FeaturedCommand].self, from: data)
-                        for command in commands {
-                            newCommand(name: command.name, prompt: command.prompt, icon: command.icon)
-                        }
-                        UserDefaults.standard.commandStoreVersion = latestVersion
-
-                    } catch {
-                        print("Decode Json Error")
-                    }
-                }
-            } catch {
-                print("Parse Data Error")
-            }
-        }
-    }
-
     // 创建新的 Command
-    func newCommand(name: String, prompt: String, icon: String) -> Command {
+    func newCommand(name: String, content: String, icon: String) -> Command {
         let viewContext = container.viewContext
         let newCommand = Command(context: viewContext)
         newCommand.id = UUID()
         newCommand.name = name
-        newCommand.prompt = prompt
+        newCommand.content = content
         newCommand.icon = icon
-//        contextSave()
+        contextSave()
         return newCommand
     }
 
@@ -205,7 +172,7 @@ struct PersistenceController {
 
 //
     // 创建新的 Message
-    func newMessage(content: String? = "", role: String, command: Command? = nil, conversation: Conversation? = nil) -> Message {
+    func newMessage(content: String? = "", role: String, conversation: Conversation? = nil) -> Message {
         let viewContext = container.viewContext
         let message = Message(context: viewContext)
         message.id = UUID()
@@ -213,9 +180,8 @@ struct PersistenceController {
         message.role = role
         message.created = Date()
         message.externalId = ""
-        message.command = command
         message.conversation = conversation
-//        contextSave()
+        contextSave()
         return message
     }
 

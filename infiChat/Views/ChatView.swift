@@ -9,7 +9,8 @@ import SwiftUI
 
 struct ChatView: View {
     @EnvironmentObject var appState: AppState
-    var isPresented: Binding<Bool> {
+
+    var presentUniSheet: Binding<Bool> {
         Binding<Bool>(
             get: { appState.uniSheetView != nil },
             set: { isPresented in
@@ -24,15 +25,20 @@ struct ChatView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 ZStack(alignment: .bottom) {
-                    MessageList()
-                    FilteredCommandPanel()
+                    ZStack(alignment: .top) {
+                        MessageList()
+                        NavigationToolbar()
+                    }
+                    CommandActionPanel()
                 }
-                MessageEditorX()
+                MessageEditor()
+            }
+            .uniSheet(isPresented: presentUniSheet) {
+                appState.uniSheetView
+            } customize: { config in
+                config.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false))
             }
         }
-        .uniSheet(isPresented: isPresented) {
-            appState.uniSheetView
-        } customize: { $0.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false)) }
     }
 }
 

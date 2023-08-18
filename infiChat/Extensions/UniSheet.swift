@@ -16,11 +16,11 @@ public extension View {
     ) -> some View {
         #if os(iOS)
         self.sheet(isPresented: isPresented) {
-            content()
+            content().frame(maxWidth: .infinity)
         }
         #elseif os(macOS)
         self.popup(isPresented: isPresented) {
-            prompt()
+            content().frame(maxWidth: .infinity)
         } customize: { parameters in
             customize(parameters)
         }
