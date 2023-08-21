@@ -72,22 +72,6 @@ struct MessageList: View {
                 Spacer()
                 AnimateInfiChat()
                 Spacer()
-//                VStack(alignment: .leading, spacing: 3) {
-//                    Text("Vitural Girl Freind").font(.system(size: 14))
-//                    Text("make me not lonely").foregroundStyle(.textSubdued).font(.system(size: 12))
-//                }
-//                .frame(maxWidth: .infinity)
-//                .frame(alignment: .leading)
-//                .padding(10)
-//                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.borderSubdued, lineWidth: 0.5))
-//
-//                VStack(alignment: .leading, spacing: 3) {
-//                    Text("Vitural Girl Freind").font(.system(size: 14))
-//                    Text("make me not lonely").foregroundStyle(.textSubdued).font(.system(size: 12))
-//                }
-//                .frame(maxWidth: .infinity)
-//                .padding(10)
-//                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.borderNeutral, lineWidth: 0.5))
             }
             .padding(30)
         }

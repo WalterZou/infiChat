@@ -63,16 +63,33 @@ struct MessageInputBox: View {
                 LoadingSpinner()
             }
         }
+        .onAppear {
+            #if os(iOS)
+                NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
+                    withAnimation {
+                        appState.showCommandPanel = false
+                    }
+                }
+                NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
+                    withAnimation {
+                        withAnimation {
+                            appState.showCommandPanel = true
+                        }
+                    }
+                }
+            #endif
+        }
     }
 
     private func searchCommands(_ query: String) {
         withAnimation {
             if !query.hasPrefix("@") {
-                appState.filteredCommands = []
+                appState.showCommandPanel = false
 
             } else {
                 let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "@"))
                 withAnimation {
+                    appState.showCommandPanel = true
                     if trimmedValue.isEmpty {
                         appState.filteredCommands = Array(appState.commands)
                     } else {

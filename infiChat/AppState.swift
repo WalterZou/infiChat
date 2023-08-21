@@ -26,6 +26,7 @@ public final class AppState: ObservableObject {
     @Published var selectedCommand: Command?
     @Published var filteredCommands: [Command] = []
     @Published var uniSheetView: AnyView? = nil
+    @Published var showCommandPanel = false
 
     init() {
         setConversation()
@@ -209,7 +210,7 @@ public final class AppState: ObservableObject {
             selectedCommand = nil
             typingMessage = ""
         }
-        filteredCommands.removeAll()
+        showCommandPanel = false
     }
 
     func dismissUniSheet() {

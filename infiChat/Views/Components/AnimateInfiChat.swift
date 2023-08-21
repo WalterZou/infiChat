@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct AnimateInfiChat: View {
-    @State var textIsAppName: Bool = true
+    @State var textIsAppName: Bool = false
     var body: some View {
         VStack {
             Image("infiChat").font(.system(size: 60)).foregroundStyle(.action).opacity(textIsAppName ? 0.8 : 1)
@@ -34,12 +34,7 @@ struct AnimateInfiChat: View {
             toggleText()
         }
         .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                withAnimation(.spring(duration: 1)) {
-                    toggleText()
-                }
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                 withAnimation(.spring(duration: 1)) {
                     toggleText()
                 }

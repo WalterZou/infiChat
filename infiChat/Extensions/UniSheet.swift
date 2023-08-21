@@ -27,3 +27,7 @@ public extension View {
         #endif
     }
 }
+
+extension AnyView: Identifiable {
+    public var id: UUID { UUID() }
+}
