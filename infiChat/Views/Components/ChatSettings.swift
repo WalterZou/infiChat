@@ -36,6 +36,7 @@ struct ChatSettings: View {
                         Image(systemName: "xmark.circle")
 
                             .font(.system(size: 12))
+                            .foregroundStyle(.textSubdued)
                             .onTapGesture {
                                 apiToken = ""
                             }

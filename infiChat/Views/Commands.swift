@@ -16,6 +16,7 @@ struct Commands: View {
     @State private var sheetTitle = "New Command"
     @State private var commandsTab = "myCommands"
     @State var featuredCommands: [FeaturedCommand] = []
+    @AppStorage("showCreateChatconfirmationDialog") var showCreateChatconfirmationDialog = true
 
     var body: some View {
         NavigationStack {
@@ -32,11 +33,10 @@ struct Commands: View {
                 if commandsTab == "myCommands" {
                     if appState.commands.count > 0 {
                         List {
-                            Section(header: Text("My Commands"), footer: Text("Only the commands in this list are searchable using the symbol \" / \".")) {
+                            Section(header: Text("Search commands using @ in chat input box")) {
                                 ForEach(appState.commands) { command in
                                     VStack {
                                         CommandItem(command: command)
-                                        #if os(macOS)
                                             .contextMenu {
                                                 Button {
                                                     openSheet(command)
@@ -49,11 +49,10 @@ struct Commands: View {
                                                     Label("Delete", systemImage: "trash")
                                                 }
                                             }
-                                        #else
                                             .onTapGesture {
-                                                openSheet(command)
+                                                appState.setSelectedCommand(command, isNewChat: true)
+                                                appState.dismissUniSheet()
                                             }
-                                        #endif
                                     }
                                 }
                                 .onMove {

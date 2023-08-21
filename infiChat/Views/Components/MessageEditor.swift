@@ -27,8 +27,16 @@ struct MessageEditor: View {
             MessageEditorToolbar()
             #endif
             HStack(spacing: 10) {
-                MessageEditorTextEditor()
-                MessageEditorSubmitButton()
+                MessageInputBox()
+                #if os(macOS)
+                MessageSubmitButton()
+                #else
+                if showMenuButton {
+                    NavigationMenu()
+                } else {
+                    MessageSubmitButton()
+                }
+                #endif
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)

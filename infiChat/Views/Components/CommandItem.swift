@@ -15,6 +15,10 @@ struct CommandItem: View {
     var body: some View {
         HStack {
             if let command = command {
+//                Image(systemName: "line.3.horizontal")
+//                    .foregroundColor(.textNeutral)
+//                    .padding(.trailing, 10)
+//                    .font(.system(size: 12))
                 Text(command.icon ?? "✨").frame(width: 40).font(.system(size: 24))
                 VStack(alignment: .leading) {
                     HStack {
@@ -32,9 +36,13 @@ struct CommandItem: View {
                     .font(.system(size: 14))
                     .foregroundStyle(.textSubdued)
                 }
-                Image(systemName: "line.3.horizontal")
-                    .foregroundColor(.textSubdued)
-                    .padding(.leading, 10)
+                Text("Chat")
+                    .padding(.horizontal, 10)
+                    .frame(height: 24)
+                    .background(.ultraThinMaterial)
+                    .cornerRadius(12)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.textSubdued)
             }
             if let command = featuredCommand {
                 VStack {
