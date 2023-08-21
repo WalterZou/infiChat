@@ -1,5 +1,5 @@
 //
-//  MessageEditorTextEditor.swift
+//  MessageInputBox.swift
 //  infiChat
 //
 //  Created by Walter on 2023/8/9.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct MessageEditorTextEditor: View {
+struct MessageInputBox: View {
     @EnvironmentObject var appState: AppState
     @FocusState var isFocused
 
@@ -47,7 +47,7 @@ struct MessageEditorTextEditor: View {
                 .overlay {
                     if appState.typingMessage.isEmpty {
                         HStack {
-                            Text("/ or Message").foregroundColor(.textSubdued)
+                            Text("@ or Message").foregroundColor(.textSubdued)
                             Spacer()
                         }
                         .padding(.leading, 20)
@@ -67,13 +67,11 @@ struct MessageEditorTextEditor: View {
 
     private func searchCommands(_ query: String) {
         withAnimation {
-            if !query.hasPrefix("/") {
-                withAnimation {
-                    appState.filteredCommands = []
-                }
+            if !query.hasPrefix("@") {
+                appState.filteredCommands = []
 
             } else {
-                let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "@"))
                 withAnimation {
                     if trimmedValue.isEmpty {
                         appState.filteredCommands = Array(appState.commands)
@@ -82,6 +80,16 @@ struct MessageEditorTextEditor: View {
                             (command.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (command.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)
                         }.map { $0 }
                     }
+
+                    if let lastSpaceIndex = trimmedValue.lastIndex(of: " ") {
+                        let trimmedWithoutLastSpace = trimmedValue.prefix(upTo: lastSpaceIndex)
+                        let matchingCommand = appState.commands.first { command in
+                            command.name?.localizedCaseInsensitiveCompare(trimmedWithoutLastSpace) == .orderedSame
+                        }
+                        appState.selectedCommand = matchingCommand
+                    } else {
+                        appState.selectedCommand = nil
+                    }
                 }
             }
         }
@@ -89,5 +97,5 @@ struct MessageEditorTextEditor: View {
 }
 
 #Preview {
-    MessageEditorTextEditor()
+    MessageInputBox()
 }

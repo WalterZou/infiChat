@@ -1,5 +1,5 @@
 //
-//  MessageEditorSubmitButton.swift
+//  MessageSubmitButton.swift
 //  infiChat
 //
 //  Created by Walter on 2023/8/9.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct MessageEditorSubmitButton: View {
+struct MessageSubmitButton: View {
     @EnvironmentObject var appState: AppState
     @State var isResponding: Bool = false
     func isDisabled() -> Bool {
@@ -50,5 +50,5 @@ struct MessageEditorSubmitButton: View {
 }
 
 #Preview {
-    MessageEditorSubmitButton()
+    MessageSubmitButton()
 }
