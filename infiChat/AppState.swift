@@ -191,22 +191,25 @@ public final class AppState: ObservableObject {
     }
 
     func setSelectedCommand(_ command: Command? = nil, isNewChat: Bool = false) {
-        withAnimation {
-            if let command = command {
-                if isNewChat {
-                    createNewConversation(command: command)
-                    selectedCommand = nil
-                    impactFeedback()
-                } else {
-                    selectedCommand = command
-                }
-            } else {
+        if let command = command {
+            if isNewChat {
+                createNewConversation(command: command)
                 selectedCommand = nil
+                typingMessage = ""
+                impactFeedback()
+            } else {
+                selectedCommand = command
+                if let commandName = command.name {
+                    typingMessage = "@\(commandName) "
+                } else {
+                    typingMessage = ""
+                }
             }
-
+        } else {
+            selectedCommand = nil
             typingMessage = ""
-            filteredCommands.removeAll()
         }
+        filteredCommands.removeAll()
     }
 
     func dismissUniSheet() {

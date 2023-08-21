@@ -15,6 +15,7 @@ struct infiChatApp: App {
         WindowGroup {
             ChatView()
                 .background(.backgroundPrimary)
+                .foregroundStyle(.textBase)
                 .environmentObject(appState)
         }
         #if os(macOS)

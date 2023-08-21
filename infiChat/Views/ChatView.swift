@@ -25,16 +25,16 @@ struct ChatView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 ZStack(alignment: .bottom) {
-                    ZStack(alignment: .top) {
-                        MessageList()
-                        NavigationToolbar()
-                    }
+                    MessageList()
+                    CommandIndicator()
                     CommandActionPanel()
                 }
                 MessageEditor()
             }
             .uniSheet(isPresented: presentUniSheet) {
-                appState.uniSheetView
+                VStack {
+                    appState.uniSheetView
+                }.frame(maxWidth: .infinity, maxHeight: .infinity)
             } customize: { config in
                 config.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false))
             }
