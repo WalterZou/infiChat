@@ -88,12 +88,14 @@ public final class AppState: ObservableObject {
                 isResponding = false
             }
         }
+        setSelectedCommand(nil)
     }
 
     @MainActor
     func regenerateAssitantMessage(_ message: Message) async {
         removeMessages(from: message)
         if let userMessage = messages.last?.content {
+            selectedCommand = commands.first { userMessage.contains("@\($0.name ?? "") ") }
             await fetchChatResult(message: userMessage)
         }
     }
