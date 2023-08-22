@@ -20,14 +20,15 @@ struct NavigationMenu: View {
                 }
 
                 Button(action: {
-                    appState.uniSheetView = AnyView(Commands())
-                }) {
-                    Label("AI Commands", systemImage: "sparkles.rectangle.stack")
-                }
-                Button(action: {
                     appState.uniSheetView = AnyView(History().presentationDetents([.medium, .large]))
                 }) {
                     Label("History", systemImage: "clock.arrow.circlepath")
+                }
+
+                Button(action: {
+                    appState.uniSheetView = AnyView(Commands())
+                }) {
+                    Label("AI Commands", systemImage: "sparkles.rectangle.stack")
                 }
             }
             Section {

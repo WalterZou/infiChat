@@ -12,6 +12,8 @@ import KeyboardShortcuts
 #endif
 
 struct Settings: View {
+    @EnvironmentObject var appState: AppState
+
     var body: some View {
 #if os(macOS)
         VStack {
@@ -34,6 +36,11 @@ struct Settings: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text("Settings").fontWeight(.bold)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done", action: {
+                        appState.dismissUniSheet()
+                    })
                 }
             }
         }

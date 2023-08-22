@@ -12,6 +12,8 @@ struct ChatSettings: View {
     @AppStorage("gptModel") private var gptModel: Model = UserDefaults.standard.gptModel
     @AppStorage("contextSize") private var contextSize: Int = UserDefaults.standard.contextSize
     @AppStorage("apiToken") private var apiToken: String = UserDefaults.standard.apiToken
+    @AppStorage("hapticFeedback") private var hapticFeedback: Bool = UserDefaults.standard.hapticFeedback
+
     @State private var hotKey: String = "Command+Option+Space"
     private let availableModels: [Model] = [
         .gpt3_5Turbo,
@@ -32,14 +34,6 @@ struct ChatSettings: View {
                         Image(systemName: "exclamationmark.circle.fill")
                             .foregroundColor(.red)
                             .font(.system(size: 16))
-                    } else {
-                        Image(systemName: "xmark.circle")
-
-                            .font(.system(size: 12))
-                            .foregroundStyle(.textSubdued)
-                            .onTapGesture {
-                                apiToken = ""
-                            }
                     }
                 }
                 Picker(selection: $gptModel) {
@@ -57,6 +51,10 @@ struct ChatSettings: View {
                 } label: {
                     Label("Memory", systemImage: "brain.head.profile").font(.system(size: 14))
                 }
+
+                Toggle(isOn: $hapticFeedback, label: {
+                    Label("Haptic Feedback", systemImage: "water.waves").font(.system(size: 14))
+                })
             }
         #else
             TextField("APIKey", text: $apiToken).textFieldStyle(.roundedBorder)

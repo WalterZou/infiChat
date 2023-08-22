@@ -69,7 +69,7 @@ public final class AppState: ObservableObject {
 
     func startGenerating(message: String? = nil, command: String? = nil) {
         guard !UserDefaults.standard.apiToken.isEmpty else {
-            uniSheetView = AnyView(Settings().presentationDetents([.medium, .large]))
+            showSettingsSheet()
             return
         }
         var canSubmit: Bool {
@@ -224,6 +224,10 @@ public final class AppState: ObservableObject {
 
     func dismissUniSheet() {
         uniSheetView = nil
+    }
+
+    func showSettingsSheet() {
+        uniSheetView = AnyView(Settings().presentationDetents([.medium, .large]))
     }
 }
 

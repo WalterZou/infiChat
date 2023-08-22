@@ -60,6 +60,14 @@ struct History: View {
                 ToolbarItem(placement: .principal) {
                     Text("History").fontWeight(.bold)
                 }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(action: {
+                        appState.dismissUniSheet()
+                    }, label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.ultraThinMaterial).font(.system(size: 14))
+                    })
+                }
             }
             #endif
             .onAppear {

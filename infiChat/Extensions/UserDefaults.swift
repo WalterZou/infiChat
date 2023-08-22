@@ -15,7 +15,7 @@ extension UserDefaults {
         case contextSize
         case conversationId
         case commandsOrder
-        case commandStoreVersion
+        case hapticFeedback
     }
 
     func getValue<T>(forKey key: UserDefaultsKeys) -> T? {
@@ -85,12 +85,12 @@ extension UserDefaults {
         }
     }
 
-    var commandStoreVersion: String {
+    var hapticFeedback: Bool {
         get {
-            return getValue(forKey: .commandStoreVersion) ?? ""
+            return getValue(forKey: .hapticFeedback) ?? true
         }
         set {
-            setValue(newValue, forKey: .commandStoreVersion)
+            setValue(newValue, forKey: .hapticFeedback)
         }
     }
 }

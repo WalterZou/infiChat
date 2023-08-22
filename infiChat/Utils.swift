@@ -14,6 +14,7 @@
 var lastImpactTime: Date?
 func impactFeedback() {
     #if os(iOS)
+        guard UserDefaults.standard.hapticFeedback else { return }
         let generator = UIImpactFeedbackGenerator(style: .soft)
         let now = Date()
         if let lastTime = lastImpactTime, now.timeIntervalSince(lastTime) < 0.05 {

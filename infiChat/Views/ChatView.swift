@@ -21,6 +21,10 @@ struct ChatView: View {
         )
     }
 
+    var hasAPIToken: Bool {
+        !UserDefaults.standard.apiToken.isEmpty
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -36,6 +40,10 @@ struct ChatView: View {
                 appState.uniSheetView
             } customize: { config in
                 config.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false))
+            }
+            .onAppear {
+                guard !hasAPIToken else { return }
+                appState.showSettingsSheet()
             }
         }
     }

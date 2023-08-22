@@ -104,13 +104,20 @@ struct Commands: View {
             }
             #if os(iOS)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .cancellationAction) {
                     Button(action: { openSheet() }) {
                         Label("New Command", systemImage: "plus")
                     }
                 }
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .principal) {
                     Text("AI Commands").fontWeight(.bold)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(action: {
+                        appState.dismissUniSheet()
+                    }, label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.ultraThinMaterial).font(.system(size: 14))
+                    })
                 }
             }
             #endif

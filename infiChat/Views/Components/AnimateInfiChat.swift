@@ -8,13 +8,13 @@
 import SwiftUI
 
 struct AnimateInfiChat: View {
-    @State var textIsAppName: Bool = false
+    @State var textIsAppName: Bool = true
     var body: some View {
         VStack {
             Image("infiChat").font(.system(size: 60)).foregroundStyle(.action).opacity(textIsAppName ? 0.8 : 1)
             if textIsAppName {
                 Text("infiChat")
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.move(edge: .top).combined(with: .opacity))
             } else {
                 VStack {
                     Text("Chat Infinitely")
@@ -25,7 +25,7 @@ struct AnimateInfiChat: View {
                     }
                     Text("AI Commands")
                 }
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .font(.system(size: 14))

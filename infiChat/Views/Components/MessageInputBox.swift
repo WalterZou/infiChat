@@ -74,6 +74,7 @@ struct MessageInputBox: View {
                     withAnimation {
                         withAnimation {
                             appState.showCommandPanel = true
+                            searchCommands(appState.typingMessage)
                         }
                     }
                 }
