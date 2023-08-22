@@ -19,6 +19,7 @@ struct infiChatApp: App {
                 .environmentObject(appState)
         }
         #if os(macOS)
+        .defaultSize(width: 400, height: 600)
         .windowStyle(.hiddenTitleBar)
         #endif
     }
