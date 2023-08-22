@@ -19,19 +19,14 @@ struct CommandStatusBar: View {
     var body: some View {
         HStack {
             if hasInlineCommand, let command = appState.selectedCommand {
-                CommandIndicator(command: command, isInlineCommand: true)
+                CommandIndicator(command: command, isInlineCommand: true, isReactive: true)
             }
             if let command = appState.conversation?.command, !hasInlineCommand {
-                CommandIndicator(command: command, isInlineCommand: false)
+                CommandIndicator(command: command, isInlineCommand: false, isReactive: true)
             }
         }
         .padding(.horizontal, 15)
         .padding(.vertical, 5)
-        .onTapGesture {
-            appState.uniSheetView = AnyView(
-                AboutCommand()
-            )
-        }
     }
 }
 

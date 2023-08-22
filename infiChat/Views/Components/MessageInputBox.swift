@@ -97,17 +97,8 @@ struct MessageInputBox: View {
                             (command.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (command.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)
                         }.map { $0 }
                     }
-
-                    if let lastSpaceIndex = trimmedValue.lastIndex(of: " ") {
-                        let trimmedWithoutLastSpace = trimmedValue.prefix(upTo: lastSpaceIndex)
-                        let matchingCommand = appState.commands.first { command in
-                            command.name?.localizedCaseInsensitiveCompare(trimmedWithoutLastSpace) == .orderedSame
-                        }
-                        appState.selectedCommand = matchingCommand
-                    } else {
-                        appState.selectedCommand = nil
-                    }
                 }
+                appState.selectedCommand = appState.commands.first { query.contains("@\($0.name ?? "") ") }
             }
         }
     }

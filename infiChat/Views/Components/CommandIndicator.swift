@@ -16,8 +16,15 @@ struct CommandIndicator: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            Text(command.icon ?? "✨")
-            Text(command.name ?? "")
+            HStack {
+                Text(command.icon ?? "✨")
+                Text(command.name ?? "")
+            }
+            .onTapGesture {
+                appState.uniSheetView = AnyView(
+                    AboutCommand()
+                )
+            }
             Image(systemName: isInlineCommand ? "xmark" : "sparkle")
                 .foregroundColor(isInlineCommand ? .textSubdued : .action)
                 .padding(.leading, 2)

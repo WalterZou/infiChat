@@ -28,7 +28,7 @@ struct CommandItem: View {
                     HStack {
                         Rectangle()
                             .frame(width: 4)
-                            .foregroundColor(.borderNeutral)
+                            .foregroundColor(.borderSubdued)
                             .frame(height: 32)
                         Text(command.content ?? "")
                             .lineLimit(2)
@@ -52,7 +52,6 @@ struct CommandItem: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(command.name)
                     Text(command.desc)
-                        .lineLimit(3)
                         .foregroundColor(.textSubdued)
                         .font(.system(size: 12))
                 }
