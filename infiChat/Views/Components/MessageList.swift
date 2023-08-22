@@ -47,6 +47,7 @@ struct MessageList: View {
                         if newHeight - previousContentHeight > 10 {
                             scrollToBottom(scroll)
                             previousContentHeight = newHeight
+//                            print(newHeight)
                         }
                     }
                 }

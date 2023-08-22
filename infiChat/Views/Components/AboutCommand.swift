@@ -18,15 +18,15 @@ struct AboutCommand: View {
                     if let command = appState.conversation?.command {
                         CommandIndicator(command: command, isInlineCommand: false)
                     }
-                    Text("In a chat, you can set a default command that will be used as the system message along with context messages.The number of context messages can be configured in \"Settings-Chat-Memory\". ")
+                    Text("In a chat, you can set a default command that will be used as the system message along with context messages. The number of context messages can be configured in \"Settings-Chat-Memory\". ")
                 } header: {
-                    Label("Default Mode", systemImage: "star.bubble").foregroundStyle(.action)
+                    Label("Global Mode", systemImage: "star.bubble").foregroundStyle(.action)
                 }
                 Section {
                     if let command = appState.selectedCommand {
                         CommandIndicator(command: command, isInlineCommand: true)
                     }
-                    Text("You can also use the @ symbol to use the command inline the message. When used inline, it will not include the context message. The priority of inline commands is higher than that of default commands.")
+                    Text("You can also use the @ symbol to use the command inline the message. When used inline, it will not include the context message. The priority of inline commands is higher than that of global commands.")
 
                 } header: {
                     Label("Inline Mode", systemImage: "at").foregroundStyle(.action)

@@ -7,7 +7,7 @@
         <attribute name="icon" attributeType="String" defaultValueString="✨"/>
         <attribute name="id" attributeType="UUID" defaultValueString="6372A9C4-7A0B-48E4-9A2A-3D2BFB810822" usesScalarValueType="NO"/>
         <attribute name="language" optional="YES" attributeType="String"/>
-        <attribute name="name" attributeType="String" defaultValueString=""/>
+        <attribute name="name" attributeType="String" defaultValueString="AI Command"/>
         <relationship name="conversation" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Conversation" inverseName="command" inverseEntity="Conversation"/>
         <uniquenessConstraints>
             <uniquenessConstraint>

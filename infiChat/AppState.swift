@@ -68,6 +68,10 @@ public final class AppState: ObservableObject {
     }
 
     func startGenerating(message: String? = nil, command: String? = nil) {
+        guard !UserDefaults.standard.apiToken.isEmpty else {
+            uniSheetView = AnyView(Settings().presentationDetents([.medium, .large]))
+            return
+        }
         var canSubmit: Bool {
             let trimmedMessage = typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
             return !isResponding && !trimmedMessage.isEmpty && trimmedMessage != "/"
@@ -78,7 +82,7 @@ public final class AppState: ObservableObject {
         let userMessage = store.newMessage(content: message, role: "user", conversation: conversation)
         messages.append(userMessage)
         Task {
-            await fetchChatResult(message: message, command: command)
+            await fetchChatResult(messageContent: message, commandContent: command)
         }
     }
 
@@ -96,7 +100,7 @@ public final class AppState: ObservableObject {
         removeMessages(from: message)
         if let userMessage = messages.last?.content {
             selectedCommand = commands.first { userMessage.contains("@\($0.name ?? "") ") }
-            await fetchChatResult(message: userMessage)
+            await fetchChatResult(messageContent: userMessage)
         }
     }
 
@@ -107,8 +111,8 @@ public final class AppState: ObservableObject {
     }
 
     @MainActor
-    func fetchChatResult(message: String?, command: String? = nil) async {
-        guard let message = message else { return }
+    func fetchChatResult(messageContent: String?, commandContent: String? = nil) async {
+        guard var messageContent = messageContent else { return }
 
         let apiToken = UserDefaults.standard.apiToken
         let gptModel = UserDefaults.standard.gptModel
@@ -121,8 +125,8 @@ public final class AppState: ObservableObject {
         }
 
         var systemMessageContent: String?
-        if let command = command {
-            systemMessageContent = command
+        if let commandContent = commandContent {
+            systemMessageContent = commandContent
         } else if let selectedCommand = selectedCommand {
             systemMessageContent = selectedCommand.content
         } else if let command = conversation?.command {
@@ -131,10 +135,13 @@ public final class AppState: ObservableObject {
 
         if let systemMessageContent = systemMessageContent {
             let systemMessage = Chat(role: .system, content: systemMessageContent)
-            let userMessage = Chat(role: .user, content: message)
             if conversation?.command != nil && selectedCommand == nil {
                 contextMessages.insert(systemMessage, at: 0)
             } else {
+                if let command = selectedCommand {
+                    messageContent = messageContent.replacingOccurrences(of: "@\(command.name ?? "") ", with: "")
+                }
+                let userMessage = Chat(role: .user, content: messageContent)
                 contextMessages = [systemMessage, userMessage]
             }
         }

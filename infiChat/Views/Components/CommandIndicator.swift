@@ -16,36 +16,46 @@ struct CommandIndicator: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            HStack {
+            HStack(spacing: 3) {
                 Text(command.icon ?? "✨")
                 Text(command.name ?? "")
+                Text(isInlineCommand ? "Inline" : "Global")
+                    .padding(.horizontal, 3)
+                    .padding(.vertical, 1)
+                    .font(.system(size: 10))
+                    .background(.action)
+                    .cornerRadius(2)
+                    .foregroundStyle(.white)
             }
             .onTapGesture {
                 appState.uniSheetView = AnyView(
                     AboutCommand()
                 )
             }
-            Image(systemName: isInlineCommand ? "xmark" : "sparkle")
-                .foregroundColor(isInlineCommand ? .textSubdued : .action)
-                .padding(.leading, 2)
-                .font(.system(size: 10))
-                .onTapGesture {
-                    guard isInlineCommand, isReactive else { return }
-                    withAnimation(.easeInOut(duration: 0.5)) {
-                        appState.selectedCommand = nil
-                        appState.typingMessage = ""
+            if isInlineCommand,!appState.isResponding {
+                Image(systemName: "xmark")
+                    .foregroundColor(.textSubdued)
+                    .padding(.leading, 2)
+                    .font(.system(size: 10))
+                    .onTapGesture {
+                        guard isReactive else { return }
+                        withAnimation(.easeInOut(duration: 0.5)) {
+                            appState.selectedCommand = nil
+                            appState.typingMessage = ""
+                        }
                     }
-                }
+            }
         }
         .frame(height: 30)
         .padding(.horizontal, 10)
         .font(.system(size: 12))
         .background(.ultraThinMaterial)
+        .opacity(isSparkleVisible ? 1 : 0.5)
         .cornerRadius(15)
         .transition(.push(from: .bottom))
         .onAppear {
-            guard !isInlineCommand, isReactive else { return }
-            Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            guard isReactive else { return }
+            Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
                 withAnimation(.easeInOut(duration: 0.5)) {
                     if appState.isResponding { isSparkleVisible.toggle() } else {
                         isSparkleVisible = true

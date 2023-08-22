@@ -14,12 +14,12 @@ struct MessageItem: View {
     @State var copyFinished = false
 
     var body: some View {
-        if let content = message.content,!content.isEmpty || hasError() || showLoadingSpinner() {
+        if let content = message.content,!content.isEmpty || hasError() || showBlinkCursor() {
             VStack(spacing: 0) {
                 VStack { // 控制消息的左右对齐
                     VStack(alignment: .leading) {
-                        if showLoadingSpinner() {
-                            LoadingSpinner()
+                        if showBlinkCursor() {
+                            BlinkingCursor()
                         }
 
                         if !content.isEmpty {
@@ -65,7 +65,7 @@ struct MessageItem: View {
                                 Button {
                                     appState.rewriteUserMessage(message)
                                 } label: {
-                                    Label("Rewrite", systemImage: "square.and.pencil")
+                                    Label("Re-edit", systemImage: "square.and.pencil")
                                 }
                             }
 
@@ -80,7 +80,7 @@ struct MessageItem: View {
                 .padding(.horizontal, 15)
                 .frame(maxWidth: .infinity, alignment: getMessageAlignment())
 #if os(macOS)
-                if !showLoadingSpinner() {
+                if !showBlinkCursor() {
                     HStack {
                         if isAssitant() {
                             Button {
@@ -115,7 +115,7 @@ struct MessageItem: View {
         }
     }
 
-    private func showLoadingSpinner() -> Bool {
+    private func showBlinkCursor() -> Bool {
         if let respondingMessageId = appState.respondingMessage?.id, let content = message.content {
             return message.id == respondingMessageId && content.isEmpty && appState.isResponding
         } else { return false }

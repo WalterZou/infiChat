@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		D100E5E62A935D2900BE4AEF /* CommandIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D100E5E52A935D2900BE4AEF /* CommandIndicator.swift */; };
 		D100E5E82A935D9900BE4AEF /* AboutCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = D100E5E72A935D9900BE4AEF /* AboutCommand.swift */; };
+		D100E5EA2A94905C00BE4AEF /* BlinkingCursor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D100E5E92A94905C00BE4AEF /* BlinkingCursor.swift */; };
 		D10300992A822F44007487E7 /* MessageEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10300982A822F44007487E7 /* MessageEditor.swift */; };
 		D103009B2A82469F007487E7 /* Pinyin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D103009A2A82469F007487E7 /* Pinyin.swift */; };
 		D103009F2A833743007487E7 /* CommandActionPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D103009E2A833743007487E7 /* CommandActionPanel.swift */; };
@@ -69,6 +70,7 @@
 /* Begin PBXFileReference section */
 		D100E5E52A935D2900BE4AEF /* CommandIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandIndicator.swift; sourceTree = "<group>"; };
 		D100E5E72A935D9900BE4AEF /* AboutCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutCommand.swift; sourceTree = "<group>"; };
+		D100E5E92A94905C00BE4AEF /* BlinkingCursor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlinkingCursor.swift; sourceTree = "<group>"; };
 		D10300982A822F44007487E7 /* MessageEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageEditor.swift; sourceTree = "<group>"; };
 		D103009A2A82469F007487E7 /* Pinyin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pinyin.swift; sourceTree = "<group>"; };
 		D103009E2A833743007487E7 /* CommandActionPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandActionPanel.swift; sourceTree = "<group>"; };
@@ -173,6 +175,7 @@
 				D10300A22A83393F007487E7 /* MessageSubmitButton.swift */,
 				D10300A02A833792007487E7 /* NavigationMenu.swift */,
 				D1A3928C2A79FB67002671CC /* PopupHeader.swift */,
+				D100E5E92A94905C00BE4AEF /* BlinkingCursor.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -325,6 +328,7 @@
 				D100E5E82A935D9900BE4AEF /* AboutCommand.swift in Sources */,
 				D1CEB7F92A5CF10D000D4052 /* Commands.swift in Sources */,
 				D1E0C28C2A77999600050E67 /* ReadViewSize.swift in Sources */,
+				D100E5EA2A94905C00BE4AEF /* BlinkingCursor.swift in Sources */,
 				D1D5EE372A4307A800D3AE5B /* AppState.swift in Sources */,
 				D15455C82A6E860D00CBD47E /* KeyboardShortcuts.swift in Sources */,
 				D19548952A3C066C00B22865 /* infiChatApp.swift in Sources */,

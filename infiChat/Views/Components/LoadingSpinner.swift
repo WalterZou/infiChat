@@ -15,17 +15,17 @@ struct LoadingSpinner: View {
     var body: some View {
         HStack(spacing: 3) {
             ForEach(0 ..< dotCount, id: \.self) { _ in
-                Rectangle()
+                Circle()
                     .frame(width: 3, height: 3)
                     .foregroundColor(.textBase)
             }
             Spacer()
         }
         .onAppear {
-            self.startTimer()
+            startTimer()
         }
         .onDisappear {
-            self.stopTimer()
+            stopTimer()
         }
         .frame(width: 25, height: 16)
     }
