@@ -8,10 +8,11 @@
 import SwiftUI
 
 struct PopupHeader<Content: View>: View {
+    @EnvironmentObject var appState: AppState
     @State var title: String?
-    @State var showDragBar: Bool? = true
-    @State var showCloseButton: Bool? = false
-    var extra: () -> Content? = { EmptyView() as? Content }
+    @State var showDragBar: Bool = true
+    @State var showCloseButton: Bool = false
+    var extra: () -> Content?
 
     var body: some View {
         VStack(alignment: .center) {
@@ -21,13 +22,15 @@ struct PopupHeader<Content: View>: View {
                 }
                 Spacer()
                 extra() // 使用尾随闭包来调用 extra
-                if let showCloseButton = showCloseButton, extra() == nil && showCloseButton {
-                    Image(systemName: "xmark.circle").foregroundColor(.secondary)
+                if showCloseButton {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.textSubdued).font(.system(size: 14)).onTapGesture {
+                        appState.dismissUniSheet()
+                    }
                 }
             }
             .padding(15)
             .overlay(alignment: .top) {
-                if let showDragBar = showDragBar, showDragBar {
+                if showDragBar {
                     Rectangle().frame(width: 20, height: 4).foregroundColor(.secondary).cornerRadius(2).padding(.top, 10)
                 }
             }

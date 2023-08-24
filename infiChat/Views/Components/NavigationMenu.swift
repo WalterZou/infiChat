@@ -18,7 +18,6 @@ struct NavigationMenu: View {
                 }) {
                     Label("Settings", systemImage: "gear")
                 }
-
                 Button(action: {
                     appState.uniSheetView = AnyView(History().presentationDetents([.medium, .large]))
                 }) {

@@ -53,8 +53,8 @@ struct ConversationItem: View {
         .contentShape(Rectangle())
         #if os(macOS)
             .padding(10)
-            .background(.backgroundNeutral)
-            .cornerRadius(5)
+            .background(.backgroundPrimary)
+            .cornerRadius(10)
         #endif
     }
 }

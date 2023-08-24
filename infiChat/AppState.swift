@@ -23,7 +23,8 @@ public final class AppState: ObservableObject {
     @Published var respondingMessage: Message?
     @Published var respondError: String = ""
     @Published var commands: [Command] = []
-    @Published var selectedCommand: Command?
+    @Published var globalCommand: Command?
+    @Published var inlineCommand: Command?
     @Published var filteredCommands: [Command] = []
     @Published var uniSheetView: AnyView? = nil
     @Published var showCommandPanel = false
@@ -65,6 +66,23 @@ public final class AppState: ObservableObject {
 
         let _messages = conversation?.messages?.allObjects as? [Message] ?? []
         messages = _messages.sorted(by: { ($0.created ?? Date.distantPast) < ($1.created ?? Date.distantPast) })
+        globalCommand = conversation?.command
+    }
+
+    func createNewConversation(command: Command? = nil) {
+        guard !messages.isEmpty else {
+            updateGlobalCommand(command)
+            return
+        }
+        conversation = store.newConversation(command: command)
+        UserDefaults.standard.conversationId = conversation?.id
+        setConversation(conversation?.id)
+    }
+
+    func updateGlobalCommand(_ command: Command?) {
+        globalCommand = command
+        conversation?.command = command
+        store.contextSave()
     }
 
     func startGenerating(message: String? = nil, command: String? = nil) {
@@ -78,7 +96,7 @@ public final class AppState: ObservableObject {
         }
         guard canSubmit else { return }
         let message = message != nil ? message : typingMessage
-        let command = command != nil ? command : selectedCommand?.content
+        let command = command != nil ? command : inlineCommand?.content
         let userMessage = store.newMessage(content: message, role: "user", conversation: conversation)
         messages.append(userMessage)
         Task {
@@ -99,7 +117,7 @@ public final class AppState: ObservableObject {
     func regenerateAssitantMessage(_ message: Message) async {
         removeMessages(from: message)
         if let userMessage = messages.last?.content {
-            selectedCommand = commands.first { userMessage.contains("@\($0.name ?? "") ") }
+            inlineCommand = commands.first { userMessage.contains("@\($0.name ?? "") ") }
             await fetchChatResult(messageContent: userMessage)
         }
     }
@@ -127,7 +145,7 @@ public final class AppState: ObservableObject {
         var systemMessageContent: String?
         if let commandContent = commandContent {
             systemMessageContent = commandContent
-        } else if let selectedCommand = selectedCommand {
+        } else if let selectedCommand = inlineCommand {
             systemMessageContent = selectedCommand.content
         } else if let command = conversation?.command {
             systemMessageContent = command.content
@@ -135,10 +153,10 @@ public final class AppState: ObservableObject {
 
         if let systemMessageContent = systemMessageContent {
             let systemMessage = Chat(role: .system, content: systemMessageContent)
-            if conversation?.command != nil && selectedCommand == nil {
+            if conversation?.command != nil && inlineCommand == nil {
                 contextMessages.insert(systemMessage, at: 0)
             } else {
-                if let command = selectedCommand {
+                if let command = inlineCommand {
                     messageContent = messageContent.replacingOccurrences(of: "@\(command.name ?? "") ", with: "")
                 }
                 let userMessage = Chat(role: .user, content: messageContent)
@@ -188,27 +206,15 @@ public final class AppState: ObservableObject {
         typingMessage = message.content ?? ""
     }
 
-    func createNewConversation(command: Command? = nil) {
-        guard let messagesCount = conversation?.messages?.count, messagesCount == 0 else {
-            conversation = store.newConversation(command: command)
-            UserDefaults.standard.conversationId = conversation?.id
-            setConversation(conversation?.id)
-            return
-        }
-
-        conversation?.command = command
-        store.contextSave()
-    }
-
     func setSelectedCommand(_ command: Command? = nil, isNewChat: Bool = false) {
         if let command = command {
             if isNewChat {
                 createNewConversation(command: command)
-                selectedCommand = nil
+                inlineCommand = nil
                 typingMessage = ""
                 impactFeedback()
             } else {
-                selectedCommand = command
+                inlineCommand = command
                 if let commandName = command.name {
                     typingMessage = "@\(commandName) "
                 } else {
@@ -216,7 +222,7 @@ public final class AppState: ObservableObject {
                 }
             }
         } else {
-            selectedCommand = nil
+            inlineCommand = nil
             typingMessage = ""
         }
         showCommandPanel = false

@@ -58,10 +58,10 @@ struct MessageInputBox: View {
                 .onChange(of: appState.typingMessage) { newValue in
                     searchCommands(newValue)
                 }
-
-            if appState.isResponding {
-                LoadingSpinner()
-            }
+//
+//            if appState.isResponding {
+//                LoadingSpinner()
+//            }
         }
         .onAppear {
             #if os(iOS)
@@ -72,10 +72,8 @@ struct MessageInputBox: View {
                 }
                 NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
                     withAnimation {
-                        withAnimation {
-                            appState.showCommandPanel = true
-                            searchCommands(appState.typingMessage)
-                        }
+                        appState.showCommandPanel = true
+                        searchCommands(appState.typingMessage)
                     }
                 }
             #endif
@@ -99,7 +97,7 @@ struct MessageInputBox: View {
                         }.map { $0 }
                     }
                 }
-                appState.selectedCommand = appState.commands.first { query.contains("@\($0.name ?? "") ") }
+                appState.inlineCommand = appState.commands.first { query.contains("@\($0.name ?? "") ") }
             }
         }
     }

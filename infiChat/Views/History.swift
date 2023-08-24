@@ -62,11 +62,7 @@ struct History: View {
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action: {
-                        appState.dismissUniSheet()
-                    }, label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.ultraThinMaterial).font(.system(size: 14))
-                    })
+                    SheetDismissButton()
                 }
             }
             #endif

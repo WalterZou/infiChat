@@ -22,41 +22,41 @@ struct ChatSettings: View {
         .gpt4_32k,
     ]
     var body: some View {
-        #if os(iOS)
-            Section("Chat") {
-                HStack {
-                    Label("API Key", systemImage: "key.viewfinder").font(.system(size: 14))
-                    TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
-                        .foregroundStyle(.textSubdued)
-                        .multilineTextAlignment(.trailing)
+        Section("Chat") {
+#if os(iOS)
+            HStack {
+                Label("API Key", systemImage: "key.viewfinder")
+                TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
+                    .foregroundStyle(.textSubdued)
+                    .multilineTextAlignment(.trailing)
 
-                    if apiToken.isEmpty {
-                        Image(systemName: "exclamationmark.circle.fill")
-                            .foregroundColor(.red)
-                            .font(.system(size: 16))
-                    }
+                if apiToken.isEmpty {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .foregroundColor(.red)
+                        .font(.system(size: 16))
                 }
-                Picker(selection: $gptModel) {
-                    ForEach(availableModels, id: \.self) { model in
-                        Text(verbatim: model)
-                    }
-                } label: {
-                    Label("Model", systemImage: "cube.transparent").font(.system(size: 14))
-                }
-
-                Picker(selection: $contextSize) {
-                    ForEach(0 ..< 51, id: \.self) { count in
-                        Text(String(count))
-                    }
-                } label: {
-                    Label("Memory", systemImage: "brain.head.profile").font(.system(size: 14))
-                }
-
-                Toggle(isOn: $hapticFeedback, label: {
-                    Label("Haptic Feedback", systemImage: "water.waves").font(.system(size: 14))
-                })
             }
-        #else
+            Picker(selection: $gptModel) {
+                ForEach(availableModels, id: \.self) { model in
+                    Text(verbatim: model)
+                }
+            } label: {
+                Label("Model", systemImage: "cube.transparent")
+            }
+
+            Picker(selection: $contextSize) {
+                ForEach(0 ..< 51, id: \.self) { count in
+                    Text(String(count))
+                }
+            } label: {
+                Label("Memory", systemImage: "brain.head.profile")
+            }
+
+            Toggle(isOn: $hapticFeedback, label: {
+                Label("Haptic Feedback", systemImage: "water.waves")
+            })
+
+#else
             TextField("APIKey", text: $apiToken).textFieldStyle(.roundedBorder)
             Picker("Model", selection: $gptModel) {
                 ForEach(availableModels, id: \.self) { model in
@@ -68,7 +68,8 @@ struct ChatSettings: View {
                     Text(String(count))
                 }
             }
-        #endif
+#endif
+        }
     }
 }
 

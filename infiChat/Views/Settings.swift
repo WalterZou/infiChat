@@ -15,37 +15,52 @@ struct Settings: View {
     @EnvironmentObject var appState: AppState
 
     var body: some View {
-#if os(macOS)
-        VStack {
-            PopupHeader(title: "Settings", extra: { EmptyView() })
-            Form {
-                ChatSettings()
-                KeyboardShortcuts.Recorder("HotKey", name: .activeApp)
-            }
-            .padding(20)
-            Spacer()
-        }
-        .background(.ultraThinMaterial)
-        .cornerRadius(tl: 15, tr: 15)
-
-#else
         NavigationStack {
-            Form {
-                ChatSettings()
+            VStack(spacing: 0) {
+                #if os(macOS)
+                PopupHeader(title: "Settings", extra: { EmptyView() })
+                #endif
+
+                Form {
+                    ChatSettings()
+                    if UserDefaults.standard.apiToken.isEmpty {
+                        Section {
+                            Text("Please set up your OpenAI API Key. You can apply for it on the official OpenAI website.").foregroundStyle(.action)
+                            Link(destination: URL(string: "https://platform.openai.com/account/api-keys")!) {
+                                HStack {
+                                    Text("https://platform.openai.com/account/api-keys")
+                                    Spacer()
+                                    Image(systemName: "chevron.right.circle")
+                                }
+                            }
+                            .font(.footnote)
+                        }
+                    }
+                    #if os(macOS)
+                    Section("System") {
+                        KeyboardShortcuts.Recorder("HotKey", name: .activeApp)
+                    }
+
+                    #endif
+                }
+                #if os(macOS)
+                .padding(20)
+                .padding(.bottom, 40)
+                .background(.ultraThinMaterial)
+                #endif
             }
+
+            #if os(iOS)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text("Settings").fontWeight(.bold)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: {
-                        appState.dismissUniSheet()
-                    })
+                    SheetDismissButton(text: "Done")
                 }
             }
+            #endif
         }
-
-#endif
     }
 }
 

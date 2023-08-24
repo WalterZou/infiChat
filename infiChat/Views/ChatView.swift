@@ -35,12 +35,18 @@ struct ChatView: View {
                 }
                 MessageEditor()
             }
-
-            .uniSheet(isPresented: presentUniSheet) {
+            #if os(iOS)
+            .sheet(item: $appState.uniSheetView) { uniSheetView in
+                uniSheetView
+            }
+            #endif
+            #if os(macOS)
+            .popup(isPresented: presentUniSheet) {
                 appState.uniSheetView
             } customize: { config in
                 config.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false))
             }
+            #endif
             .onAppear {
                 guard !hasAPIToken else { return }
                 appState.showSettingsSheet()
