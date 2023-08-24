@@ -99,7 +99,6 @@ struct Commands: View {
                 }
             }
             #if os(macOS)
-            .padding(20)
             .background(.ultraThinMaterial)
             .cornerRadius(tl: 15, tr: 15)
             #endif
