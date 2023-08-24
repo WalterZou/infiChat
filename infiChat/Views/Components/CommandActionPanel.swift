@@ -101,6 +101,9 @@ struct CommandActionPanel: View {
 #endif
                                 }
                             }
+                            .onChange(of: appState.filteredCommands.count) { _ in
+                                preSelectedCommandIndex = 0
+                            }
                         }
                         .frame(height: min(160, CGFloat(appState.filteredCommands.count * 40)))
                         .padding(.vertical, 2)
