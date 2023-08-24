@@ -47,7 +47,11 @@ struct CommandActionPanel: View {
             if !appState.filteredCommands.isEmpty {
                 VStack(spacing: 0) {
                     HStack {
+#if os(macOS)
+                        Text("Click or Enter to use inline, Doubble click or Tab to create a chat with it.")
+#else
                         Text("Tap to use inline, double tap to create a chat with it.")
+#endif
                         Spacer()
                         Image(systemName: "questionmark.circle")
                     }

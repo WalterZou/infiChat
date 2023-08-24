@@ -14,8 +14,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sindresorhus/KeyboardShortcuts",
       "state" : {
-        "revision" : "8b1a9ce78c2f35c8a55dcc95897573abd2cc4f6e",
-        "version" : "1.13.0"
+        "revision" : "43bedc929042742384e5a87b576c17de5394bd7e",
+        "version" : "1.14.0"
       }
     },
     {
@@ -23,8 +23,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/LiYanan2004/MarkdownView",
       "state" : {
-        "revision" : "a0c5f07d930d203dc21d5792df4d789c01fcb47a",
-        "version" : "1.4.0"
+        "revision" : "f4fdaf6dfd993ed9b1c899aa22401a04becbc306",
+        "version" : "1.5.0"
       }
     },
     {
@@ -41,8 +41,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/MacPaw/OpenAI",
       "state" : {
-        "revision" : "a51a7fde78173e57b9166d38d1f665d17a3c4383",
-        "version" : "0.2.3"
+        "revision" : "c45f3320ffa760f043c0239f724850c0e4f8bde5",
+        "version" : "0.2.4"
       }
     },
     {

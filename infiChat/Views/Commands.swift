@@ -24,7 +24,7 @@ struct Commands: View {
                 #if os(macOS)
                 PopupHeader(
                     title: "AI Commands", extra: {
-                        Button(action: { openSheet() }) {
+                        Button(action: { editCommand() }) {
                             Label("New Command", systemImage: "plus")
                         }.buttonStyle(.plain)
                     }
@@ -36,10 +36,10 @@ struct Commands: View {
                             Section(header: Text("Search commands using @ in chat input box")) {
                                 ForEach(appState.commands) { command in
                                     VStack {
-                                        CommandItem(command: command)
+                                        CommandItem(command: command, editCommand: editCommand)
                                             .contextMenu {
                                                 Button {
-                                                    openSheet(command)
+                                                    editCommand(command)
                                                 } label: {
                                                     Label("Edit", systemImage: "square.and.pencil")
                                                 }
@@ -48,10 +48,6 @@ struct Commands: View {
                                                 } label: {
                                                     Label("Delete", systemImage: "trash")
                                                 }
-                                            }
-                                            .onTapGesture {
-                                                appState.setSelectedCommand(command, isNewChat: true)
-                                                appState.dismissUniSheet()
                                             }
                                     }
                                 }
@@ -63,7 +59,7 @@ struct Commands: View {
                                     deleteCommandByOffsets(offsets)
                                 }
                             }
-                        }.frame(maxHeight: .infinity)
+                        }
                     } else {
                         Spacer()
                         VStack(alignment: .center) {
@@ -86,7 +82,6 @@ struct Commands: View {
                             }
                         }
                     }
-                    .frame(maxHeight: .infinity)
                 }
 
                 Picker("", selection: $commandsTab) {
@@ -97,6 +92,17 @@ struct Commands: View {
                 .padding(10)
                 .background(.backgroundSecondary)
             }
+            .onAppear {
+                loadCommandStore()
+                if appState.commands.isEmpty {
+                    commandsTab = "commandLibrary"
+                }
+            }
+            #if os(macOS)
+            .padding(20)
+            .background(.ultraThinMaterial)
+            .cornerRadius(tl: 15, tr: 15)
+            #endif
             .sheet(
                 isPresented: $isShowingSheet
             ) {
@@ -105,7 +111,7 @@ struct Commands: View {
             #if os(iOS)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(action: { openSheet() }) {
+                    Button(action: { editCommand() }) {
                         Label("New Command", systemImage: "plus")
                     }
                 }
@@ -113,25 +119,14 @@ struct Commands: View {
                     Text("AI Commands").fontWeight(.bold)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action: {
-                        appState.dismissUniSheet()
-                    }, label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.ultraThinMaterial).font(.system(size: 14))
-                    })
+                    SheetDismissButton()
                 }
             }
             #endif
         }
-        .onAppear {
-            loadCommandStore()
-        }
-        #if os(macOS)
-        .background(.ultraThinMaterial)
-        .cornerRadius(tl: 15, tr: 15)
-        #endif
     }
 
-    func openSheet(_ command: Command? = nil) {
+    func editCommand(_ command: Command? = nil) {
         selectedCommand = command
         sheetTitle = (selectedCommand != nil) ? "Edit Command" : "New Command"
         isShowingSheet = true

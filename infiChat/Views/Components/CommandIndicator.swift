@@ -9,41 +9,40 @@ import SwiftUI
 
 struct CommandIndicator: View {
     @EnvironmentObject var appState: AppState
-    @State var command: Command
-    @State var isInlineCommand: Bool = false
-    @State var isReactive: Bool = false
     @State private var isSparkleVisible = true
+    var command: Command
+    var isInlineCommand: Bool = false
+    var isReactive: Bool = false
 
     var body: some View {
         HStack(spacing: 3) {
             HStack(spacing: 3) {
                 Text(command.icon ?? "✨")
-                Text(command.name ?? "")
-                Text(isInlineCommand ? "Inline" : "Global")
-                    .padding(.horizontal, 3)
-                    .padding(.vertical, 1)
-                    .font(.system(size: 10))
-                    .background(.action)
-                    .cornerRadius(2)
-                    .foregroundStyle(.white)
+                Text(command.name ?? "").foregroundStyle(.action)
+                if isInlineCommand {
+                    Text("INLINE")
+                        .frame(height: 14)
+                        .padding(.horizontal, 4)
+                        .font(.system(size: 10))
+                        .background(.ultraThinMaterial)
+                        .cornerRadius(7)
+                        .foregroundStyle(.textSubdued)
+                        .opacity(0.8)
+                }
+            }
+            .onTapGesture(count: 2) {
+                if isInlineCommand {
+                    appState.inlineCommand = nil
+                    appState.typingMessage = ""
+                } else {
+                    appState.createNewConversation(command: nil)
+                }
+                impactFeedback()
             }
             .onTapGesture {
                 appState.uniSheetView = AnyView(
                     AboutCommand()
                 )
-            }
-            if isInlineCommand,!appState.isResponding {
-                Image(systemName: "xmark")
-                    .foregroundColor(.textSubdued)
-                    .padding(.leading, 2)
-                    .font(.system(size: 10))
-                    .onTapGesture {
-                        guard isReactive else { return }
-                        withAnimation(.easeInOut(duration: 0.5)) {
-                            appState.selectedCommand = nil
-                            appState.typingMessage = ""
-                        }
-                    }
             }
         }
         .frame(height: 30)
@@ -63,5 +62,6 @@ struct CommandIndicator: View {
                 }
             }
         }
+        .ignoresSafeArea()
     }
 }

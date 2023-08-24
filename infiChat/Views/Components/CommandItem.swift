@@ -12,13 +12,10 @@ struct CommandItem: View {
     @State var command: Command? = nil
     @State var featuredCommand: FeaturedCommand? = nil
     @State var imported = false
+    var editCommand: (_ command: Command?) -> Void = { _ in }
     var body: some View {
         HStack {
             if let command = command {
-//                Image(systemName: "line.3.horizontal")
-//                    .foregroundColor(.textNeutral)
-//                    .padding(.trailing, 10)
-//                    .font(.system(size: 12))
                 Text(command.icon ?? "✨").frame(width: 40).font(.system(size: 24))
                 VStack(alignment: .leading) {
                     HStack {
@@ -36,6 +33,10 @@ struct CommandItem: View {
                     .font(.system(size: 14))
                     .foregroundStyle(.textSubdued)
                 }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    editCommand(command)
+                }
                 Text("Chat")
                     .padding(.horizontal, 10)
                     .frame(height: 24)
@@ -43,6 +44,10 @@ struct CommandItem: View {
                     .cornerRadius(12)
                     .font(.system(size: 12))
                     .foregroundStyle(.textSubdued)
+                    .onTapGesture {
+                        appState.setSelectedCommand(command, isNewChat: true)
+                        appState.dismissUniSheet()
+                    }
             }
             if let command = featuredCommand {
                 VStack {
@@ -70,8 +75,8 @@ struct CommandItem: View {
         .contentShape(Rectangle())
         #if os(macOS)
             .padding(10)
-            .background(.backgroundSecondary)
-            .cornerRadius(5)
+            .background(.backgroundPrimary)
+            .cornerRadius(10)
         #endif
     }
 

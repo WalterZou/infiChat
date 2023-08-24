@@ -11,30 +11,63 @@ struct AboutCommand: View {
     @EnvironmentObject var appState: AppState
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text("About AI Command").fontWeight(.bold).padding(.vertical, 15)
-            Form {
-                Section {
-                    if let command = appState.conversation?.command {
-                        CommandIndicator(command: command, isInlineCommand: false)
+        NavigationStack {
+            VStack(spacing: 0) {
+                #if os(macOS)
+                PopupHeader(title: "About AI Command", showCloseButton: true, extra: { EmptyView() })
+                #endif
+                Form {
+                    Section {
+                        Text("In a chat, you can set a default command that will be used as the system message along with context messages. ")
+                        Text("The number of context messages can be configured in \"Settings-Chat-Memory\". ")
+                        Text("Only when the chat is empty, the default command can be removed by double tap.")
+                    } header: {
+                        HStack {
+                            Label("Default Command", systemImage: "star.bubble").foregroundStyle(.action)
+                            Spacer()
+                            if let command = appState.conversation?.command {
+                                CommandIndicator(command: command, isInlineCommand: false)
+                            }
+                        }
                     }
-                    Text("In a chat, you can set a default command that will be used as the system message along with context messages. The number of context messages can be configured in \"Settings-Chat-Memory\". ")
-                } header: {
-                    Label("Global Mode", systemImage: "star.bubble").foregroundStyle(.action)
-                }
-                Section {
-                    if let command = appState.selectedCommand {
-                        CommandIndicator(command: command, isInlineCommand: true)
-                    }
-                    Text("You can also use the @ symbol to use the command inline the message. When used inline, it will not include the context message. The priority of inline commands is higher than that of global commands.")
+                    #if os(macOS)
+                    .padding(.bottom, 20)
+                    #endif
+                    Section {
+                        Text("You can also use the @ symbol to use the command inline the message. When used inline, the request will not include the context message. ")
+                        Text("The priority of inline command is higher than that of default command.")
+                        Text("You can remove inline command by double tap.")
 
-                } header: {
-                    Label("Inline Mode", systemImage: "at").foregroundStyle(.action)
+                    } header: {
+                        HStack {
+                            Label("Inline Command", systemImage: "at").foregroundStyle(.action)
+                            Spacer()
+                            if let command = appState.inlineCommand {
+                                CommandIndicator(command: command, isInlineCommand: true)
+                            }
+                        }
+                    }
+                }
+
+                .foregroundStyle(.textSubdued)
+                #if os(macOS)
+                    .font(.system(size: 14))
+                    .padding(20)
+                    .background(.ultraThinMaterial)
+                #endif
+            }
+            #if os(iOS)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("About AI Command").fontWeight(.bold)
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    SheetDismissButton()
                 }
             }
-            .foregroundStyle(.textSubdued)
+            #endif
         }
-        .frame(maxWidth: .infinity)
         .presentationDetents([.medium])
     }
 }

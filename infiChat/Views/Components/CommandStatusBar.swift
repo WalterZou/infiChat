@@ -12,16 +12,29 @@ struct CommandStatusBar: View {
 
     var hasInlineCommand: Bool {
         withAnimation(.easeInOut) {
-            appState.selectedCommand != nil
+            appState.inlineCommand != nil
+        }
+    }
+
+    var inlineCommand: Command? {
+        withAnimation(.easeInOut) {
+            appState.inlineCommand
+        }
+    }
+
+    var globalCommand: Command? {
+        withAnimation(.easeInOut) {
+            appState.globalCommand
         }
     }
 
     var body: some View {
         HStack {
-            if hasInlineCommand, let command = appState.selectedCommand {
+            if let command = inlineCommand {
                 CommandIndicator(command: command, isInlineCommand: true, isReactive: true)
             }
-            if let command = appState.conversation?.command, !hasInlineCommand {
+
+            if let command = globalCommand, !hasInlineCommand {
                 CommandIndicator(command: command, isInlineCommand: false, isReactive: true)
             }
         }
