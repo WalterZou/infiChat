@@ -12,7 +12,8 @@ struct MessageInputBox: View {
     @FocusState var isFocused
 
     var body: some View {
-        ZStack(alignment: .trailing) {
+        VStack(spacing: 0) {
+            PasteBoardTextCard()
             TextEditor(text: $appState.typingMessage)
                 .textFieldStyle(.plain)
                 .scrollIndicators(.never)
@@ -23,7 +24,7 @@ struct MessageInputBox: View {
                 .padding(.horizontal, 15)
                 .padding(.vertical, 2)
             #if os(macOS)
-                .padding(.top, 9)
+                .padding(.vertical, 9)
                 .font(.system(size: 14))
                 .onAppear {
                     // TODO: 修复中文输入法Enter确认候选词导致的误提交
@@ -43,7 +44,7 @@ struct MessageInputBox: View {
             #endif
                 .frame(minHeight: 40, maxHeight: 400)
                 .fixedSize(horizontal: false, vertical: true)
-                .background(RoundedRectangle(cornerRadius: 20).stroke(isFocused ? .textBase : .borderBase, lineWidth: 0.5))
+
                 .overlay {
                     if appState.typingMessage.isEmpty {
                         HStack {
@@ -58,11 +59,8 @@ struct MessageInputBox: View {
                 .onChange(of: appState.typingMessage) { newValue in
                     searchCommands(newValue)
                 }
-//
-//            if appState.isResponding {
-//                LoadingSpinner()
-//            }
         }
+        .background(RoundedRectangle(cornerRadius: 20).stroke(isFocused ? .textBase : .borderBase, lineWidth: 0.5))
         .onAppear {
             #if os(iOS)
                 NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in

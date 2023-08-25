@@ -22,6 +22,7 @@
 		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
 		D11BB3C42A4BFDB50072D021 /* MessageList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C32A4BFDB50072D021 /* MessageList.swift */; };
 		D13933F72A8A0E16005D68CC /* ChatSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D13933F62A8A0E16005D68CC /* ChatSettings.swift */; };
+		D141DF5A2A983D0200145E34 /* PasteBoardTextCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D141DF592A983D0200145E34 /* PasteBoardTextCard.swift */; };
 		D15455C62A6E7CC600CBD47E /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D15455C52A6E7CC600CBD47E /* KeyboardShortcuts */; };
 		D15455C82A6E860D00CBD47E /* KeyboardShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15455C72A6E860D00CBD47E /* KeyboardShortcuts.swift */; };
 		D15B77262A73B83200A16767 /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B77252A73B83200A16767 /* Utils.swift */; };
@@ -84,6 +85,7 @@
 		D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingSpinner.swift; sourceTree = "<group>"; };
 		D11BB3C32A4BFDB50072D021 /* MessageList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageList.swift; sourceTree = "<group>"; };
 		D13933F62A8A0E16005D68CC /* ChatSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSettings.swift; sourceTree = "<group>"; };
+		D141DF592A983D0200145E34 /* PasteBoardTextCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteBoardTextCard.swift; sourceTree = "<group>"; };
 		D15455C72A6E860D00CBD47E /* KeyboardShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardShortcuts.swift; sourceTree = "<group>"; };
 		D15B38C02A49A05700B43975 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS16.4.sdk/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
 		D15B77252A73B83200A16767 /* Utils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utils.swift; sourceTree = "<group>"; };
@@ -179,6 +181,7 @@
 				D1A3928C2A79FB67002671CC /* PopupHeader.swift */,
 				D100E5E92A94905C00BE4AEF /* BlinkingCursor.swift */,
 				D17990B22A95E1EA00C3CF10 /* SheetDismissButton.swift */,
+				D141DF592A983D0200145E34 /* PasteBoardTextCard.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -359,6 +362,7 @@
 				D100E5E62A935D2900BE4AEF /* CommandIndicator.swift in Sources */,
 				D1A3928D2A79FB67002671CC /* PopupHeader.swift in Sources */,
 				D10300A12A833792007487E7 /* NavigationMenu.swift in Sources */,
+				D141DF5A2A983D0200145E34 /* PasteBoardTextCard.swift in Sources */,
 				D17990B32A95E1EA00C3CF10 /* SheetDismissButton.swift in Sources */,
 				D197E9142A66AA1F00C9A55A /* UserDefaults.swift in Sources */,
 				D13933F72A8A0E16005D68CC /* ChatSettings.swift in Sources */,

@@ -122,7 +122,7 @@ struct CommandActionPanel: View {
                                             preSelectedCommandIndex = 0
                                         }
 
-                                        scroll.scrollTo(appState.filteredCommands[index < appState.filteredCommands.count - 1 ? index + 1 : 0].id, anchor: .bottom)
+                                        scroll.scrollTo(appState.filteredCommands[preSelectedCommandIndex].id, anchor: .bottom)
                                         return nil
 
                                     case 126: // Up arrow key
@@ -131,7 +131,7 @@ struct CommandActionPanel: View {
                                         } else {
                                             preSelectedCommandIndex = appState.filteredCommands.count - 1
                                         }
-                                        scroll.scrollTo(appState.filteredCommands[index > 0 ? index - 1 : appState.filteredCommands.count - 1].id, anchor: .bottom)
+                                        scroll.scrollTo(appState.filteredCommands[preSelectedCommandIndex].id, anchor: .bottom)
                                         return nil
 
                                     case 36: // Enter key

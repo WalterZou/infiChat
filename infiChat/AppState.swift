@@ -28,6 +28,7 @@ public final class AppState: ObservableObject {
     @Published var filteredCommands: [Command] = []
     @Published var uniSheetView: AnyView? = nil
     @Published var showCommandPanel = false
+    @Published var pasteboardText = ""
 
     init() {
         setConversation()
@@ -41,8 +42,7 @@ public final class AppState: ObservableObject {
                 NSApplication.shared.activate(ignoringOtherApps: true)
                 let pasteBoard = NSPasteboard.general
                 if let clipboardString = pasteBoard.string(forType: .string) {
-                    self.typingMessage = clipboardString
-                    pasteBoard.clearContents()
+                    self.pasteboardText = clipboardString
                 }
             })
         #endif
@@ -95,8 +95,13 @@ public final class AppState: ObservableObject {
             return !isResponding && !trimmedMessage.isEmpty && trimmedMessage != "/"
         }
         guard canSubmit else { return }
-        let message = message != nil ? message : typingMessage
+        var message = message != nil ? message : typingMessage
         let command = command != nil ? command : inlineCommand?.content
+
+        if !pasteboardText.isEmpty {
+            message = "\"\(pasteboardText)\"\n\(message ?? "")"
+        }
+
         let userMessage = store.newMessage(content: message, role: "user", conversation: conversation)
         messages.append(userMessage)
         Task {
@@ -170,6 +175,7 @@ public final class AppState: ObservableObject {
             await MainActor.run {
                 isResponding = true
                 typingMessage = ""
+                pasteboardText = ""
                 respondError = ""
                 respondingMessage = store.newMessage(role: "assistant", conversation: conversation!)
                 messages.append(respondingMessage!)
