@@ -26,7 +26,7 @@ struct CommandActionPanel: View {
     var body: some View {
         if showNoCommandTip {
             HStack {
-                Text("No commands found. Add a command to get started.")
+                Text("No command found. Add a command to get started.")
                 Spacer()
                 Image(systemName: "chevron.right.circle")
                     .foregroundStyle(.textSubdued)
@@ -116,22 +116,28 @@ struct CommandActionPanel: View {
                                         let index = preSelectedCommandIndex < appState.filteredCommands.count ? preSelectedCommandIndex : 0
                                         switch nsevent.keyCode {
                                         case 125: // Down arrow key
-                                            if index < appState.filteredCommands.count - 1 {
-                                                preSelectedCommandIndex = index + 1
+                                            if !appState.filteredCommands.isEmpty {
+                                                if index < appState.filteredCommands.count - 1 {
+                                                    preSelectedCommandIndex = index + 1
+                                                } else {
+                                                    preSelectedCommandIndex = 0
+                                                }
+                                                return nil
                                             } else {
-                                                preSelectedCommandIndex = 0
+                                                return nsevent
                                             }
-
-                                            return nil
 
                                         case 126: // Up arrow key
-                                            if index > 0 {
-                                                preSelectedCommandIndex = index - 1
+                                            if !appState.filteredCommands.isEmpty {
+                                                if index > 0 {
+                                                    preSelectedCommandIndex = index - 1
+                                                } else {
+                                                    preSelectedCommandIndex = appState.filteredCommands.count - 1
+                                                }
+                                                return nil
                                             } else {
-                                                preSelectedCommandIndex = appState.filteredCommands.count - 1
+                                                return nsevent
                                             }
-
-                                            return nil
 
                                         case 36: // Enter key
 
@@ -143,8 +149,12 @@ struct CommandActionPanel: View {
                                             }
 
                                         case 53: // Escape key code
-                                            appState.setSelectedCommand(nil)
-                                            return nil
+                                            if appState.inlineCommand != nil {
+                                                appState.setSelectedCommand(nil)
+                                                return nil
+                                            } else {
+                                                return nsevent
+                                            }
 
                                         case 48: // Tab key
                                             if !appState.filteredCommands.isEmpty {

@@ -32,11 +32,13 @@ struct MessageInputBox: View {
                         let isReturnKey = nsevent.keyCode == 36
                         let isBackspaceKey = nsevent.keyCode == 51
                         let hasOnlyReturnKey = nsevent.modifierFlags.intersection([.shift]).isEmpty && isReturnKey
-                        let isTypingMessageNotEmpty = !appState.typingMessage.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty
+                        let isMessageNotEmpty = !(appState.typingMessage.isEmpty && appState.pasteboardText.isEmpty)
                         let isFilteredCommandsEmpty = appState.filteredCommands.isEmpty
 
-                        if hasOnlyReturnKey, isTypingMessageNotEmpty, isFilteredCommandsEmpty {
-                            appState.startGenerating()
+                        if hasOnlyReturnKey, isFilteredCommandsEmpty {
+                            if isMessageNotEmpty {
+                                appState.startGenerating()
+                            }
                             return nil
                         }
 
@@ -89,7 +91,7 @@ struct MessageInputBox: View {
         withAnimation {
             if !query.hasPrefix("@") {
                 appState.showCommandPanel = false
-
+                appState.filteredCommands.removeAll()
             } else {
                 let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "@"))
                 withAnimation {

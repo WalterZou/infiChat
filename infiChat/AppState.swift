@@ -90,11 +90,6 @@ public final class AppState: ObservableObject {
             showSettingsSheet()
             return
         }
-        var canSubmit: Bool {
-            let trimmedMessage = typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
-            return !isResponding && !trimmedMessage.isEmpty && trimmedMessage != "/"
-        }
-        guard canSubmit else { return }
         var message = message != nil ? message : typingMessage
         let command = command != nil ? command : inlineCommand?.content
 
@@ -102,10 +97,12 @@ public final class AppState: ObservableObject {
             message = "\"\(pasteboardText)\"\n\(message ?? "")"
         }
 
-        let userMessage = store.newMessage(content: message, role: "user", conversation: conversation)
-        messages.append(userMessage)
-        Task {
-            await fetchChatResult(messageContent: message, commandContent: command)
+        if let message = message,!message.isEmpty,!isResponding {
+            let userMessage = store.newMessage(content: message, role: "user", conversation: conversation)
+            messages.append(userMessage)
+            Task {
+                await fetchChatResult(messageContent: message, commandContent: command)
+            }
         }
     }
 
