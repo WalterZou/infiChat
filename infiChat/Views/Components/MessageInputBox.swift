@@ -30,6 +30,7 @@ struct MessageInputBox: View {
                     // TODO: 修复中文输入法Enter确认候选词导致的误提交
                     NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
                         let isReturnKey = nsevent.keyCode == 36
+                        let isBackspaceKey = nsevent.keyCode == 51
                         let hasOnlyReturnKey = nsevent.modifierFlags.intersection([.shift]).isEmpty && isReturnKey
                         let isTypingMessageNotEmpty = !appState.typingMessage.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty
                         let isFilteredCommandsEmpty = appState.filteredCommands.isEmpty
@@ -38,6 +39,12 @@ struct MessageInputBox: View {
                             appState.startGenerating()
                             return nil
                         }
+
+                        if isBackspaceKey, appState.typingMessage.isEmpty {
+                            appState.pasteboardText = ""
+                            return nil
+                        }
+
                         return nsevent
                     }
                 }

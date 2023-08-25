@@ -1,5 +1,5 @@
 //
-//  CommandSearchPanel.swift
+//  CommandActionPanel.swift
 //  infiChat
 //
 //  Created by Walter on 2023/8/9.
@@ -47,11 +47,11 @@ struct CommandActionPanel: View {
             if !appState.filteredCommands.isEmpty {
                 VStack(spacing: 0) {
                     HStack {
-#if os(macOS)
-                        Text("Click or Enter to use inline, Doubble click or Tab to create a chat with it.")
-#else
-                        Text("Tap to use inline, double tap to create a chat with it.")
-#endif
+                        #if os(macOS)
+                            Text("Click or Enter↵ to use inline, Doubble click or Tab⇥ to create a chat with it.")
+                        #else
+                            Text("Tap to use inline, double tap to create a chat with it.")
+                        #endif
                         Spacer()
                         Image(systemName: "questionmark.circle")
                     }
@@ -82,23 +82,23 @@ struct CommandActionPanel: View {
                                     .buttonStyle(.borderless)
                                     .padding(.horizontal, 20)
                                     .foregroundStyle(.textBase)
-#if os(iOS)
+                                    #if os(iOS)
                                         .overlay(Divider().frame(height: 0.5).background(.borderNeutral).padding(.leading, 50), alignment: .bottom)
-#endif
+                                    #endif
                                         .onTapGesture(count: 2) {
                                             appState.setSelectedCommand(command, isNewChat: true)
                                         }
                                         .onTapGesture {
                                             appState.setSelectedCommand(command)
                                         }
-#if os(macOS)
+                                    #if os(macOS)
                                         .background(index == preSelectedCommandIndex ? .accent.opacity(0.2) : .clear)
                                         .id(command.id)
                                         .onAppear {
                                             let index = preSelectedCommandIndex < appState.filteredCommands.count ? preSelectedCommandIndex : 0
                                             scroll.scrollTo(appState.filteredCommands[index].id, anchor: .bottom)
                                         }
-#endif
+                                    #endif
                                 }
                             }
                             .onChange(of: appState.filteredCommands.count) { _ in
@@ -109,7 +109,7 @@ struct CommandActionPanel: View {
                         .padding(.vertical, 2)
                         .scrollContentBackground(.hidden)
                         .scrollIndicators(.never)
-#if os(macOS)
+                        #if os(macOS)
                             .onAppear {
                                 NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
                                     withAnimation {
@@ -145,6 +145,7 @@ struct CommandActionPanel: View {
                                         case 53: // Escape key code
                                             appState.setSelectedCommand(nil)
                                             return nil
+
                                         case 48: // Tab key
                                             if !appState.filteredCommands.isEmpty {
                                                 appState.setSelectedCommand(appState.filteredCommands[preSelectedCommandIndex], isNewChat: true)
@@ -165,7 +166,7 @@ struct CommandActionPanel: View {
                                     scroll.scrollTo(id, anchor: .bottom)
                                 }
                             }
-#endif
+                        #endif
                     }
                 }
                 .background(.backgroundPrimary)
