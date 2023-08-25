@@ -109,58 +109,63 @@ struct CommandActionPanel: View {
                         .padding(.vertical, 2)
                         .scrollContentBackground(.hidden)
                         .scrollIndicators(.never)
-                        .onAppear {
 #if os(macOS)
-                            NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
-                                withAnimation {
-                                    let index = preSelectedCommandIndex < appState.filteredCommands.count ? preSelectedCommandIndex : 0
-                                    switch nsevent.keyCode {
-                                    case 125: // Down arrow key
-                                        if index < appState.filteredCommands.count - 1 {
-                                            preSelectedCommandIndex = index + 1
-                                        } else {
-                                            preSelectedCommandIndex = 0
-                                        }
+                            .onAppear {
+                                NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
+                                    withAnimation {
+                                        let index = preSelectedCommandIndex < appState.filteredCommands.count ? preSelectedCommandIndex : 0
+                                        switch nsevent.keyCode {
+                                        case 125: // Down arrow key
+                                            if index < appState.filteredCommands.count - 1 {
+                                                preSelectedCommandIndex = index + 1
+                                            } else {
+                                                preSelectedCommandIndex = 0
+                                            }
 
-                                        scroll.scrollTo(appState.filteredCommands[preSelectedCommandIndex].id, anchor: .bottom)
-                                        return nil
-
-                                    case 126: // Up arrow key
-                                        if index > 0 {
-                                            preSelectedCommandIndex = index - 1
-                                        } else {
-                                            preSelectedCommandIndex = appState.filteredCommands.count - 1
-                                        }
-                                        scroll.scrollTo(appState.filteredCommands[preSelectedCommandIndex].id, anchor: .bottom)
-                                        return nil
-
-                                    case 36: // Enter key
-
-                                        if !appState.filteredCommands.isEmpty {
-                                            appState.setSelectedCommand(appState.filteredCommands[preSelectedCommandIndex])
                                             return nil
-                                        } else {
+
+                                        case 126: // Up arrow key
+                                            if index > 0 {
+                                                preSelectedCommandIndex = index - 1
+                                            } else {
+                                                preSelectedCommandIndex = appState.filteredCommands.count - 1
+                                            }
+
+                                            return nil
+
+                                        case 36: // Enter key
+
+                                            if !appState.filteredCommands.isEmpty {
+                                                appState.setSelectedCommand(appState.filteredCommands[preSelectedCommandIndex])
+                                                return nil
+                                            } else {
+                                                return nsevent
+                                            }
+
+                                        case 53: // Escape key code
+                                            appState.setSelectedCommand(nil)
+                                            return nil
+                                        case 48: // Tab key
+                                            if !appState.filteredCommands.isEmpty {
+                                                appState.setSelectedCommand(appState.filteredCommands[preSelectedCommandIndex], isNewChat: true)
+                                                return nil
+                                            } else {
+                                                return nsevent
+                                            }
+
+                                        default:
                                             return nsevent
                                         }
-
-                                    case 53: // Escape key code
-                                        appState.setSelectedCommand(nil)
-                                        return nil
-                                    case 48: // Tab key
-                                        if !appState.filteredCommands.isEmpty {
-                                            appState.setSelectedCommand(appState.filteredCommands[preSelectedCommandIndex], isNewChat: true)
-                                            return nil
-                                        } else {
-                                            return nsevent
-                                        }
-
-                                    default:
-                                        return nsevent
                                     }
                                 }
                             }
+                            .onChange(of: preSelectedCommandIndex) { _ in
+                                withAnimation {
+                                    let id = appState.filteredCommands[preSelectedCommandIndex].id
+                                    scroll.scrollTo(id, anchor: .bottom)
+                                }
+                            }
 #endif
-                        }
                     }
                 }
                 .background(.backgroundPrimary)
