@@ -119,7 +119,7 @@ public final class AppState: ObservableObject {
     func regenerateAssitantMessage(_ message: Message) async {
         removeMessages(from: message)
         if let userMessage = messages.last?.content {
-            inlineCommand = commands.first { userMessage.contains("@\($0.name ?? "") ") }
+            inlineCommand = commands.first { userMessage.contains("/\($0.name ?? "") ") }
             await fetchChatResult(messageContent: userMessage)
         }
     }
@@ -159,7 +159,7 @@ public final class AppState: ObservableObject {
                 contextMessages.insert(systemMessage, at: 0)
             } else {
                 if let command = inlineCommand {
-                    messageContent = messageContent.replacingOccurrences(of: "@\(command.name ?? "") ", with: "")
+                    messageContent = messageContent.replacingOccurrences(of: "/\(command.name ?? "") ", with: "")
                 }
                 let userMessage = Chat(role: .user, content: messageContent)
                 contextMessages = [systemMessage, userMessage]
@@ -219,7 +219,7 @@ public final class AppState: ObservableObject {
             } else {
                 inlineCommand = command
                 if let commandName = command.name {
-                    typingMessage = "@\(commandName) "
+                    typingMessage = "/\(commandName) "
                 } else {
                     typingMessage = ""
                 }

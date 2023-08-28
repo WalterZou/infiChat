@@ -19,7 +19,7 @@ struct CommandActionPanel: View {
 
     var showNoCommandTip: Bool {
         withAnimation {
-            appState.commands.isEmpty && appState.typingMessage.hasPrefix("@")
+            appState.commands.isEmpty && appState.typingMessage.hasPrefix("/")
         }
     }
 
@@ -48,9 +48,9 @@ struct CommandActionPanel: View {
                 VStack(spacing: 0) {
                     HStack {
                         #if os(macOS)
-                            Text("Click or Enter↵ to use inline, Doubble click or Tab⇥ to create a chat with it.")
+                            Text("Click or Enter↵ to use inline, Doubble-click or Tab⇥ to create a new chat with it.")
                         #else
-                            Text("Tap to use inline, double tap to create a chat with it.")
+                            Text("Tap to use inline, Doubble-click to create a new chat with it.")
                         #endif
                         Spacer()
                         Image(systemName: "questionmark.circle")
@@ -73,7 +73,7 @@ struct CommandActionPanel: View {
                                     let command = appState.filteredCommands[index]
                                     HStack(spacing: 10) {
                                         Text(command.icon ?? "✨").frame(width: 20)
-                                        Text("@\(command.name ?? "")")
+                                        Text("/\(command.name ?? "")")
                                         Spacer()
                                     }
                                     .font(.system(size: 14))

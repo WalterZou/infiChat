@@ -15,7 +15,22 @@ struct CommandIndicator: View {
     var isReactive: Bool = false
 
     var body: some View {
-        HStack(spacing: 3) {
+        Menu {
+            Button("About AI Bots", systemImage: "info.circle", action: {
+                appState.uniSheetView = AnyView(
+                    AboutCommand()
+                )
+            })
+            Button("Remove Default Bot", systemImage: "xmark.circle", action: {
+                if isInlineCommand {
+                    appState.inlineCommand = nil
+                    appState.typingMessage = ""
+                } else {
+                    appState.createNewConversation(command: nil)
+                }
+                impactFeedback()
+            })
+        } label: {
             HStack(spacing: 3) {
                 Text(command.icon ?? "✨")
                 Text(command.name ?? "").foregroundStyle(.action)
@@ -30,38 +45,37 @@ struct CommandIndicator: View {
                         .opacity(0.8)
                 }
             }
-            .onTapGesture(count: 2) {
-                if isInlineCommand {
-                    appState.inlineCommand = nil
-                    appState.typingMessage = ""
-                } else {
-                    appState.createNewConversation(command: nil)
-                }
-                impactFeedback()
-            }
-            .onTapGesture {
-                appState.uniSheetView = AnyView(
-                    AboutCommand()
-                )
-            }
-        }
-        .frame(height: 30)
-        .padding(.horizontal, 10)
-        .font(.system(size: 12))
-        .background(.ultraThinMaterial)
-        .opacity(isSparkleVisible ? 1 : 0.5)
-        .cornerRadius(15)
-        .transition(.push(from: .bottom))
-        .onAppear {
-            guard isReactive else { return }
-            Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
-                withAnimation(.easeInOut(duration: 0.5)) {
-                    if appState.isResponding { isSparkleVisible.toggle() } else {
-                        isSparkleVisible = true
+//            .onTapGesture(count: 2) {
+//                if isInlineCommand {
+//                    appState.inlineCommand = nil
+//                    appState.typingMessage = ""
+//                } else {
+//                    appState.createNewConversation(command: nil)
+//                }
+//                impactFeedback()
+//            }
+//            .onTapGesture {
+//                appState.uniSheetView = AnyView(
+//                    AboutCommand()
+//                )
+//            }
+            .frame(height: 30)
+            .padding(.horizontal, 10)
+            .font(.system(size: 12))
+            .background(.ultraThinMaterial)
+            .opacity(isSparkleVisible ? 1 : 0.5)
+            .cornerRadius(15)
+            .transition(.push(from: .bottom))
+            .onAppear {
+                guard isReactive else { return }
+                Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+                    withAnimation(.easeInOut(duration: 0.5)) {
+                        if appState.isResponding { isSparkleVisible.toggle() } else {
+                            isSparkleVisible = true
+                        }
                     }
                 }
             }
         }
-        .ignoresSafeArea()
     }
 }

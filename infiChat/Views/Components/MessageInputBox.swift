@@ -57,7 +57,7 @@ struct MessageInputBox: View {
                 .overlay {
                     if appState.typingMessage.isEmpty {
                         HStack {
-                            Text("@ or Message").foregroundColor(.textSubdued)
+                            Text("/ or Message").foregroundColor(.textSubdued)
                             Spacer()
                         }
                         .padding(.leading, 20)
@@ -89,11 +89,11 @@ struct MessageInputBox: View {
 
     private func searchCommands(_ query: String) {
         withAnimation {
-            if !query.hasPrefix("@") {
+            if !query.hasPrefix("/") {
                 appState.showCommandPanel = false
                 appState.filteredCommands.removeAll()
             } else {
-                let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "@"))
+                let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
                 withAnimation {
                     appState.showCommandPanel = true
                     if trimmedValue.isEmpty {
@@ -104,7 +104,7 @@ struct MessageInputBox: View {
                         }.map { $0 }
                     }
                 }
-                appState.inlineCommand = appState.commands.first { query.contains("@\($0.name ?? "") ") }
+                appState.inlineCommand = appState.commands.first { query.contains("/\($0.name ?? "") ") }
             }
         }
     }
