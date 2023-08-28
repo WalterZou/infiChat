@@ -47,7 +47,6 @@ struct MessageList: View {
                         if newHeight - previousContentHeight > 10 {
                             scrollToBottom(scroll)
                             previousContentHeight = newHeight
-//                            print(newHeight)
                         }
                     }
                 }
@@ -57,9 +56,7 @@ struct MessageList: View {
                 }
 
                 .onChange(of: scrollViewHeight) { _ in
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        scrollToBottom(scroll)
-                    }
+                    scrollToBottom(scroll)
                 }
                 #if os(iOS)
                 .scrollDismissesKeyboard(.interactively)
@@ -79,7 +76,7 @@ struct MessageList: View {
     }
 
     func scrollToBottom(_ scroll: ScrollViewProxy) {
-        DispatchQueue.main.async {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                 scroll.scrollTo("bottom", anchor: .bottom)
             }

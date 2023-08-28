@@ -39,6 +39,7 @@ struct PersistenceController {
             }
         })
         container.viewContext.automaticallyMergesChangesFromParent = true
+        container.viewContext.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
     }
 
     // 保存数据变化
@@ -187,17 +188,19 @@ struct PersistenceController {
 
     // 删除单条（指定） Message
     func deleteStoredMessages(from message: Message) {
-        let viewContext = container.newBackgroundContext()
-        let fetchRequest: NSFetchRequest<Message> = Message.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "created >= %@", message.created! as NSDate)
+        let backgroundContext = container.newBackgroundContext()
+        backgroundContext.perform {
+            let fetchRequest: NSFetchRequest<Message> = Message.fetchRequest()
+            fetchRequest.predicate = NSPredicate(format: "created >= %@", message.created! as NSDate)
 
-        let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest as! NSFetchRequest<NSFetchRequestResult>)
+            let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest as! NSFetchRequest<NSFetchRequestResult>)
 
-        do {
-            try viewContext.execute(deleteRequest)
-            try viewContext.save()
-        } catch {
-            print("Failed to delete stored messages: \(error)")
+            do {
+                try backgroundContext.execute(deleteRequest)
+                try backgroundContext.save()
+            } catch {
+                print("Failed to delete stored messages:\(error)")
+            }
         }
     }
 }

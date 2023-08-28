@@ -18,9 +18,9 @@ struct AboutCommand: View {
                 #endif
                 Form {
                     Section {
-                        Text("In a chat, you can set a default command that will be used as the system message along with context messages. ")
-                        Text("The number of context messages can be configured in \"Settings-Chat-Memory\". ")
-                        Text("Only when the chat is empty, the default command can be removed by double tap.")
+                        Text("You can set a default AI command when creating a chat, which will be effective in every message you send.")
+                        Text("The chat will include contextual information based on the number you set in “Settings-Chat-Memory”.")
+                        Text("Only when the chat is empty, the default command can be removed by double-clicking.")
                     } header: {
                         HStack {
                             Label("Default Command", systemImage: "star.bubble").foregroundStyle(.action)
@@ -34,9 +34,8 @@ struct AboutCommand: View {
                     .padding(.bottom, 20)
                     #endif
                     Section {
-                        Text("You can also use the @ symbol to use the command inline the message. When used inline, the request will not include the context message. ")
-                        Text("The priority of inline command is higher than that of default command.")
-                        Text("You can remove inline command by double tap.")
+                        Text("You can use an inline AI command by mentioning @ in your message. This command will only apply to the current message and will not include any contextual information. The default command will not be effective. ")
+                        Text("You can remove the inline command by double-clicking on it or directly deleting the @ in the message input box.")
 
                     } header: {
                         HStack {
@@ -68,7 +67,6 @@ struct AboutCommand: View {
             }
             #endif
         }
-        .presentationDetents([.medium])
     }
 }
 
