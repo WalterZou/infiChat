@@ -33,7 +33,7 @@ struct Commands: View {
                 if commandsTab == "myCommands" {
                     if appState.commands.count > 0 {
                         List {
-                            Section(header: Text("Search commands using @ in chat input box")) {
+                            Section(header: Text("Search commands using / in chat input box")) {
                                 ForEach(appState.commands) { command in
                                     VStack {
                                         CommandItem(command: command, editCommand: editCommand)

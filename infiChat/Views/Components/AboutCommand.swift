@@ -34,12 +34,12 @@ struct AboutCommand: View {
                     .padding(.bottom, 20)
                     #endif
                     Section {
-                        Text("You can use an inline AI command by mentioning @ in your message. This command will only apply to the current message and will not include any contextual information. The default command will not be effective. ")
+                        Text("You can search AI commands by / and use inline in your message. This command will only apply to the current message and will not include any contextual information. The default command will not be effective. ")
                         Text("You can remove the inline command by double-clicking on it or directly deleting the @ in the message input box.")
 
                     } header: {
                         HStack {
-                            Label("Inline Command", systemImage: "at").foregroundStyle(.action)
+                            Label("Inline Command", systemImage: "square.split.diagonal").foregroundStyle(.action)
                             Spacer()
                             if let command = appState.inlineCommand {
                                 CommandIndicator(command: command, isInlineCommand: true)
