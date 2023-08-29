@@ -25,14 +25,14 @@ struct MessageItem: View {
                         if !content.isEmpty {
                             if isAssitant() && isMarkdown(content) {
                                 MarkdownView(text: content)
-#if os(macOS)
+                                #if os(macOS)
                                     .font(.system(size: 14), for: .body)
-#endif
+                                #endif
                             } else {
                                 Text(content)
-#if os(macOS)
+                                #if os(macOS)
                                     .font(.system(size: 14))
-#endif
+                                #endif
                             }
                         }
 
@@ -53,7 +53,7 @@ struct MessageItem: View {
                     .textSelection(.enabled)
                     .foregroundColor(getForegroundColor())
                     .cornerRadius(tl: 10, tr: 10, bl: isAssitant() ? 3 : 10, br: isAssitant() ? 10 : 3)
-#if os(iOS)
+                    #if os(iOS)
                         .contextMenu {
                             if isAssitant() {
                                 Button {
@@ -75,42 +75,42 @@ struct MessageItem: View {
                                 Label("Copy", systemImage: "doc.on.doc")
                             }
                         }
-#endif
+                    #endif
                 }
                 .padding(.horizontal, 15)
                 .frame(maxWidth: .infinity, alignment: getMessageAlignment())
-#if os(macOS)
-                if !showBlinkCursor() {
-                    HStack {
-                        if isAssitant() {
+                #if os(macOS)
+                    if !showBlinkCursor() {
+                        HStack {
+                            if isAssitant() {
+                                Button {
+                                    regenerateAssitantMessage()
+                                } label: {
+                                    Label("Regenerate", systemImage: "arrow.counterclockwise")
+                                }.buttonStyle(.plain)
+                            } else {
+                                Button {
+                                    appState.rewriteUserMessage(message)
+                                } label: {
+                                    Label("Edit", systemImage: "square.and.pencil")
+                                }.buttonStyle(.plain)
+                            }
+
                             Button {
-                                regenerateAssitantMessage()
+                                doCopy()
                             } label: {
-                                Label("Regenerate", systemImage: "arrow.counterclockwise")
-                            }.buttonStyle(.plain)
-                        } else {
-                            Button {
-                                appState.rewriteUserMessage(message)
-                            } label: {
-                                Label("Edit", systemImage: "square.and.pencil")
+                                Label(title: { Text("Copy") }, icon: {
+                                    Image(systemName: copyFinished ? "checkmark.rectangle.portrait.fill" : "list.clipboard")
+                                })
                             }.buttonStyle(.plain)
                         }
-
-                        Button {
-                            doCopy()
-                        } label: {
-                            Label(title: { Text("Copy") }, icon: {
-                                Image(systemName: copyFinished ? "checkmark.rectangle.portrait.fill" : "list.clipboard")
-                            })
-                        }.buttonStyle(.plain)
+                        .font(.system(size: 10))
+                        .padding(.horizontal, 15)
+                        .padding(.top, 5)
+                        .foregroundColor(.textSubdued)
+                        .frame(maxWidth: .infinity, alignment: getMessageAlignment())
                     }
-                    .font(.system(size: 10))
-                    .padding(.horizontal, 15)
-                    .padding(.top, 5)
-                    .foregroundColor(.textSubdued)
-                    .frame(maxWidth: .infinity, alignment: getMessageAlignment())
-                }
-#endif
+                #endif
             }
         }
     }

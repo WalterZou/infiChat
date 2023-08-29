@@ -70,16 +70,15 @@ public final class AppState: ObservableObject {
     }
 
     func createNewConversation(command: Command? = nil) {
-        guard !messages.isEmpty else {
-            updateGlobalCommand(command)
-            return
-        }
         conversation = store.newConversation(command: command)
         UserDefaults.standard.conversationId = conversation?.id
         setConversation(conversation?.id)
     }
 
     func updateGlobalCommand(_ command: Command?) {
+        guard messages.isEmpty else {
+            return
+        }
         globalCommand = command
         conversation?.command = command
         store.contextSave()

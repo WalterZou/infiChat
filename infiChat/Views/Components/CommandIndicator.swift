@@ -14,22 +14,28 @@ struct CommandIndicator: View {
     var isInlineCommand: Bool = false
     var isReactive: Bool = false
 
+    var showRemoveButton: Bool {
+        !(!isInlineCommand && !appState.messages.isEmpty)
+    }
+
     var body: some View {
         Menu {
-            Button("About AI Bots", systemImage: "info.circle", action: {
+            Button("About", systemImage: "info.circle", action: {
                 appState.uniSheetView = AnyView(
                     AboutCommand()
                 )
             })
-            Button("Remove Default Bot", systemImage: "xmark.circle", action: {
-                if isInlineCommand {
-                    appState.inlineCommand = nil
-                    appState.typingMessage = ""
-                } else {
-                    appState.createNewConversation(command: nil)
-                }
-                impactFeedback()
-            })
+            if showRemoveButton {
+                Button("Remove", systemImage: "xmark.circle", action: {
+                    if isInlineCommand {
+                        appState.inlineCommand = nil
+                        appState.typingMessage = ""
+                    } else {
+                        appState.updateGlobalCommand(nil)
+                    }
+                    impactFeedback()
+                })
+            }
         } label: {
             HStack(spacing: 3) {
                 Text(command.icon ?? "✨")
