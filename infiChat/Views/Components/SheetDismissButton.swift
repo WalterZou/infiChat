@@ -17,7 +17,7 @@ struct SheetDismissButton: View {
             if let text = text {
                 Text(text)
             } else {
-                Image(systemName: "xmark.circle.fill").foregroundStyle(.ultraThinMaterial).font(.system(size: 14))
+                Image(systemName: "xmark.circle.fill").foregroundStyle(.textSubdued).font(.system(size: 14))
             }
         })
     }
