@@ -13,30 +13,65 @@ struct MessageItem: View {
     @EnvironmentObject var appState: AppState
     @State var copyFinished = false
 
+    private var showBlinkCursor: Bool {
+        if let respondingMessageId = appState.respondingMessage?.id, let content = message.content {
+            return message.id == respondingMessageId && content.isEmpty && appState.isResponding
+        } else {
+            return false
+        }
+    }
+
+    private var hasError: Bool {
+        if let respondingMessageId = appState.respondingMessage?.id {
+            return message.id == respondingMessageId && !appState.respondError.isEmpty
+        } else {
+            return false
+        }
+    }
+
+    private var isAssistant: Bool {
+        message.role == "assistant"
+    }
+
+    private var foregroundColor: Color {
+        isAssistant ? .textBase : .white
+    }
+
+    private var backgroundColor: Color {
+        isAssistant ? .backgroundSecondary : .action
+    }
+
+    private var messageAlignment: Alignment {
+        isAssistant ? .leading : .trailing
+    }
+
     var body: some View {
-        if let content = message.content,!content.isEmpty || hasError() || showBlinkCursor() {
+        if let content = message.content,!content.isEmpty || hasError || showBlinkCursor {
             VStack(spacing: 0) {
                 VStack { // 控制消息的左右对齐
                     VStack(alignment: .leading) {
-                        if showBlinkCursor() {
+                        if showBlinkCursor {
                             BlinkingCursor()
                         }
 
                         if !content.isEmpty {
-                            if isAssitant() && isMarkdown(content) {
+                            if isAssistant && isMarkdown(content) {
                                 MarkdownView(text: content)
+                                    .foregroundColor(foregroundColor)
                                 #if os(macOS)
                                     .font(.system(size: 14), for: .body)
+
                                 #endif
                             } else {
                                 Text(content)
+                                    .foregroundColor(foregroundColor)
                                 #if os(macOS)
                                     .font(.system(size: 14))
                                 #endif
                             }
                         }
 
-                        if hasError() {
+                        if hasError {
                             HStack {
                                 Text("[OpenaAI] \(appState.respondError)")
                                 Image(systemName: "arrow.counterclockwise")
@@ -49,13 +84,12 @@ struct MessageItem: View {
                         }
                     }
                     .padding(10)
-                    .background(getBackgroundColor())
+                    .background(backgroundColor)
                     .textSelection(.enabled)
-                    .foregroundColor(getForegroundColor())
-                    .cornerRadius(tl: 10, tr: 10, bl: isAssitant() ? 3 : 10, br: isAssitant() ? 10 : 3)
+                    .cornerRadius(tl: 10, tr: 10, bl: isAssistant ? 3 : 10, br: isAssistant ? 10 : 3)
                     #if os(iOS)
                         .contextMenu {
-                            if isAssitant() {
+                            if isAssistant {
                                 Button {
                                     regenerateAssitantMessage()
                                 } label: {
@@ -78,7 +112,7 @@ struct MessageItem: View {
                     #endif
                 }
                 .padding(.horizontal, 15)
-                .frame(maxWidth: .infinity, alignment: getMessageAlignment())
+                .frame(maxWidth: .infinity, alignment: messageAlignment)
                 #if os(macOS)
                     if !showBlinkCursor() {
                         HStack {
@@ -108,39 +142,11 @@ struct MessageItem: View {
                         .padding(.horizontal, 15)
                         .padding(.top, 5)
                         .foregroundColor(.textSubdued)
-                        .frame(maxWidth: .infinity, alignment: getMessageAlignment())
+                        .frame(maxWidth: .infinity, alignment: messageAlignment)
                     }
                 #endif
             }
         }
-    }
-
-    private func showBlinkCursor() -> Bool {
-        if let respondingMessageId = appState.respondingMessage?.id, let content = message.content {
-            return message.id == respondingMessageId && content.isEmpty && appState.isResponding
-        } else { return false }
-    }
-
-    private func hasError() -> Bool {
-        if let respondingMessageId = appState.respondingMessage?.id {
-            return message.id == respondingMessageId && !appState.respondError.isEmpty
-        } else { return false }
-    }
-
-    private func isAssitant() -> Bool {
-        return message.role == "assistant"
-    }
-
-    private func getForegroundColor() -> Color {
-        return isAssitant() ? .textBase : .white
-    }
-
-    private func getBackgroundColor() -> Color {
-        return isAssitant() ? .backgroundSecondary : .action
-    }
-
-    private func getMessageAlignment() -> Alignment {
-        return isAssitant() ? .leading : .trailing
     }
 
     private func regenerateAssitantMessage() {

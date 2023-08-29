@@ -51,20 +51,6 @@ struct CommandIndicator: View {
                         .opacity(0.8)
                 }
             }
-//            .onTapGesture(count: 2) {
-//                if isInlineCommand {
-//                    appState.inlineCommand = nil
-//                    appState.typingMessage = ""
-//                } else {
-//                    appState.createNewConversation(command: nil)
-//                }
-//                impactFeedback()
-//            }
-//            .onTapGesture {
-//                appState.uniSheetView = AnyView(
-//                    AboutCommand()
-//                )
-//            }
             .frame(height: 30)
             .padding(.horizontal, 10)
             .font(.system(size: 12))
