@@ -19,8 +19,8 @@ struct AboutCommand: View {
                 Form {
                     Section {
                         Text("You can set a default AI command when creating a chat, which will be effective in every message you send.")
-                        Text("The chat will include contextual information based on the number you set in “Settings-Chat-Memory”.")
-                        Text("Only when the chat is empty, the default command can be removed by double-clicking.")
+                        Text("The chat will include context messages based on the number you set in “Settings-Chat-Memory”.")
+                        Text("You can remove the default command, only when the chat is empty.")
                     } header: {
                         HStack {
                             Label("Default Command", systemImage: "star.bubble").foregroundStyle(.action)
@@ -34,8 +34,8 @@ struct AboutCommand: View {
                     .padding(.bottom, 20)
                     #endif
                     Section {
-                        Text("You can search AI commands by / and use inline in your message. This command will only apply to the current message and will not include any contextual information. The default command will not be effective. ")
-                        Text("You can remove the inline command by double-clicking on it or directly deleting the @ in the message input box.")
+                        Text("You can search AI commands by type / in input box and use inline in your message.")
+                        Text("This command will only apply to the current message and will not include any context message. The default command will not be effective. ")
 
                     } header: {
                         HStack {
