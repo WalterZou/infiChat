@@ -19,7 +19,7 @@ struct AboutCommand: View {
                 Form {
                     Section {
                         Text("You can set a default AI command when creating a chat, which will be effective in every message you send.")
-                        Text("The chat will include context messages based on the number you set in “Settings-Chat-Memory”.")
+                        Text("The chat will include context messages based on the number you set in “Settings-Chat-Context Messages”.")
                         Text("You can remove the default command, only when the chat is empty.")
                     } header: {
                         HStack {

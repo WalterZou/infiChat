@@ -152,7 +152,11 @@ public final class AppState: ObservableObject {
             systemMessageContent = command.content
         }
 
-        if let systemMessageContent = systemMessageContent {
+        if var systemMessageContent = systemMessageContent {
+            let outputLanguage = UserDefaults.standard.outputLanguage
+            if outputLanguage != "non-specific" {
+                systemMessageContent = "\(systemMessageContent)\n\n(Please anser in \(outputLanguage))"
+            }
             let systemMessage = Chat(role: .system, content: systemMessageContent)
             if conversation?.command != nil && inlineCommand == nil {
                 contextMessages.insert(systemMessage, at: 0)

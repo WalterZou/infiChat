@@ -16,6 +16,7 @@ extension UserDefaults {
         case conversationId
         case commandsOrder
         case hapticFeedback
+        case outputLanguage
     }
 
     func getValue<T>(forKey key: UserDefaultsKeys) -> T? {
@@ -91,6 +92,15 @@ extension UserDefaults {
         }
         set {
             setValue(newValue, forKey: .hapticFeedback)
+        }
+    }
+
+    var outputLanguage: String {
+        get {
+            return getValue(forKey: .outputLanguage) ?? "non-specific"
+        }
+        set {
+            setValue(newValue, forKey: .outputLanguage)
         }
     }
 }
