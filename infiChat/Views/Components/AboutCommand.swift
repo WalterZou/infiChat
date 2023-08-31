@@ -24,10 +24,6 @@ struct AboutCommand: View {
                     } header: {
                         HStack {
                             Label("Default Command", systemImage: "star.bubble").foregroundStyle(.action)
-                            Spacer()
-                            if let command = appState.conversation?.command {
-                                CommandIndicator(command: command, isInlineCommand: false)
-                            }
                         }
                     }
                     #if os(macOS)
@@ -40,10 +36,6 @@ struct AboutCommand: View {
                     } header: {
                         HStack {
                             Label("Inline Command", systemImage: "square.split.diagonal").foregroundStyle(.action)
-                            Spacer()
-                            if let command = appState.inlineCommand {
-                                CommandIndicator(command: command, isInlineCommand: true)
-                            }
                         }
                     }
                 }

@@ -50,7 +50,7 @@ struct CommandActionPanel: View {
                         #if os(macOS)
                             Text("Click or Enter↵ to use inline, Doubble-click or Tab⇥ to create a new chat with it.")
                         #else
-                            Text("Tap to use inline, Doubble-click to create a new chat with it.")
+                            Text("Tap to use inline, Doubble-tap to create a new chat with it as default command")
                         #endif
                         Spacer()
                         Image(systemName: "questionmark.circle")

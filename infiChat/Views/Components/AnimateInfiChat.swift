@@ -12,33 +12,34 @@ struct AnimateInfiChat: View {
     var body: some View {
         VStack {
             Image("infiChat").font(.system(size: 60)).foregroundStyle(.action).opacity(textIsAppName ? 0.8 : 1)
-            if textIsAppName {
-                Text("infiChat")
-                    .transition(.move(edge: .top).combined(with: .opacity))
-            } else {
-                VStack {
-                    HStack {
-                        Text("Chat")
-                        ZStack(alignment: .topTrailing) {
-                            Text("Infinitely")
-                                .padding(.trailing, 10)
-                            Image(systemName: "infinity")
-                                .foregroundStyle(.action)
-                                .font(.system(size: 10))
-                                .offset(x: 4, y: 2)
-                        }
-                        Text("With")
-                        ZStack(alignment: .topTrailing) {
-                            Text("AI Commands")
-                            Image(systemName: "sparkles")
-                                .foregroundStyle(.action)
-                                .font(.system(size: 10))
-                                .offset(x: 10, y: 0)
-                        }
+//            if textIsAppName {
+//                Text("infiChat")
+//                    .transition(.move(edge: .top).combined(with: .opacity))
+//            } else {
+            VStack {
+                HStack {
+                    Text("Chat")
+                    ZStack(alignment: .topTrailing) {
+                        Text("Infinitely")
+                            .padding(.trailing, 10)
+                        Image(systemName: "infinity")
+                            .foregroundStyle(.action)
+                            .font(.system(size: 10))
+                            .offset(x: 4, y: 2)
+                    }
+                    Text("With")
+                    ZStack(alignment: .topTrailing) {
+                        Text("AI Commands")
+                        Image(systemName: "sparkles")
+                            .foregroundStyle(.action)
+                            .font(.system(size: 10))
+                            .offset(x: 10, y: 0)
                     }
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+            .font(.system(size: 12))
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+//            }
         }
         .font(.system(size: 14))
         .foregroundStyle(.textSubdued)
