@@ -62,7 +62,9 @@ struct MessageInputBox: View {
                         }
                         .padding(.leading, 20)
                         .frame(minHeight: 40)
-                        .font(.system(size: 14))
+                        #if os(macOS)
+                            .font(.system(size: 14))
+                        #endif
                     }
                 }
                 .onChange(of: appState.typingMessage) { newValue in

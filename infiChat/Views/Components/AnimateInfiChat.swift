@@ -17,32 +17,25 @@ struct AnimateInfiChat: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             } else {
                 VStack {
-                    Text("Chat With")
                     HStack {
+                        Text("Chat")
                         ZStack(alignment: .topTrailing) {
-                            Text("Infinite")
+                            Text("Infinitely")
+                                .padding(.trailing, 10)
                             Image(systemName: "infinity")
                                 .foregroundStyle(.action)
                                 .font(.system(size: 10))
-                                .offset(x: 14, y: 2)
+                                .offset(x: 4, y: 2)
                         }
-                        .padding(.trailing, 10)
+                        Text("With")
                         ZStack(alignment: .topTrailing) {
-                            Text("Intelligence")
-                            Image(systemName: "sparkle")
+                            Text("AI Commands")
+                            Image(systemName: "sparkles")
                                 .foregroundStyle(.action)
                                 .font(.system(size: 10))
                                 .offset(x: 10, y: 0)
                         }
                     }
-
-//                    Text("Chat Infinitely")
-//                    HStack {
-//                        Image(systemName: "infinity").foregroundStyle(.action)
-//                        Text("with")
-//                        Image(systemName: "sparkle").foregroundStyle(.action)
-//                    }
-//                    Text("AI Commands")
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }

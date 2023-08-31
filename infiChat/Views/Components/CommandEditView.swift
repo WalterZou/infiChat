@@ -39,117 +39,117 @@ struct CommandEditView: View {
 
     var body: some View {
         NavigationStack {
-//            Form {
+            Form {
 #if os(macOS)
-            VStack(alignment: .center) {
-                Text(sheetTitle)
-                    .padding(.vertical, 15)
-                    .font(.system(size: 16))
-            }
+                VStack(alignment: .center) {
+                    Text(sheetTitle)
+                        .padding(.vertical, 15)
+                        .font(.system(size: 16))
+                }
 
 #endif
-            Section("Icon & Name") {
-                HStack {
+                Section("Icon & Name") {
+                    HStack {
 #if os(iOS)
-                    Button(selectedEmoji) {
-                        showEmojiPicker.toggle()
-                    }
-                    .frame(width: 50, height: 50)
-                    .font(.system(size: 24))
-                    .background(.ultraThinMaterial)
-                    .cornerRadius(5)
-                    .emojiPicker(
-                        isPresented: $showEmojiPicker,
-                        selectedEmoji: $selectedEmoji
-                    )
-#endif
-#if os(macOS)
-
-                    ZStack {
-                        TextField("", text: $selectedEmoji)
-                            .frame(width: 30, height: 30)
-                            .font(.system(size: 16))
-                            .textFieldStyle(.plain)
-                            .opacity(0)
-                            .focused($emojiTextFieldIsFocused)
-                            .onChange(of: selectedEmoji) { value in
-                                var emoji = ""
-                                for scalar in value.unicodeScalars.reversed() {
-                                    if scalar.properties.isEmoji {
-                                        emoji = String(scalar)
-                                        break
-                                    }
-                                }
-                                selectedEmoji = emoji
-                            }
-                        Button {
-                            emojiTextFieldIsFocused = true
-                            NSApplication.shared.orderFrontCharacterPalette(nil)
-                        } label: {
-                            Text(selectedEmoji).font(.system(size: 20))
+                        Button(selectedEmoji) {
+                            showEmojiPicker.toggle()
                         }
-                        .buttonStyle(.plain)
-                        .frame(width: 30, height: 30)
-                        .background(.backgroundPrimary)
+                        .frame(width: 50, height: 50)
+                        .font(.system(size: 24))
+                        .background(.ultraThinMaterial)
                         .cornerRadius(5)
-                        .keyboardShortcut(.space, modifiers: [.control, .command])
-                    }
+                        .emojiPicker(
+                            isPresented: $showEmojiPicker,
+                            selectedEmoji: $selectedEmoji
+                        )
+#endif
+#if os(macOS)
+
+                        ZStack {
+                            TextField("", text: $selectedEmoji)
+                                .frame(width: 30, height: 30)
+                                .font(.system(size: 16))
+                                .textFieldStyle(.plain)
+                                .opacity(0)
+                                .focused($emojiTextFieldIsFocused)
+                                .onChange(of: selectedEmoji) { value in
+                                    var emoji = ""
+                                    for scalar in value.unicodeScalars.reversed() {
+                                        if scalar.properties.isEmoji {
+                                            emoji = String(scalar)
+                                            break
+                                        }
+                                    }
+                                    selectedEmoji = emoji
+                                }
+                            Button {
+                                emojiTextFieldIsFocused = true
+                                NSApplication.shared.orderFrontCharacterPalette(nil)
+                            } label: {
+                                Text(selectedEmoji).font(.system(size: 20))
+                            }
+                            .buttonStyle(.plain)
+                            .frame(width: 30, height: 30)
+                            .background(.backgroundPrimary)
+                            .cornerRadius(5)
+                            .keyboardShortcut(.space, modifiers: [.control, .command])
+                        }
 
 #endif
 
-                    TextField("", text: $commandName, prompt: Text("Name"))
-                        .padding(.horizontal, 15)
+                        TextField("", text: $commandName, prompt: Text("Name"))
+                            .padding(.horizontal, 15)
 #if os(iOS)
-                        .frame(height: 50)
+                            .frame(height: 50)
 #else
-                        .frame(height: 30)
+                            .frame(height: 30)
+                            .textFieldStyle(.plain)
+                            .background(.backgroundPrimary)
+#endif
+                            .cornerRadius(5)
+                    }
+                }
+
+                Section("Command") {
+                    TextEditor(text: $commandContent)
+                        .scrollIndicators(.hidden)
+                        .scrollContentBackground(.hidden)
+                        .autocorrectionDisabled()
+                        .frame(minWidth: 200, minHeight: 200, maxHeight: 600)
+                        .padding(15)
+#if os(macOS)
                         .textFieldStyle(.plain)
                         .background(.backgroundPrimary)
+                        .scrollIndicators(.never)
 #endif
-                        .cornerRadius(5)
+                        .cornerRadius(10)
                 }
             }
-
-            Section("Command") {
-                TextEditor(text: $commandContent)
-                    .scrollIndicators(.hidden)
-                    .scrollContentBackground(.hidden)
-                    .autocorrectionDisabled()
-                    .frame(minWidth: 200, minHeight: 200, maxHeight: 600)
-                    .padding(15)
 #if os(macOS)
-                    .textFieldStyle(.plain)
-                    .background(.backgroundPrimary)
-                    .scrollIndicators(.never)
+            .padding(.horizontal, 20)
 #endif
-                    .cornerRadius(10)
-            }
-        }
-#if os(macOS)
-        .padding(.horizontal, 20)
-#endif
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(action: { dismiss() }) {
-                    Text("Cancel")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(action: { dismiss() }) {
+                        Text("Cancel")
+                    }
+                }
+                ToolbarItem(placement: .principal) {
+                    Text(sheetTitle)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(action: saveCommand) {
+                        Text("Save")
+                    }
                 }
             }
-            ToolbarItem(placement: .principal) {
-                Text(sheetTitle)
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                Button(action: saveCommand) {
-                    Text("Save")
+            .onAppear {
+                if let selectedCommand = selectedCommand {
+                    commandName = selectedCommand.name ?? ""
+                    commandContent = selectedCommand.content ?? ""
+                    sheetTitle = "Edit Command"
                 }
-            }
-        }
-        .onAppear {
-            if let selectedCommand = selectedCommand {
-                commandName = selectedCommand.name ?? ""
-                commandContent = selectedCommand.content ?? ""
-                sheetTitle = "Edit Command"
             }
         }
     }
-//    }
 }
