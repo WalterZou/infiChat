@@ -18,24 +18,39 @@ struct AboutCommand: View {
                 #endif
                 Form {
                     Section {
-                        Text("You can set a default AI command when creating a chat, which will be effective in every message you send.")
-                        Text("The chat will include context messages based on the number you set in “Settings-Chat-Context Messages”.")
-                        Text("You can remove the default command, only when the chat is empty.")
+                        Text("Chat without integration with AI commands.")
+                        #if os(macOS)
+                        Text("You can search AI commands by type / in input box. \nClick or Enter↵ to use inline, Doubble-click or Tab⇥ to create a new chat with it as default command.")
+                        #else
+                        Text("You can search AI commands by type / in input box. \nTap to use inline, Doubble-tap to create a new chat with it as default command.")
+                        #endif
                     } header: {
                         HStack {
-                            Label("Default Command", systemImage: "star.bubble").foregroundStyle(.action)
+                            Label("Chat in FreeStyle", systemImage: "leaf").foregroundStyle(.action)
                         }
                     }
                     #if os(macOS)
                     .padding(.bottom, 20)
                     #endif
                     Section {
-                        Text("You can search AI commands by type / in input box and use inline in your message.")
+                        Text("You can set a default AI command when creating a chat, which will be effective in every message you send.")
+                        Text("The chat will include context messages based on the number you set in “Settings-Chat-Context Messages”.")
+                        Text("You can remove the default command, only when the chat is empty.")
+                    } header: {
+                        HStack {
+                            Label("Chat with Default Command", systemImage: "star.bubble").foregroundStyle(.action)
+                        }
+                    }
+                    #if os(macOS)
+                    .padding(.bottom, 20)
+                    #endif
+                    Section {
+                        Text("You can use AI Commands inline in your message.")
                         Text("This command will only apply to the current message and will not include any context message. The default command will not be effective. ")
 
                     } header: {
                         HStack {
-                            Label("Inline Command", systemImage: "square.split.diagonal").foregroundStyle(.action)
+                            Label("Chat with Inline Command", systemImage: "square.split.diagonal").foregroundStyle(.action)
                         }
                     }
                 }
