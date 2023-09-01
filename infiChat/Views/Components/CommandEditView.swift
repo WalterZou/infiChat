@@ -115,12 +115,13 @@ struct CommandEditView: View {
                         .scrollIndicators(.hidden)
                         .scrollContentBackground(.hidden)
                         .autocorrectionDisabled()
-                        .frame(minWidth: 200, minHeight: 200, maxHeight: 600)
+                        .frame(minHeight: 400, maxHeight: 600)
                         .padding(15)
 #if os(macOS)
                         .textFieldStyle(.plain)
                         .background(.backgroundPrimary)
                         .scrollIndicators(.never)
+                        .frame(minWidth: 200, minHeight: 200, maxHeight: 600)
 #endif
                         .cornerRadius(10)
                 }

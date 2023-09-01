@@ -37,6 +37,7 @@ struct CommandItem: View {
                 .onTapGesture {
                     editCommand(command)
                 }
+
                 Text("Chat")
                     .padding(.horizontal, 10)
                     .frame(height: 24)

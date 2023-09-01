@@ -38,7 +38,7 @@ struct MessageEditor: View {
                     }
                 #endif
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 15)
             .padding(.vertical, 8)
         }
         #if os(macOS)

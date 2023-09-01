@@ -58,6 +58,7 @@ struct MessageItem: View {
                             if isAssistant && isMarkdown(content) {
                                 MarkdownView(text: content)
                                     .foregroundColor(foregroundColor)
+                                    .contentTransition(.interpolate)
                                 #if os(macOS)
                                     .font(.system(size: 14), for: .body)
 

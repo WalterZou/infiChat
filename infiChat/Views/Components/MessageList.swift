@@ -34,7 +34,7 @@ struct MessageList: View {
                         }
                         Text("END")
                             .id("bottom")
-                            .padding(.bottom, 20)
+                            .padding(.bottom, 10)
                             .foregroundStyle(.textNeutral)
                             .font(.system(size: 12))
                             .italic()
@@ -68,7 +68,7 @@ struct MessageList: View {
         } else {
             VStack {
                 Spacer()
-                AnimateInfiChat()
+                InfiChatWithSlogan()
                 Spacer()
             }
             .padding(30)

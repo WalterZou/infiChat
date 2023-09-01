@@ -22,15 +22,21 @@ struct CommandIndicator: View {
     }
 
     var hasCommand: Bool {
-        hasInlineCommand || hasGlobalCommand
+        withAnimation(.easeInOut) {
+            hasInlineCommand || hasGlobalCommand
+        }
     }
 
     var hasInlineCommand: Bool {
-        appState.inlineCommand != nil
+        withAnimation(.easeInOut) {
+            appState.inlineCommand != nil
+        }
     }
 
     var hasGlobalCommand: Bool {
-        appState.globalCommand != nil
+        withAnimation(.easeInOut) {
+            appState.globalCommand != nil
+        }
     }
 
     var showRemoveButton: Bool {
@@ -38,69 +44,56 @@ struct CommandIndicator: View {
     }
 
     var body: some View {
-        Menu {
-            Button("About", systemImage: "info.circle", action: {
-                appState.uniSheetView = AnyView(
-                    AboutCommand()
-                )
-            })
-            if showRemoveButton {
-                Button("Remove", systemImage: "xmark.circle", action: {
-                    if hasInlineCommand {
-                        appState.inlineCommand = nil
-                        appState.typingMessage = ""
-                    } else {
-                        appState.updateGlobalCommand(nil)
-                    }
-                    impactFeedback()
-                })
-            }
-        } label: {
+        ZStack {
             HStack {
-                if hasCommand {
+                if hasInlineCommand {
                     HStack(spacing: 3) {
                         Text(command?.icon ?? "✨")
-                        Text(command?.name ?? "").foregroundStyle(.action).lineLimit(1)
-                        Text(hasInlineCommand ? "Inline" : "Default")
-                            .frame(height: 14)
+
+                        Text(command?.name ?? "")
+                            .foregroundStyle(.action)
+
+                        Text("Inline")
                             .padding(.horizontal, 4)
                             .font(.system(size: 10))
-                            .background(.ultraThinMaterial)
-                            .cornerRadius(7)
                             .foregroundStyle(.textSubdued)
                     }
-                    .frame(height: 30)
-                    .padding(.horizontal, 10)
-                    .font(.system(size: 12))
-                    .background(.ultraThinMaterial)
-                    .opacity(isSparkleVisible ? 1 : 0.5)
-                    .cornerRadius(15)
-                    .transition(.scale(scale: 1.2))
+                    .transition(.move(edge: .top).combined(with: .scale))
+                } else if hasGlobalCommand {
+                    HStack(spacing: 3) {
+                        Text(command?.icon ?? "✨")
+
+                        Text(command?.name ?? "")
+                            .foregroundStyle(.action)
+
+                        Text("Default")
+                            .padding(.horizontal, 4)
+                            .font(.system(size: 10))
+                            .foregroundStyle(.textSubdued)
+                    }
+                    .transition(.move(edge: .bottom).combined(with: .scale))
                 } else {
                     HStack(spacing: 3) {
                         Image("infiChat")
-                            .foregroundStyle(.action)
                             .font(.system(size: 20))
+
                         Text("infiChat")
-                            .foregroundStyle(.action)
+
                         Text("FreeStyle")
-                            .frame(height: 14)
                             .padding(.horizontal, 4)
                             .font(.system(size: 10))
-                            .background(.ultraThinMaterial)
-                            .cornerRadius(7)
                             .foregroundStyle(.textSubdued)
                     }
-                    .frame(height: 30)
-                    .padding(.horizontal, 10)
-                    .font(.system(size: 12))
-                    .background(.ultraThinMaterial)
-                    .opacity(isSparkleVisible ? 1 : 0.5)
-                    .cornerRadius(15)
-                    .transition(.scale(scale: 1.2))
+                    .transition(.move(edge: .bottom).combined(with: .scale))
                 }
             }
-
+            .frame(height: 30)
+            .padding(.horizontal, 10)
+            .font(.system(size: 12))
+            .background(.ultraThinMaterial)
+            .foregroundStyle(.action)
+            .opacity(isSparkleVisible ? 1 : 0.5)
+            .cornerRadius(15)
             .onAppear {
                 Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
                     withAnimation(.easeInOut(duration: 0.5)) {
@@ -109,6 +102,26 @@ struct CommandIndicator: View {
                         }
                     }
                 }
+            }
+            Menu {
+                Button("About", systemImage: "info.circle", action: {
+                    appState.uniSheetView = AnyView(
+                        AboutCommand()
+                    )
+                })
+                if showRemoveButton {
+                    Button("Remove", systemImage: "xmark.circle", action: {
+                        if hasInlineCommand {
+                            appState.inlineCommand = nil
+                            appState.typingMessage = ""
+                        } else {
+                            appState.updateGlobalCommand(nil)
+                        }
+                        impactFeedback()
+                    })
+                }
+            } label: {
+                Rectangle().frame(width: 100, height: 30).opacity(0)
             }
         }
     }

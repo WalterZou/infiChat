@@ -17,7 +17,7 @@
 		D10300A32A83393F007487E7 /* MessageSubmitButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10300A22A83393F007487E7 /* MessageSubmitButton.swift */; };
 		D10300A52A8339DD007487E7 /* MessageInputBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10300A42A8339DD007487E7 /* MessageInputBox.swift */; };
 		D10300A72A8370A2007487E7 /* MessageEditorToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10300A62A8370A2007487E7 /* MessageEditorToolbar.swift */; };
-		D11751C92A8CC5A700AF54E9 /* AnimateInfiChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11751C82A8CC5A700AF54E9 /* AnimateInfiChat.swift */; };
+		D11751C92A8CC5A700AF54E9 /* InfiChatWithSlogan.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11751C82A8CC5A700AF54E9 /* InfiChatWithSlogan.swift */; };
 		D11B4CF52A650B29007692F7 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11B4CF42A650B29007692F7 /* Settings.swift */; };
 		D11BB3C22A4BD9990072D021 /* LoadingSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */; };
 		D11BB3C42A4BFDB50072D021 /* MessageList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11BB3C32A4BFDB50072D021 /* MessageList.swift */; };
@@ -79,7 +79,7 @@
 		D10300A22A83393F007487E7 /* MessageSubmitButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageSubmitButton.swift; sourceTree = "<group>"; };
 		D10300A42A8339DD007487E7 /* MessageInputBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageInputBox.swift; sourceTree = "<group>"; };
 		D10300A62A8370A2007487E7 /* MessageEditorToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageEditorToolbar.swift; sourceTree = "<group>"; };
-		D11751C82A8CC5A700AF54E9 /* AnimateInfiChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimateInfiChat.swift; sourceTree = "<group>"; };
+		D11751C82A8CC5A700AF54E9 /* InfiChatWithSlogan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfiChatWithSlogan.swift; sourceTree = "<group>"; };
 		D11B4CF42A650B29007692F7 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		D11BB3C12A4BD9990072D021 /* LoadingSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingSpinner.swift; sourceTree = "<group>"; };
 		D11BB3C32A4BFDB50072D021 /* MessageList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageList.swift; sourceTree = "<group>"; };
@@ -160,7 +160,7 @@
 			isa = PBXGroup;
 			children = (
 				D100E5E72A935D9900BE4AEF /* AboutCommand.swift */,
-				D11751C82A8CC5A700AF54E9 /* AnimateInfiChat.swift */,
+				D11751C82A8CC5A700AF54E9 /* InfiChatWithSlogan.swift */,
 				D13933F62A8A0E16005D68CC /* ChatSettings.swift */,
 				D103009E2A833743007487E7 /* CommandActionPanel.swift */,
 				D1CEB7FA2A5CF1F3000D4052 /* CommandEditView.swift */,
@@ -327,7 +327,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D11751C92A8CC5A700AF54E9 /* AnimateInfiChat.swift in Sources */,
+				D11751C92A8CC5A700AF54E9 /* InfiChatWithSlogan.swift in Sources */,
 				D100E5E82A935D9900BE4AEF /* AboutCommand.swift in Sources */,
 				D1CEB7F92A5CF10D000D4052 /* Commands.swift in Sources */,
 				D1E0C28C2A77999600050E67 /* ReadViewSize.swift in Sources */,
