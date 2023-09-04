@@ -15,7 +15,6 @@ struct ChatSettings: View {
     @AppStorage("hapticFeedback") private var hapticFeedback: Bool = UserDefaults.standard.hapticFeedback
     @AppStorage("outputLanguage") private var outputLanguage: String = "non-specific"
 
-    @State private var hotKey: String = "Command+Option+Space"
     private let availableModels: [Model] = [
         .gpt3_5Turbo,
         .gpt3_5Turbo_16k,

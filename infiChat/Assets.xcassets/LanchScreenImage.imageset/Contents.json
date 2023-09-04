@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "LanchScreenIcon.png",
+      "filename" : "LanchScreenImage.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "LanchScreenIcon@2x.png",
+      "filename" : "LanchScreenImage@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "LanchScreenIcon@3x.png",
+      "filename" : "LanchScreenImage@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

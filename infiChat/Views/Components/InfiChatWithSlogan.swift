@@ -10,7 +10,7 @@ import SwiftUI
 struct InfiChatWithSlogan: View {
     var body: some View {
         VStack(spacing: 10) {
-            Image("infiChat").font(.system(size: 60)).foregroundStyle(.action)
+            Image("infiChat").font(.system(size: 72)).foregroundStyle(.action)
             VStack(spacing: 2) {
                 HStack(spacing: 3) {
                     Text("Chat")

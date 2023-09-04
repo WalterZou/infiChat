@@ -10,6 +10,8 @@ import SwiftUI
 struct CommandIndicator: View {
     @EnvironmentObject var appState: AppState
     @State private var isSparkleVisible = true
+    @State private var indicatorWidth: CGFloat = 0
+    @State private var indicatorHeigth: CGFloat = 0
 
     var command: Command? {
         if let command = appState.inlineCommand {
@@ -49,6 +51,7 @@ struct CommandIndicator: View {
                 if hasInlineCommand {
                     HStack(spacing: 3) {
                         Text(command?.icon ?? "✨")
+                            .font(.system(size: 12))
 
                         Text(command?.name ?? "")
                             .foregroundStyle(.action)
@@ -57,11 +60,13 @@ struct CommandIndicator: View {
                             .padding(.horizontal, 4)
                             .font(.system(size: 10))
                             .foregroundStyle(.textSubdued)
+                            .fixedSize()
                     }
                     .transition(.move(edge: .top).combined(with: .scale))
                 } else if hasGlobalCommand {
                     HStack(spacing: 3) {
                         Text(command?.icon ?? "✨")
+                            .font(.system(size: 12))
 
                         Text(command?.name ?? "")
                             .foregroundStyle(.action)
@@ -70,6 +75,7 @@ struct CommandIndicator: View {
                             .padding(.horizontal, 4)
                             .font(.system(size: 10))
                             .foregroundStyle(.textSubdued)
+                            .fixedSize()
                     }
                     .transition(.move(edge: .bottom).combined(with: .scale))
                 } else {
@@ -83,17 +89,22 @@ struct CommandIndicator: View {
                             .padding(.horizontal, 4)
                             .font(.system(size: 10))
                             .foregroundStyle(.textSubdued)
+                            .fixedSize()
                     }
                     .transition(.move(edge: .bottom).combined(with: .scale))
                 }
             }
-            .frame(height: 30)
-            .padding(.horizontal, 10)
-            .font(.system(size: 12))
+            .padding(10)
+            .font(.system(size: 14))
             .background(.ultraThinMaterial)
             .foregroundStyle(.action)
             .opacity(isSparkleVisible ? 1 : 0.5)
-            .cornerRadius(15)
+            .cornerRadius(indicatorWidth / 2)
+            .padding(5)
+            .readSize(onChange: { size in
+                indicatorWidth = size.width
+                indicatorHeigth = size.height
+            })
             .onAppear {
                 Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
                     withAnimation(.easeInOut(duration: 0.5)) {
@@ -121,8 +132,11 @@ struct CommandIndicator: View {
                     })
                 }
             } label: {
-                Rectangle().frame(width: 100, height: 30).opacity(0)
+                Rectangle().opacity(0)
             }
+            .frame(width: indicatorWidth, height: indicatorHeigth)
+            .menuStyle(.borderlessButton)
+            .opacity(0.08)
         }
     }
 }

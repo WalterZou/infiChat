@@ -35,6 +35,7 @@ struct MessageList: View {
                         Text("END")
                             .id("bottom")
                             .padding(.bottom, 10)
+                            .padding(.top, 10)
                             .foregroundStyle(.textNeutral)
                             .font(.system(size: 12))
                             .italic()

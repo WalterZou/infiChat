@@ -115,9 +115,9 @@ struct MessageItem: View {
                 .padding(.horizontal, 15)
                 .frame(maxWidth: .infinity, alignment: messageAlignment)
                 #if os(macOS)
-                    if !showBlinkCursor() {
+                    if !showBlinkCursor {
                         HStack {
-                            if isAssitant() {
+                            if isAssistant {
                                 Button {
                                     regenerateAssitantMessage()
                                 } label: {
