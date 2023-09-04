@@ -51,7 +51,7 @@ struct MessageList: View {
                         }
                     }
                 }
-
+                .scrollIndicators(.never)
                 .readSize { size in
                     scrollViewHeight = size.height
                 }
