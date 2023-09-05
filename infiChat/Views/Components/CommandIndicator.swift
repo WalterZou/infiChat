@@ -45,6 +45,12 @@ struct CommandIndicator: View {
         hasInlineCommand || (hasGlobalCommand && appState.messages.isEmpty)
     }
 
+    var animating: Bool {
+        withAnimation(.easeInOut) {
+            appState.isResponding && hasCommand
+        }
+    }
+
     var body: some View {
         ZStack {
             HStack {
@@ -108,7 +114,7 @@ struct CommandIndicator: View {
             .onAppear {
                 Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
                     withAnimation(.easeInOut(duration: 0.5)) {
-                        if appState.isResponding { isSparkleVisible.toggle() } else {
+                        if animating { isSparkleVisible.toggle() } else {
                             isSparkleVisible = true
                         }
                     }

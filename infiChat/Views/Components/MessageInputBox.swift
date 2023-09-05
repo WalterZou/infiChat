@@ -27,14 +27,14 @@ struct MessageInputBox: View {
                 .padding(.vertical, 9)
                 .font(.system(size: 14))
                 .onAppear {
-                    // TODO: 修复中文输入法Enter确认候选词导致的误提交
+                    // TODO: 修复当输入法候选词窗口时Enter确认候选词导致的误提交
                     NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
                         let isReturnKey = nsevent.keyCode == 36
                         let isBackspaceKey = nsevent.keyCode == 51
                         let hasOnlyReturnKey = nsevent.modifierFlags.intersection([.shift]).isEmpty && isReturnKey
                         let isMessageNotEmpty = !(appState.typingMessage.isEmpty && appState.pasteboardText.isEmpty)
                         let isFilteredCommandsEmpty = appState.filteredCommands.isEmpty
-
+                      
                         if hasOnlyReturnKey, isFilteredCommandsEmpty {
                             if isMessageNotEmpty {
                                 appState.startGenerating()
