@@ -17,6 +17,7 @@ extension UserDefaults {
         case commandsOrder
         case hapticFeedback
         case outputLanguage
+        case textFromClipboard
     }
 
     func getValue<T>(forKey key: UserDefaultsKeys) -> T? {
@@ -101,6 +102,15 @@ extension UserDefaults {
         }
         set {
             setValue(newValue, forKey: .outputLanguage)
+        }
+    }
+
+    var textFromClipboard: Bool {
+        get {
+            return getValue(forKey: .textFromClipboard) ?? true
+        }
+        set {
+            setValue(newValue, forKey: .textFromClipboard)
         }
     }
 }

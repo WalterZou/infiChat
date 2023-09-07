@@ -9,7 +9,6 @@ import SwiftUI
 
 struct CommandIndicator: View {
     @EnvironmentObject var appState: AppState
-    @State private var isSparkleVisible = true
     @State private var indicatorWidth: CGFloat = 0
     @State private var indicatorHeigth: CGFloat = 0
 
@@ -99,27 +98,20 @@ struct CommandIndicator: View {
                     }
                     .transition(.move(edge: .bottom).combined(with: .scale))
                 }
+                if appState.isResponding {
+                    LoadingSpinner()
+                }
             }
             .padding(10)
             .font(.system(size: 14))
             .background(.ultraThinMaterial)
             .foregroundStyle(.action)
-            .opacity(isSparkleVisible ? 1 : 0.5)
             .cornerRadius(indicatorWidth / 2)
             .padding(5)
             .readSize(onChange: { size in
                 indicatorWidth = size.width
                 indicatorHeigth = size.height
             })
-            .onAppear {
-                Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
-                    withAnimation(.easeInOut(duration: 0.5)) {
-                        if animating { isSparkleVisible.toggle() } else {
-                            isSparkleVisible = true
-                        }
-                    }
-                }
-            }
             Menu {
                 Button("About", systemImage: "info.circle", action: {
                     appState.uniSheetView = AnyView(

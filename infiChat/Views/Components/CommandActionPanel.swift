@@ -149,7 +149,12 @@ struct CommandActionPanel: View {
                                             }
 
                                         case 53: // Escape key code
-                                            if appState.inlineCommand != nil {
+                                            if appState.showCommandPanel {
+                                                withAnimation {
+                                                    appState.showCommandPanel = false
+                                                }
+                                                return nil
+                                            } else if appState.inlineCommand != nil {
                                                 appState.setSelectedCommand(nil)
                                                 return nil
                                             } else {

@@ -44,7 +44,9 @@ struct ChatView: View {
             .popup(isPresented: presentUniSheet) {
                 appState.uniSheetView
             } customize: { config in
-                config.type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false))
+                config
+                    .type(.floater(verticalPadding: 0, horizontalPadding: 0, useSafeAreaInset: false))
+                    .closeOnTap(false)
             }
             #endif
             .onAppear {

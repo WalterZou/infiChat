@@ -13,6 +13,7 @@ import KeyboardShortcuts
 
 struct Settings: View {
     @EnvironmentObject var appState: AppState
+    @AppStorage("textFromClipboard") var textFromClipboard: Bool = UserDefaults.standard.textFromClipboard
 
     var body: some View {
         NavigationStack {
@@ -39,8 +40,10 @@ struct Settings: View {
                     #if os(macOS)
                     Section("System") {
                         KeyboardShortcuts.Recorder("HotKey", name: .activeApp)
-                    }
 
+                        Toggle("Text from clipboard", isOn: $textFromClipboard)
+                        Text("Retrieve text from the clipboard when awakening the app using keyboard shortcut.(The change will take effect after restarting the app.)").font(.footnote)
+                    }
                     #endif
                 }
                 #if os(macOS)

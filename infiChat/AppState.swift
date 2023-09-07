@@ -38,10 +38,10 @@ public final class AppState: ObservableObject {
 
     private func setHotkeyObverver() {
         #if os(macOS)
-            KeyboardShortcuts.onKeyDown(for: .activeApp, action: {
+            KeyboardShortcuts.onKeyDown(for: .activeApp, action: { [self] in
                 NSApplication.shared.activate(ignoringOtherApps: true)
                 let pasteBoard = NSPasteboard.general
-                if let clipboardString = pasteBoard.string(forType: .string) {
+                if UserDefaults.standard.textFromClipboard, let clipboardString = pasteBoard.string(forType: .string) {
                     self.pasteboardText = clipboardString
                 }
             })
@@ -139,6 +139,8 @@ public final class AppState: ObservableObject {
 
         let openAI = OpenAI(apiToken: apiToken)
 
+        let defaultSystemMessage = "You are infiChat, a helpful assistant."
+
         var contextMessages = messages.suffix(contextSize).map { message in
             Chat(role: Chat.Role(rawValue: message.role!) ?? .user, content: message.content!)
         }
@@ -150,6 +152,8 @@ public final class AppState: ObservableObject {
             systemMessageContent = selectedCommand.content
         } else if let command = conversation?.command {
             systemMessageContent = command.content
+        } else {
+            systemMessageContent = defaultSystemMessage
         }
 
         if var systemMessageContent = systemMessageContent {
@@ -158,14 +162,13 @@ public final class AppState: ObservableObject {
                 systemMessageContent = "\(systemMessageContent)\n\n(Please anser in \(outputLanguage))"
             }
             let systemMessage = Chat(role: .system, content: systemMessageContent)
-            if conversation?.command != nil && inlineCommand == nil {
-                contextMessages.insert(systemMessage, at: 0)
-            } else {
-                if let command = inlineCommand {
-                    messageContent = messageContent.replacingOccurrences(of: "/\(command.name ?? "") ", with: "")
-                }
+
+            if let command = inlineCommand {
+                messageContent = messageContent.replacingOccurrences(of: "/\(command.name ?? "") ", with: "")
                 let userMessage = Chat(role: .user, content: messageContent)
                 contextMessages = [systemMessage, userMessage]
+            } else {
+                contextMessages.insert(systemMessage, at: 0)
             }
         }
 
