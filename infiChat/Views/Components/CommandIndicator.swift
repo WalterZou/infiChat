@@ -104,7 +104,7 @@ struct CommandIndicator: View {
             }
             .padding(10)
             .font(.system(size: 14))
-            .background(.ultraThinMaterial)
+            .background(.black.opacity(0.9))
             .foregroundStyle(.action)
             .cornerRadius(indicatorWidth / 2)
             .padding(5)
@@ -113,22 +113,30 @@ struct CommandIndicator: View {
                 indicatorHeigth = size.height
             })
             Menu {
-                Button("About", systemImage: "info.circle", action: {
-                    appState.uniSheetView = AnyView(
-                        AboutCommand()
-                    )
-                })
-                if showRemoveButton {
-                    Button("Remove", systemImage: "xmark.circle", action: {
-                        if hasInlineCommand {
-                            appState.inlineCommand = nil
-                            appState.typingMessage = ""
-                        } else {
-                            appState.updateGlobalCommand(nil)
-                        }
-                        impactFeedback()
+                Section("AI Command") {
+                    Button("About", systemImage: "info.circle", action: {
+                        appState.uniSheetView = AnyView(
+                            AboutCommand()
+                        )
                     })
+                    if showRemoveButton {
+                        Button("Remove", systemImage: "xmark.circle", action: {
+                            if hasInlineCommand {
+                                appState.inlineCommand = nil
+                                appState.typingMessage = ""
+                            } else {
+                                appState.updateGlobalCommand(nil)
+                            }
+                            impactFeedback()
+                        })
+                    }
+                    Button(action: {
+                        appState.uniSheetView = AnyView(Commands())
+                    }) {
+                        Label("More", systemImage: "sparkles.rectangle.stack")
+                    }
                 }
+
             } label: {
                 Rectangle().opacity(0)
             }

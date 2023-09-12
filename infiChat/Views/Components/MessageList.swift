@@ -26,7 +26,7 @@ struct MessageList: View {
             ScrollViewReader { scroll in
                 ScrollView {
                     Rectangle().frame(height: spacerHeight).opacity(0)
-                    VStack(spacing: 0) {
+                    LazyVStack(spacing: 0) {
                         ForEach(appState.messages, id: \.id) { message in
                             MessageItem(message: message)
                                 .padding(.bottom, 15)

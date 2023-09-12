@@ -24,11 +24,11 @@ struct NavigationMenu: View {
                     Label("History", systemImage: "clock.arrow.circlepath")
                 }
 
-                Button(action: {
-                    appState.uniSheetView = AnyView(Commands())
-                }) {
-                    Label("AI Commands", systemImage: "sparkles.rectangle.stack")
-                }
+//                Button(action: {
+//                    appState.uniSheetView = AnyView(Commands())
+//                }) {
+//                    Label("AI Commands", systemImage: "sparkles.rectangle.stack")
+//                }
             }
             Section {
                 Button(action: {

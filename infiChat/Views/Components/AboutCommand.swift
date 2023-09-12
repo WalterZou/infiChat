@@ -25,7 +25,13 @@ struct AboutCommand: View {
                             Text("You can search AI commands by type / in input box. \nTap to use inline, Doubble-tap to create a new chat with it as default command.")
                         #endif
                     } header: {
-                        Label("Chat in FreeStyle", systemImage: "leaf").foregroundStyle(.action)
+                        HStack {
+                            Label("Chat in FreeStyle", systemImage: "leaf").foregroundStyle(.action)
+                            Spacer()
+                            if appState.inlineCommand == nil && appState.globalCommand == nil {
+                                Image(systemName: "checkmark.seal.fill").foregroundStyle(.action)
+                            }
+                        }
                     }
 
                     Section {
@@ -33,9 +39,15 @@ struct AboutCommand: View {
                         Text("The chat will include context messages based on the number you set in “Settings-Chat-Context Messages”.")
                         Text("You can remove the default command, only when the chat is empty.")
                     } header: {
-                        Label("Chat with Default Command", systemImage: "star.bubble").foregroundStyle(.action)
+                        HStack {
+                            Label("Chat with Default Command", systemImage: "star.bubble").foregroundStyle(.action)
+                            Spacer()
+                            if appState.inlineCommand == nil && appState.globalCommand != nil {
+                                Image(systemName: "checkmark.seal.fill").foregroundStyle(.action)
+                            }
+                        }
                         #if os(macOS)
-                            .padding(.top, 10)
+                        .padding(.top, 10)
                         #endif
                     }
 
@@ -44,9 +56,15 @@ struct AboutCommand: View {
                         Text("This command will only apply to the current message and will not include any context message. The default command will not be effective. ")
 
                     } header: {
-                        Label("Chat with Inline Command", systemImage: "square.split.diagonal").foregroundStyle(.action)
+                        HStack {
+                            Label("Chat with Inline Command", systemImage: "square.split.diagonal").foregroundStyle(.action)
+                            Spacer()
+                            if appState.inlineCommand != nil {
+                                Image(systemName: "checkmark.seal.fill").foregroundStyle(.action)
+                            }
+                        }
                         #if os(macOS)
-                            .padding(.top, 10)
+                        .padding(.top, 10)
                         #endif
                     }
                 }
@@ -61,7 +79,7 @@ struct AboutCommand: View {
             #if os(iOS)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("About AI Command").fontWeight(.bold)
+                    Text("About AI Commands").fontWeight(.bold)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {

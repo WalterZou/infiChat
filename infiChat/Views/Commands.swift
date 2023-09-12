@@ -64,7 +64,7 @@ struct Commands: View {
                         Spacer()
                         VStack(alignment: .center) {
                             Image(systemName: "sparkles").font(.system(size: 50)).padding(.bottom, 10)
-                            Text("Import commands from the Command Store \n or create your own commands.")
+                            Text("Import commands from the Marketplace \n or create your own commands.")
                                 .padding(.horizontal, 30)
                                 .multilineTextAlignment(.center)
                                 .font(.system(size: 12))
@@ -86,7 +86,7 @@ struct Commands: View {
 
                 Picker("", selection: $commandsTab) {
                     Text("My Commands(\(appState.commands.count))").tag("myCommands")
-                    Text("Command Store(\(featuredCommands.count))").tag("commandLibrary")
+                    Text("Marketplace(\(featuredCommands.count))").tag("marketplace")
                 }
                 .pickerStyle(.segmented)
                 .padding(10)
@@ -95,7 +95,7 @@ struct Commands: View {
             .onAppear {
                 loadCommandStore()
                 if appState.commands.isEmpty {
-                    commandsTab = "commandLibrary"
+                    commandsTab = "marketplace"
                 }
             }
             #if os(macOS)
