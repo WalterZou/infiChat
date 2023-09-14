@@ -54,7 +54,6 @@ struct MessageList: View {
                 .readSize { size in
                     scrollViewHeight = size.height
                 }
-
                 .onChange(of: scrollViewHeight) { _ in
                     scrollToBottom(scroll)
                 }
@@ -77,9 +76,7 @@ struct MessageList: View {
 
     func scrollToBottom(_ scroll: ScrollViewProxy) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                scroll.scrollTo("bottom", anchor: .bottom)
-            }
+            scroll.scrollTo("bottom", anchor: .bottom)
         }
     }
 }

@@ -17,7 +17,7 @@ struct LoadingSpinner: View {
             ForEach(0 ..< dotCount, id: \.self) { _ in
                 Circle()
                     .frame(width: 3, height: 3)
-                    .foregroundColor(.textBase)
+                    .foregroundStyle(.white)
             }
             Spacer()
         }

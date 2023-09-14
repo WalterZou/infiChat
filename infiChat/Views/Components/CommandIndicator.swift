@@ -133,7 +133,7 @@ struct CommandIndicator: View {
                     Button(action: {
                         appState.uniSheetView = AnyView(Commands())
                     }) {
-                        Label("More", systemImage: "sparkles.rectangle.stack")
+                        Label("More Commands", systemImage: "sparkles.rectangle.stack")
                     }
                 }
 
