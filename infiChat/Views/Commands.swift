@@ -33,35 +33,36 @@ struct Commands: View {
                 if commandsTab == "myCommands" {
                     if appState.commands.count > 0 {
                         List {
-                            LazyVStack(spacing: 0) {
-                                Section(header: Text("Search commands using / in chat input box")) {
-                                    ForEach(appState.commands) { command in
-                                        VStack {
-                                            CommandItem(command: command, editCommand: editCommand)
-                                                .contextMenu {
-                                                    Button {
-                                                        editCommand(command)
-                                                    } label: {
-                                                        Label("Edit", systemImage: "square.and.pencil")
-                                                    }
-                                                    Button {
-                                                        deleteCommandById(command.id!)
-                                                    } label: {
-                                                        Label("Delete", systemImage: "trash")
-                                                    }
+                            Section(header: Text("Search commands using / in chat input box")) {
+                                ForEach(appState.commands) { command in
+                                    VStack {
+                                        CommandItem(command: command, editCommand: editCommand)
+                                            .contextMenu {
+                                                Button {
+                                                    editCommand(command)
+                                                } label: {
+                                                    Label("Edit", systemImage: "square.and.pencil")
                                                 }
-                                        }
+                                                Button {
+                                                    deleteCommandById(command.id!)
+                                                } label: {
+                                                    Label("Delete", systemImage: "trash")
+                                                }
+                                            }
                                     }
-                                    .onMove {
-                                        appState.commands.move(fromOffsets: $0, toOffset: $1)
-                                        saveCommandsOrder()
-                                    }
-                                    .onDelete { offsets in
-                                        deleteCommandByOffsets(offsets)
-                                    }
+                                }
+                                .onMove {
+                                    appState.commands.move(fromOffsets: $0, toOffset: $1)
+                                    saveCommandsOrder()
+                                }
+                                .onDelete { offsets in
+                                    deleteCommandByOffsets(offsets)
                                 }
                             }
                         }
+                        #if os(macOS)
+                        .scrollIndicators(.never)
+                        #endif
                     } else {
                         Spacer()
                         VStack(alignment: .center) {

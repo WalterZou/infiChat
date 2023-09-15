@@ -43,21 +43,9 @@ struct MessageEditor: View {
             .padding(.vertical, 8)
         }
         #if os(macOS)
-        .gesture(
-            DragGesture()
-                .onChanged { dragEvent in
-                    let dragTranslation = dragEvent.translation
-                    let window = NSApplication.shared.windows.first!
-                    var windowFrame = window.frame
-                    let newOrigin = CGPoint(
-                        x: windowFrame.origin.x + dragTranslation.width,
-                        y: windowFrame.origin.y - dragTranslation.height
-                    )
-                    windowFrame.origin = newOrigin
-                    NSApplication.shared.windows.first?.setFrame(windowFrame, display: true)
-                }
-        )
         .padding(.bottom, 10)
+        .cornerRadius(tl: 15, tr: 15)
+
         #endif
         .background(.backgroundPrimary)
     }

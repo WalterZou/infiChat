@@ -36,6 +36,22 @@ struct ChatView: View {
                     CommandActionPanel()
                 }
                 MessageEditor()
+                #if os(macOS)
+                    .gesture(
+                        DragGesture()
+                            .onChanged { dragEvent in
+                                let dragTranslation = dragEvent.translation
+                                let window = NSApplication.shared.windows.first!
+                                var windowFrame = window.frame
+                                let newOrigin = CGPoint(
+                                    x: windowFrame.origin.x + dragTranslation.width,
+                                    y: windowFrame.origin.y - dragTranslation.height
+                                )
+                                windowFrame.origin = newOrigin
+                                NSApplication.shared.windows.first?.setFrame(windowFrame, display: true)
+                            }
+                    )
+                #endif
             }
             #if os(iOS)
             .sheet(item: $appState.uniSheetView) { uniSheetView in
