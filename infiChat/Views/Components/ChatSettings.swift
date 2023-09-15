@@ -13,7 +13,7 @@ struct ChatSettings: View {
     @AppStorage("contextSize") private var contextSize: Int = UserDefaults.standard.contextSize
     @AppStorage("apiToken") private var apiToken: String = UserDefaults.standard.apiToken
     @AppStorage("hapticFeedback") private var hapticFeedback: Bool = UserDefaults.standard.hapticFeedback
-    @AppStorage("outputLanguage") private var outputLanguage: String = "non-specific"
+    @AppStorage("outputLanguage") private var outputLanguage: String = "None"
 
     private let availableModels: [Model] = [
         .gpt3_5Turbo,
@@ -23,73 +23,64 @@ struct ChatSettings: View {
     ]
 
     private let availableLanguages: [String] = [
-        "non-specific",
+        "None",
         "English",
         "简体中文",
         "繁體中文",
-        "日本語",
+        "Deutsch",
         "Português",
         "Русский",
-        "Español",
-        "Francais",
+        "Español",
+        "Français",
+        "Italiano",
+        "Nederlands",
+        "বাংলা",
+        "Svenska",
+        "日本語",
         "한국어",
     ]
 
     var body: some View {
         Section("Chat") {
+            HStack {
+                Label("API Key", systemImage: "key.viewfinder")
+                TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
+                    .foregroundStyle(.textSubdued)
+                    .multilineTextAlignment(.trailing)
+
+                if apiToken.isEmpty {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .foregroundColor(.red)
+                        .font(.system(size: 16))
+                }
+            }
+            Picker(selection: $gptModel) {
+                ForEach(availableModels, id: \.self) { model in
+                    Text(verbatim: model)
+                }
+            } label: {
+                Label("Model", systemImage: "cube.transparent")
+            }
+
+            Picker(selection: $contextSize) {
+                ForEach(0 ..< 51, id: \.self) { count in
+                    Text(String(count))
+                }
+            } label: {
+                Label("Context Messages", systemImage: "quote.bubble")
+            }
+
+            Picker(selection: $outputLanguage) {
+                ForEach(availableLanguages, id: \.self) { lang in
+                    Text(verbatim: lang)
+                }
+            } label: {
+                Label("Output Language", systemImage: "textformat")
+            }
             #if os(iOS)
-                HStack {
-                    Label("API Key", systemImage: "key.viewfinder")
-                    TextField("", text: $apiToken, prompt: Text("OpenAI API Key"))
-                        .foregroundStyle(.textSubdued)
-                        .multilineTextAlignment(.trailing)
-
-                    if apiToken.isEmpty {
-                        Image(systemName: "exclamationmark.circle.fill")
-                            .foregroundColor(.red)
-                            .font(.system(size: 16))
-                    }
-                }
-                Picker(selection: $gptModel) {
-                    ForEach(availableModels, id: \.self) { model in
-                        Text(verbatim: model)
-                    }
-                } label: {
-                    Label("Model", systemImage: "cube.transparent")
-                }
-
-                Picker(selection: $contextSize) {
-                    ForEach(0 ..< 51, id: \.self) { count in
-                        Text(String(count))
-                    }
-                } label: {
-                    Label("Context Messages", systemImage: "quote.bubble")
-                }
-
-                Picker(selection: $outputLanguage) {
-                    ForEach(availableLanguages, id: \.self) { lang in
-                        Text(verbatim: lang)
-                    }
-                } label: {
-                    Label("Output Language", systemImage: "textformat")
-                }
-
                 Toggle(isOn: $hapticFeedback, label: {
                     Label("Haptic Feedback", systemImage: "water.waves")
                 })
-
-            #else
-                TextField("APIKey", text: $apiToken).textFieldStyle(.roundedBorder)
-                Picker("Model", selection: $gptModel) {
-                    ForEach(availableModels, id: \.self) { model in
-                        Text(verbatim: model)
-                    }
-                }
-                Picker("Memory", selection: $contextSize) {
-                    ForEach(0 ..< 51, id: \.self) { count in
-                        Text(String(count))
-                    }
-                }
             #endif
         }
     }

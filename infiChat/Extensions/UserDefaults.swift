@@ -98,7 +98,7 @@ extension UserDefaults {
 
     var outputLanguage: String {
         get {
-            return getValue(forKey: .outputLanguage) ?? "non-specific"
+            return getValue(forKey: .outputLanguage) ?? "None"
         }
         set {
             setValue(newValue, forKey: .outputLanguage)

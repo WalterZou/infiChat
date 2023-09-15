@@ -60,6 +60,9 @@ struct MessageList: View {
                 #if os(iOS)
                 .scrollDismissesKeyboard(.interactively)
                 #endif
+                #if os(macOS)
+                .scrollIndicators(.never)
+                #endif
                 .onAppear {
                     scrollToBottom(scroll)
                 }

@@ -20,30 +20,32 @@ struct History: View {
                 #endif
                 if !appState.conversations.isEmpty {
                     List {
-                        ForEach(appState.conversations) { conversation in
-                            ConversationItem(conversation: conversation)
-                                .onTapGesture {
-                                    appState.setConversation(conversation.id)
-                                    appState.dismissUniSheet()
-                                }
-
-                                .contextMenu {
-                                    Button {
-                                        if let id = conversation.id {
-                                            deleteConversation(id)
-                                        }
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
+                        LazyVStack(spacing: 0) {
+                            ForEach(appState.conversations) { conversation in
+                                ConversationItem(conversation: conversation)
+                                    .onTapGesture {
+                                        appState.setConversation(conversation.id)
+                                        appState.dismissUniSheet()
                                     }
-                                }
-                        }
-                        .onDelete { offsets in
-                            let indices = Array(offsets)
-                            let deletedConversations = indices.map { appState.conversations[$0] }
 
-                            for conversation in deletedConversations {
-                                if let id = conversation.id {
-                                    deleteConversation(id)
+                                    .contextMenu {
+                                        Button {
+                                            if let id = conversation.id {
+                                                deleteConversation(id)
+                                            }
+                                        } label: {
+                                            Label("Delete", systemImage: "trash")
+                                        }
+                                    }
+                            }
+                            .onDelete { offsets in
+                                let indices = Array(offsets)
+                                let deletedConversations = indices.map { appState.conversations[$0] }
+
+                                for conversation in deletedConversations {
+                                    if let id = conversation.id {
+                                        deleteConversation(id)
+                                    }
                                 }
                             }
                         }

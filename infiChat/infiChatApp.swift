@@ -10,6 +10,9 @@ import SwiftUI
 @main
 struct infiChatApp: App {
     @ObservedObject var appState = AppState()
+    #if os(macOS)
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    #endif
 
     var body: some Scene {
         WindowGroup {

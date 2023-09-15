@@ -158,7 +158,7 @@ public final class AppState: ObservableObject {
 
         if var systemMessageContent = systemMessageContent {
             let outputLanguage = UserDefaults.standard.outputLanguage
-            if outputLanguage != "non-specific" {
+            if outputLanguage != "None" {
                 systemMessageContent = "\(systemMessageContent)\n\n(Please anser in \(outputLanguage))"
             }
             let systemMessage = Chat(role: .system, content: systemMessageContent)
