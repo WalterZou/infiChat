@@ -49,6 +49,7 @@ public final class AppState: ObservableObject {
     }
 
     func setConversation(_ conversationId: UUID? = nil) {
+        stopGenerating()
         if let conversationId = conversationId {
             conversation = store.fetchStoredConversationById(conversationId)
             UserDefaults.standard.conversationId = conversationId

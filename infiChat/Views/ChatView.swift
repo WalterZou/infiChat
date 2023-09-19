@@ -30,9 +30,7 @@ struct ChatView: View {
             VStack(spacing: 0) {
                 ZStack(alignment: .bottom) {
                     MessageList()
-
                     CommandIndicator()
-
                     CommandActionPanel()
                 }
                 MessageEditor()
