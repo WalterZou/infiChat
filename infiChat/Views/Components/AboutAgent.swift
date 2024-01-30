@@ -1,5 +1,5 @@
 //
-//  AboutCommand.swift
+//  AboutAgent.swift
 //  infiChat
 //
 //  Created by Walter on 2023/8/21.
@@ -7,42 +7,42 @@
 
 import SwiftUI
 
-struct AboutCommand: View {
+struct AboutAgent: View {
     @EnvironmentObject var appState: AppState
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 #if os(macOS)
-                    PopupHeader(title: "About AI Command", showCloseButton: true, extra: { EmptyView() })
+                    PopupHeader(title: "About AI Agent", showCloseButton: true, extra: { EmptyView() })
                 #endif
                 Form {
                     Section {
-                        Text("Chat without integration with AI commands.")
+                        Text("Chat without integration with AI agents.")
                         #if os(macOS)
-                            Text("You can search AI commands by type / in input box. \nClick or Enter↵ to use inline, Doubble-click or Tab⇥ to create a new chat with it as default command.")
+                            Text("You can search AI agents by type / in input box. \nClick or Enter↵ to use inline, Doubble-click or Tab⇥ to create a new chat with it as default agent.")
                         #else
-                            Text("You can search AI commands by type / in input box. \nTap to use inline, Doubble-tap to create a new chat with it as default command.")
+                            Text("You can search AI agents by type / in input box. \nTap to use inline, Doubble-tap to create a new chat with it as default agent.")
                         #endif
                     } header: {
                         HStack {
                             Label("Chat in FreeStyle", systemImage: "leaf").foregroundStyle(.action)
                             Spacer()
-                            if appState.inlineCommand == nil && appState.globalCommand == nil {
+                            if appState.inlineAgent == nil && appState.globalAgent == nil {
                                 Image(systemName: "checkmark.seal.fill").foregroundStyle(.action)
                             }
                         }
                     }
 
                     Section {
-                        Text("You can set a default AI command when creating a chat, which will be effective in every message you send.")
+                        Text("You can set a default AI agent when creating a chat, which will be effective in every message you send.")
                         Text("The chat will include context messages based on the number you set in “Settings-Chat-Context Messages”.")
-                        Text("You can remove the default command, only when the chat is empty.")
+                        Text("You can remove the default agent, only when the chat is empty.")
                     } header: {
                         HStack {
-                            Label("Chat with Default Command", systemImage: "star.bubble").foregroundStyle(.action)
+                            Label("Chat with Default Agent", systemImage: "star.bubble").foregroundStyle(.action)
                             Spacer()
-                            if appState.inlineCommand == nil && appState.globalCommand != nil {
+                            if appState.inlineAgent == nil && appState.globalAgent != nil {
                                 Image(systemName: "checkmark.seal.fill").foregroundStyle(.action)
                             }
                         }
@@ -52,14 +52,14 @@ struct AboutCommand: View {
                     }
 
                     Section {
-                        Text("You can use AI Commands inline in your message.")
-                        Text("This command will only apply to the current message and will not include any context message. The default command will not be effective. ")
+                        Text("You can use AI Agents inline in your message.")
+                        Text("This agent will only apply to the current message and will not include any context message. The default agent will not be effective. ")
 
                     } header: {
                         HStack {
-                            Label("Chat with Inline Command", systemImage: "square.split.diagonal").foregroundStyle(.action)
+                            Label("Chat with Inline Agent", systemImage: "square.split.diagonal").foregroundStyle(.action)
                             Spacer()
-                            if appState.inlineCommand != nil {
+                            if appState.inlineAgent != nil {
                                 Image(systemName: "checkmark.seal.fill").foregroundStyle(.action)
                             }
                         }
@@ -79,7 +79,7 @@ struct AboutCommand: View {
             #if os(iOS)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("About AI Commands").fontWeight(.bold)
+                    Text("About AI Agents").fontWeight(.bold)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
@@ -92,5 +92,5 @@ struct AboutCommand: View {
 }
 
 #Preview {
-    AboutCommand()
+    AboutAgent()
 }

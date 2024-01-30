@@ -18,7 +18,7 @@
 //                 pasteBoard.clearContents()
 //             }
 
-//             let hotKey = HotKey(key: .space, modifiers: [.command, .option])
+//             let hotKey = HotKey(key: .space, modifiers: [.agent, .option])
 //             print(hotKey)
 
 //             hotKey.keyDownHandler = {

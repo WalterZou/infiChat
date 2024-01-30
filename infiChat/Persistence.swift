@@ -55,12 +55,12 @@ struct PersistenceController {
     }
 
     // 创建新的会话
-    func newConversation(command: Command? = nil) -> Conversation {
+    func newConversation(agent: Agent? = nil) -> Conversation {
         let viewContext = container.viewContext
         let conversation = Conversation(context: viewContext)
         conversation.id = UUID()
         conversation.created = Date()
-        conversation.command = command
+        conversation.agent = agent
         contextSave()
         return conversation
     }
@@ -114,36 +114,36 @@ struct PersistenceController {
         }
     }
 
-    // 创建新的 Command
-    func newCommand(name: String, content: String, icon: String) -> Command {
+    // 创建新的 Agent
+    func newAgent(name: String, content: String, icon: String) -> Agent {
         let viewContext = container.viewContext
-        let newCommand = Command(context: viewContext)
-        newCommand.id = UUID()
-        newCommand.name = name
-        newCommand.content = content
-        newCommand.icon = icon
+        let newAgent = Agent(context: viewContext)
+        newAgent.id = UUID()
+        newAgent.name = name
+        newAgent.content = content
+        newAgent.icon = icon
         contextSave()
-        return newCommand
+        return newAgent
     }
 
-    // 获取 Commands 并根据用户自定义顺序排序
-    func fetchStoredCommands() -> [Command] {
+    // 获取 Agents 并根据用户自定义顺序排序
+    func fetchStoredAgents() -> [Agent] {
         let viewContext = container.viewContext
-        let fetchRequest: NSFetchRequest<Command> = Command.fetchRequest()
-        var results: [Command] = []
+        let fetchRequest: NSFetchRequest<Agent> = Agent.fetchRequest()
+        var results: [Agent] = []
 
         do {
             results = try viewContext.fetch(fetchRequest)
         } catch {
-            print("Failed to fetch stored commands:", error)
+            print("Failed to fetch stored agents:", error)
             return []
         }
 
-        let commandsOrder = UserDefaults.standard.commandsOrder
-        if !commandsOrder.isEmpty {
-            results.sort { command1, command2 -> Bool in
-                if let index1 = commandsOrder.firstIndex(where: { $0 == command1.id }),
-                   let index2 = commandsOrder.firstIndex(where: { $0 == command2.id })
+        let agentsOrder = UserDefaults.standard.agentsOrder
+        if !agentsOrder.isEmpty {
+            results.sort { agent1, agent2 -> Bool in
+                if let index1 = agentsOrder.firstIndex(where: { $0 == agent1.id }),
+                   let index2 = agentsOrder.firstIndex(where: { $0 == agent2.id })
                 {
                     return index1 < index2
                 } else {
@@ -154,11 +154,11 @@ struct PersistenceController {
         return results
     }
 
-    // 删除指定的Command
-    func deleteCommand(_ commandId: UUID) {
+    // 删除指定的Agent
+    func deleteAgent(_ agentId: UUID) {
         let viewContext = container.viewContext
-        let fetchRequest: NSFetchRequest<Command> = Command.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "id = %@", commandId as CVarArg)
+        let fetchRequest: NSFetchRequest<Agent> = Agent.fetchRequest()
+        fetchRequest.predicate = NSPredicate(format: "id = %@", agentId as CVarArg)
 
         do {
             let results = try viewContext.fetch(fetchRequest)
@@ -167,7 +167,7 @@ struct PersistenceController {
                 contextSave()
             }
         } catch {
-            print("Failed to delete command:", error)
+            print("Failed to delete agent:", error)
         }
     }
 

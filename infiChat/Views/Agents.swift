@@ -1,5 +1,5 @@
 //
-//  CommandsView.swift
+//  AgentsView.swift
 //  infiChat
 //
 //  Created by Walter on 2023/7/11.
@@ -7,15 +7,15 @@
 
 import SwiftUI
 
-struct Commands: View {
+struct Agents: View {
     @EnvironmentObject var appState: AppState
     @State private var isShowingSheet = false
-    @State private var selectedCommand: Command? = nil
-    @State private var commandName = ""
-    @State private var commandContent = ""
-    @State private var sheetTitle = "New Command"
-    @State private var commandsTab = "myCommands"
-    @State var featuredCommands: [FeaturedCommand] = []
+    @State private var selectedAgent: Agent? = nil
+    @State private var agentName = ""
+    @State private var agentContent = ""
+    @State private var sheetTitle = "New Agent"
+    @State private var agentsTab = "myAgents"
+    @State var featuredAgents: [FeaturedAgent] = []
     @AppStorage("showCreateChatconfirmationDialog") var showCreateChatconfirmationDialog = true
 
     var body: some View {
@@ -23,28 +23,28 @@ struct Commands: View {
             VStack(spacing: 0) {
                 #if os(macOS)
                 PopupHeader(
-                    title: "AI Commands", extra: {
-                        Button(action: { editCommand() }) {
-                            Label("New Command", systemImage: "plus")
+                    title: "AI Agents", extra: {
+                        Button(action: { editAgent() }) {
+                            Label("New Agent", systemImage: "plus")
                         }.buttonStyle(.plain)
                     }
                 )
                 #endif
-                if commandsTab == "myCommands" {
-                    if appState.commands.count > 0 {
+                if agentsTab == "myAgents" {
+                    if appState.agents.count > 0 {
                         List {
-                            Section(header: Text("Search commands using / in chat input box")) {
-                                ForEach(appState.commands) { command in
+                            Section(header: Text("Search agents using / in chat input box")) {
+                                ForEach(appState.agents) { agent in
                                     VStack {
-                                        CommandItem(command: command, editCommand: editCommand)
+                                        AgentItem(agent: agent, editAgent: editAgent)
                                             .contextMenu {
                                                 Button {
-                                                    editCommand(command)
+                                                    editAgent(agent)
                                                 } label: {
                                                     Label("Edit", systemImage: "square.and.pencil")
                                                 }
                                                 Button {
-                                                    deleteCommandById(command.id!)
+                                                    deleteAgentById(agent.id!)
                                                 } label: {
                                                     Label("Delete", systemImage: "trash")
                                                 }
@@ -52,11 +52,11 @@ struct Commands: View {
                                     }
                                 }
                                 .onMove {
-                                    appState.commands.move(fromOffsets: $0, toOffset: $1)
-                                    saveCommandsOrder()
+                                    appState.agents.move(fromOffsets: $0, toOffset: $1)
+                                    saveAgentsOrder()
                                 }
                                 .onDelete { offsets in
-                                    deleteCommandByOffsets(offsets)
+                                    deleteAgentByOffsets(offsets)
                                 }
                             }
                         }
@@ -67,7 +67,7 @@ struct Commands: View {
                         Spacer()
                         VStack(alignment: .center) {
                             Image(systemName: "sparkles").font(.system(size: 50)).padding(.bottom, 10)
-                            Text("Import commands from the Marketplace \n or create your own commands.")
+                            Text("Import agents from the Marketplace \n or create your own agents.")
                                 .padding(.horizontal, 30)
                                 .multilineTextAlignment(.center)
                                 .font(.system(size: 12))
@@ -76,29 +76,29 @@ struct Commands: View {
                     }
                 } else {
                     List {
-                        ForEach(commandCategories, id: \.self) { category in
+                        ForEach(agentCategories, id: \.self) { category in
 
                             Section(header: Text(category)) {
-                                ForEach(featuredCommands.filter { $0.category == category }) { command in
-                                    CommandItem(featuredCommand: command)
+                                ForEach(featuredAgents.filter { $0.category == category }) { agent in
+                                    AgentItem(featuredAgent: agent)
                                 }
                             }
                         }
                     }
                 }
 
-                Picker("", selection: $commandsTab) {
-                    Text("My Commands(\(appState.commands.count))").tag("myCommands")
-                    Text("Marketplace(\(featuredCommands.count))").tag("marketplace")
+                Picker("", selection: $agentsTab) {
+                    Text("My Agents(\(appState.agents.count))").tag("myAgents")
+                    Text("Marketplace(\(featuredAgents.count))").tag("marketplace")
                 }
                 .pickerStyle(.segmented)
                 .padding(10)
                 .background(.backgroundSecondary)
             }
             .onAppear {
-                loadCommandStore()
-                if appState.commands.isEmpty {
-                    commandsTab = "marketplace"
+                loadAgentStore()
+                if appState.agents.isEmpty {
+                    agentsTab = "marketplace"
                 }
             }
             #if os(macOS)
@@ -108,17 +108,17 @@ struct Commands: View {
             .sheet(
                 isPresented: $isShowingSheet
             ) {
-                CommandEditView(selectedCommand: $selectedCommand)
+                AgentEditView(selectedAgent: $selectedAgent)
             }
             #if os(iOS)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(action: { editCommand() }) {
-                        Label("New Command", systemImage: "plus")
+                    Button(action: { editAgent() }) {
+                        Label("New Agent", systemImage: "plus")
                     }
                 }
                 ToolbarItem(placement: .principal) {
-                    Text("AI Commands").fontWeight(.bold)
+                    Text("AI Agents").fontWeight(.bold)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     SheetDismissButton()
@@ -128,45 +128,45 @@ struct Commands: View {
         }
     }
 
-    func editCommand(_ command: Command? = nil) {
-        selectedCommand = command
-        sheetTitle = (selectedCommand != nil) ? "Edit Command" : "New Command"
+    func editAgent(_ agent: Agent? = nil) {
+        selectedAgent = agent
+        sheetTitle = (selectedAgent != nil) ? "Edit Agent" : "New Agent"
         isShowingSheet = true
     }
 
-    func deleteCommandByOffsets(_ offsets: IndexSet) {
+    func deleteAgentByOffsets(_ offsets: IndexSet) {
         let indices = Array(offsets)
-        let deletedCommands = indices.map { appState.commands[$0] }
+        let deletedAgents = indices.map { appState.agents[$0] }
 
-        for command in deletedCommands {
-            if let id = command.id {
-                appState.store.deleteCommand(id)
+        for agent in deletedAgents {
+            if let id = agent.id {
+                appState.store.deleteAgent(id)
             }
         }
 
-        appState.commands.remove(atOffsets: offsets)
-        saveCommandsOrder()
+        appState.agents.remove(atOffsets: offsets)
+        saveAgentsOrder()
     }
 
-    func deleteCommandById(_ id: UUID) {
-        if let index = appState.commands.firstIndex(where: { $0.id == id }) {
-            appState.store.deleteCommand(id)
-            appState.commands.remove(at: index)
-            saveCommandsOrder()
+    func deleteAgentById(_ id: UUID) {
+        if let index = appState.agents.firstIndex(where: { $0.id == id }) {
+            appState.store.deleteAgent(id)
+            appState.agents.remove(at: index)
+            saveAgentsOrder()
         }
     }
 
-    func saveCommandsOrder() {
-        let commandsOrder = appState.commands.compactMap { $0.id }
-        UserDefaults.standard.commandsOrder = commandsOrder
+    func saveAgentsOrder() {
+        let agentsOrder = appState.agents.compactMap { $0.id }
+        UserDefaults.standard.agentsOrder = agentsOrder
     }
 
-    var commandCategories: [String] {
-        return Array(Set(featuredCommands.map { $0.category })).sorted()
+    var agentCategories: [String] {
+        return Array(Set(featuredAgents.map { $0.category })).sorted()
     }
 
-    func loadCommandStore() {
-        let pathString = Bundle.main.path(forResource: "CommandStore", ofType: "json")
+    func loadAgentStore() {
+        let pathString = Bundle.main.path(forResource: "AgentStore", ofType: "json")
         if let path = pathString {
             let url = URL(fileURLWithPath: path)
 
@@ -176,7 +176,7 @@ struct Commands: View {
                 let decoder = JSONDecoder()
                 DispatchQueue.main.async {
                     do {
-                        featuredCommands = try decoder.decode([FeaturedCommand].self, from: data)
+                        featuredAgents = try decoder.decode([FeaturedAgent].self, from: data)
                     } catch {
                         print("Decode Json Error")
                     }
@@ -188,8 +188,8 @@ struct Commands: View {
     }
 }
 
-struct CommandsView_Previews: PreviewProvider {
+struct AgentsView_Previews: PreviewProvider {
     static var previews: some View {
-        Commands().environmentObject(AppState())
+        Agents().environmentObject(AppState())
     }
 }

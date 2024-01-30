@@ -11,7 +11,7 @@ struct MessageEditorToolbar: View {
     @EnvironmentObject var appState: AppState
     var body: some View {
         HStack(spacing: 15) {
-//            CommandSearchPanelToggleButton()
+//            AgentSearchPanelToggleButton()
 
             Button(action: {
                 appState.createNewConversation()
@@ -22,12 +22,12 @@ struct MessageEditorToolbar: View {
             .help("NewChat")
             Spacer()
             Button(action: {
-                appState.uniSheetView = AnyView(Commands().padding(.top, 40))
+                appState.uniSheetView = AnyView(Agents().padding(.top, 40))
             }) {
                 Image(systemName: "sparkles.rectangle.stack")
             }
             .buttonStyle(.plain)
-            .help("Manage Commands")
+            .help("Manage Agents")
 
             Button(action: {
                 appState.uniSheetView = AnyView(History().padding(.top, 40))

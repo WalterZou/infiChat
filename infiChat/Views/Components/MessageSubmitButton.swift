@@ -14,7 +14,7 @@ struct MessageSubmitButton: View {
         let trimmedMessage = appState.typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
         return
             withAnimation {
-                isResponding || trimmedMessage.isEmpty || trimmedMessage == "/"
+                isResponding || trimmedMessage.isEmpty || trimmedMessage == "@"
             }
     }
 

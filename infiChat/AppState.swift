@@ -22,17 +22,17 @@ public final class AppState: ObservableObject {
     @Published var isResponding = false
     @Published var respondingMessage: Message?
     @Published var respondError: String = ""
-    @Published var commands: [Command] = []
-    @Published var globalCommand: Command?
-    @Published var inlineCommand: Command?
-    @Published var filteredCommands: [Command] = []
+    @Published var agents: [Agent] = []
+    @Published var globalAgent: Agent?
+    @Published var inlineAgent: Agent?
+    @Published var filteredAgents: [Agent] = []
     @Published var uniSheetView: AnyView? = nil
-    @Published var showCommandPanel = false
+    @Published var showAgentPanel = false
     @Published var pasteboardText = ""
 
     init() {
         setConversation()
-        commands = store.fetchStoredCommands()
+        agents = store.fetchStoredAgents()
         setHotkeyObverver()
     }
 
@@ -67,31 +67,31 @@ public final class AppState: ObservableObject {
 
         let _messages = conversation?.messages?.allObjects as? [Message] ?? []
         messages = _messages.sorted(by: { ($0.created ?? Date.distantPast) < ($1.created ?? Date.distantPast) })
-        globalCommand = conversation?.command
+        globalAgent = conversation?.agent
     }
 
-    func createNewConversation(command: Command? = nil) {
-        conversation = store.newConversation(command: command)
+    func createNewConversation(agent: Agent? = nil) {
+        conversation = store.newConversation(agent: agent)
         UserDefaults.standard.conversationId = conversation?.id
         setConversation(conversation?.id)
     }
 
-    func updateGlobalCommand(_ command: Command?) {
+    func updateGlobalAgent(_ agent: Agent?) {
         guard messages.isEmpty else {
             return
         }
-        globalCommand = command
-        conversation?.command = command
+        globalAgent = agent
+        conversation?.agent = agent
         store.contextSave()
     }
 
-    func startGenerating(message: String? = nil, command: String? = nil) {
+    func startGenerating(message: String? = nil, agent: String? = nil) {
         guard !UserDefaults.standard.apiToken.isEmpty else {
             showSettingsSheet()
             return
         }
         var message = message != nil ? message : typingMessage
-        let command = command != nil ? command : inlineCommand?.content
+        let agent = agent != nil ? agent : inlineAgent?.content
 
         if !pasteboardText.isEmpty {
             message = "\"\(pasteboardText)\"\n\(message ?? "")"
@@ -101,7 +101,7 @@ public final class AppState: ObservableObject {
             let userMessage = store.newMessage(content: message, role: "user", conversation: conversation)
             messages.append(userMessage)
             Task {
-                await fetchChatResult(messageContent: message, commandContent: command)
+                await fetchChatResult(messageContent: message, agentContent: agent)
             }
         }
     }
@@ -112,14 +112,14 @@ public final class AppState: ObservableObject {
                 isResponding = false
             }
         }
-        setSelectedCommand(nil)
+        setSelectedAgent(nil)
     }
 
     @MainActor
     func regenerateAssitantMessage(_ message: Message) async {
         removeMessages(from: message)
         if let userMessage = messages.last?.content {
-            inlineCommand = commands.first { userMessage.contains("/\($0.name ?? "") ") }
+            inlineAgent = agents.first { userMessage.contains("@\($0.name ?? "") ") }
             await fetchChatResult(messageContent: userMessage)
         }
     }
@@ -131,7 +131,7 @@ public final class AppState: ObservableObject {
     }
 
     @MainActor
-    func fetchChatResult(messageContent: String?, commandContent: String? = nil) async {
+    func fetchChatResult(messageContent: String?, agentContent: String? = nil) async {
         guard var messageContent = messageContent else { return }
 
         let apiToken = UserDefaults.standard.apiToken
@@ -147,12 +147,12 @@ public final class AppState: ObservableObject {
         }
 
         var systemMessageContent: String?
-        if let commandContent = commandContent {
-            systemMessageContent = commandContent
-        } else if let selectedCommand = inlineCommand {
-            systemMessageContent = selectedCommand.content
-        } else if let command = conversation?.command {
-            systemMessageContent = command.content
+        if let agentContent = agentContent {
+            systemMessageContent = agentContent
+        } else if let selectedAgent = inlineAgent {
+            systemMessageContent = selectedAgent.content
+        } else if let agent = conversation?.agent {
+            systemMessageContent = agent.content
         } else {
             systemMessageContent = defaultSystemMessage
         }
@@ -164,8 +164,8 @@ public final class AppState: ObservableObject {
             }
             let systemMessage = Chat(role: .system, content: systemMessageContent)
 
-            if let command = inlineCommand {
-                messageContent = messageContent.replacingOccurrences(of: "/\(command.name ?? "") ", with: "")
+            if let agent = inlineAgent {
+                messageContent = messageContent.replacingOccurrences(of: "@\(agent.name ?? "") ", with: "")
                 let userMessage = Chat(role: .user, content: messageContent)
                 contextMessages = [systemMessage, userMessage]
             } else {
@@ -216,27 +216,27 @@ public final class AppState: ObservableObject {
         typingMessage = message.content ?? ""
     }
 
-    func setSelectedCommand(_ command: Command? = nil, isNewChat: Bool = false) {
+    func setSelectedAgent(_ agent: Agent? = nil, isNewChat: Bool = false) {
         withAnimation {
-            if let command = command {
+            if let agent = agent {
                 if isNewChat {
-                    createNewConversation(command: command)
-                    inlineCommand = nil
+                    createNewConversation(agent: agent)
+                    inlineAgent = nil
                     typingMessage = ""
                     impactFeedback()
                 } else {
-                    inlineCommand = command
-                    if let commandName = command.name {
-                        typingMessage = "/\(commandName) "
+                    inlineAgent = agent
+                    if let agentName = agent.name {
+                        typingMessage = "@\(agentName) "
                     } else {
                         typingMessage = ""
                     }
                 }
             } else {
-                inlineCommand = nil
+                inlineAgent = nil
                 typingMessage = ""
             }
-            showCommandPanel = false
+            showAgentPanel = false
         }
     }
 
@@ -249,7 +249,7 @@ public final class AppState: ObservableObject {
     }
 }
 
-struct FeaturedCommand: Decodable, Identifiable, Hashable {
+struct FeaturedAgent: Decodable, Identifiable, Hashable {
     var id: Int
     var icon: String
     var name: String

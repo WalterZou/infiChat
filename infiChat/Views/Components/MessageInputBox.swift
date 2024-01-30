@@ -33,9 +33,9 @@ struct MessageInputBox: View {
                         let isBackspaceKey = nsevent.keyCode == 51
                         let hasOnlyReturnKey = nsevent.modifierFlags.intersection([.shift]).isEmpty && isReturnKey
                         let isMessageNotEmpty = !(appState.typingMessage.isEmpty && appState.pasteboardText.isEmpty)
-                        let isFilteredCommandsEmpty = appState.filteredCommands.isEmpty
+                        let isFilteredAgentsEmpty = appState.filteredAgents.isEmpty
                       
-                        if hasOnlyReturnKey, isFilteredCommandsEmpty {
+                        if hasOnlyReturnKey, isFilteredAgentsEmpty {
                             if isMessageNotEmpty {
                                 appState.startGenerating()
                             }
@@ -57,7 +57,7 @@ struct MessageInputBox: View {
                 .overlay {
                     if appState.typingMessage.isEmpty {
                         HStack {
-                            Text("/ or Message").foregroundColor(.textSubdued)
+                            Text("@ or Message").foregroundColor(.textSubdued)
                             Spacer()
                         }
                         .padding(.leading, 20)
@@ -68,7 +68,7 @@ struct MessageInputBox: View {
                     }
                 }
                 .onChange(of: appState.typingMessage) { newValue in
-                    searchCommands(newValue)
+                    searchAgents(newValue)
                 }
         }
         .background(RoundedRectangle(cornerRadius: 20).stroke(isFocused ? .textBase : .borderBase, lineWidth: 0.5))
@@ -76,37 +76,37 @@ struct MessageInputBox: View {
             #if os(iOS)
                 NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
                     withAnimation {
-                        appState.showCommandPanel = false
+                        appState.showAgentPanel = false
                     }
                 }
                 NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
                     withAnimation {
-                        appState.showCommandPanel = true
-                        searchCommands(appState.typingMessage)
+                        appState.showAgentPanel = true
+                        searchAgents(appState.typingMessage)
                     }
                 }
             #endif
         }
     }
 
-    private func searchCommands(_ query: String) {
+    private func searchAgents(_ query: String) {
         withAnimation {
-            if !query.hasPrefix("/") {
-                appState.showCommandPanel = false
-                appState.filteredCommands.removeAll()
+            if !query.hasPrefix("@") {
+                appState.showAgentPanel = false
+                appState.filteredAgents.removeAll()
             } else {
-                let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                let trimmedValue = query.trimmingCharacters(in: CharacterSet(charactersIn: "@"))
                 withAnimation {
-                    appState.showCommandPanel = true
+                    appState.showAgentPanel = true
                     if trimmedValue.isEmpty {
-                        appState.filteredCommands = Array(appState.commands)
+                        appState.filteredAgents = Array(appState.agents)
                     } else {
-                        appState.filteredCommands = appState.commands.lazy.filter { command in
-                            (command.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (command.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)
+                        appState.filteredAgents = appState.agents.lazy.filter { agent in
+                            (agent.name ?? "").localizedCaseInsensitiveContains(trimmedValue) || (agent.name?.romanized ?? "").localizedCaseInsensitiveContains(trimmedValue)
                         }.map { $0 }
                     }
                 }
-                appState.inlineCommand = appState.commands.first { query.contains("/\($0.name ?? "") ") }
+                appState.inlineAgent = appState.agents.first { query.contains("@\($0.name ?? "") ") }
             }
         }
     }

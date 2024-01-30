@@ -18,7 +18,7 @@ struct MessageEditor: View {
     var showMenuButton: Bool {
         withAnimation {
             let trimmedMessage = appState.typingMessage.trimmingCharacters(in: .whitespacesAndNewlines)
-            return !appState.isResponding && (trimmedMessage.isEmpty || trimmedMessage == "/")
+            return !appState.isResponding && (trimmedMessage.isEmpty || trimmedMessage == "@")
         }
     }
 

@@ -25,9 +25,9 @@ struct NavigationMenu: View {
                 }
 
 //                Button(action: {
-//                    appState.uniSheetView = AnyView(Commands())
+//                    appState.uniSheetView = AnyView(Agents())
 //                }) {
-//                    Label("AI Commands", systemImage: "sparkles.rectangle.stack")
+//                    Label("AI Agents", systemImage: "sparkles.rectangle.stack")
 //                }
             }
             Section {

@@ -25,7 +25,7 @@ struct InfiChatWithSlogan: View {
                 }
                 Text("With")
                 ZStack(alignment: .topTrailing) {
-                    Text("AI Commands")
+                    Text("AI Agents")
                     Image(systemName: "sparkles")
                         .foregroundStyle(.action)
                         .font(.system(size: 10))

@@ -26,10 +26,10 @@ struct ConversationItem: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 5) {
-                if let command = conversation.command {
+                if let agent = conversation.agent {
                     HStack {
-                        Text(command.icon ?? "✨")
-                        Text(command.name ?? "")
+                        Text(agent.icon ?? "✨")
+                        Text(agent.name ?? "")
                     }
                     .foregroundColor(.textSubdued)
                     .font(.system(size: 12))

@@ -1,5 +1,5 @@
 //
-//  CommandItem.swift
+//  AgentItem.swift
 //  infiChat
 //
 //  Created by Walter on 2023/8/2.
@@ -7,19 +7,19 @@
 
 import SwiftUI
 
-struct CommandItem: View {
+struct AgentItem: View {
     @EnvironmentObject var appState: AppState
-    @State var command: Command? = nil
-    @State var featuredCommand: FeaturedCommand? = nil
+    @State var agent: Agent? = nil
+    @State var featuredAgent: FeaturedAgent? = nil
     @State var imported = false
-    var editCommand: (_ command: Command?) -> Void = { _ in }
+    var editAgent: (_ agent: Agent?) -> Void = { _ in }
     var body: some View {
         HStack {
-            if let command = command {
-                Text(command.icon ?? "✨").frame(width: 40).font(.system(size: 24))
+            if let agent = agent {
+                Text(agent.icon ?? "✨").frame(width: 40).font(.system(size: 24))
                 VStack(alignment: .leading) {
                     HStack {
-                        Text(command.name ?? "")
+                        Text(agent.name ?? "")
                         Spacer()
                     }
                     HStack {
@@ -27,7 +27,7 @@ struct CommandItem: View {
                             .frame(width: 4)
                             .foregroundColor(.borderSubdued)
                             .frame(height: 32)
-                        Text(command.content ?? "")
+                        Text(agent.content ?? "")
                             .lineLimit(2)
                     }
                     .font(.system(size: 14))
@@ -35,7 +35,7 @@ struct CommandItem: View {
                 }
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    editCommand(command)
+                    editAgent(agent)
                 }
 
                 Text("Chat")
@@ -46,24 +46,24 @@ struct CommandItem: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.textSubdued)
                     .onTapGesture {
-                        appState.setSelectedCommand(command, isNewChat: true)
+                        appState.setSelectedAgent(agent, isNewChat: true)
                         appState.dismissUniSheet()
                     }
             }
-            if let command = featuredCommand {
+            if let agent = featuredAgent {
                 VStack {
-                    Text(command.icon).font(.system(size: 24))
+                    Text(agent.icon).font(.system(size: 24))
                 }
                 .frame(width: 40)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(command.name)
-                    Text(command.desc)
+                    Text(agent.name)
+                    Text(agent.desc)
                         .foregroundColor(.textSubdued)
                         .font(.system(size: 12))
                 }
                 Spacer()
                 Button(action: {
-                    importCommand()
+                    importAgent()
                 }, label: {
                     Image(systemName: imported ? "checkmark.circle.fill" : "plus.circle")
                         .foregroundColor(.textSubdued)
@@ -81,10 +81,10 @@ struct CommandItem: View {
         #endif
     }
 
-    func importCommand() {
-        if let command = featuredCommand {
-            let newCommand = appState.store.newCommand(name: command.name, content: command.content, icon: command.icon)
-            appState.commands.insert(newCommand, at: 0)
+    func importAgent() {
+        if let agent = featuredAgent {
+            let newAgent = appState.store.newAgent(name: agent.name, content: agent.content, icon: agent.icon)
+            appState.agents.insert(newAgent, at: 0)
             imported = true
         }
     }

@@ -32,7 +32,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     func hideDockIcon() {
-        let activationPolicy = NSApplication.ActivationPolicy.regular
+        _ = NSApplication.ActivationPolicy.regular
         // 隐藏 Dock 图标
         NSApplication.shared.setActivationPolicy(.accessory)
         

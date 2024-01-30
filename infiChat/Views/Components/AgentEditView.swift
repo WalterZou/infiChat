@@ -1,5 +1,5 @@
 //
-//  CommandEditView.swift
+//  AgentEditView.swift
 //  infiChat
 //
 //  Created by Walter on 2023/7/11.
@@ -9,30 +9,30 @@ import MCEmojiPicker
 #endif
 import SwiftUI
 
-struct CommandEditView: View {
+struct AgentEditView: View {
     @EnvironmentObject var appState: AppState
-    @Binding var selectedCommand: Command?
-    @State private var commandName = ""
-    @State private var commandContent = ""
+    @Binding var selectedAgent: Agent?
+    @State private var agentName = ""
+    @State private var agentContent = ""
     @State private var selectedEmoji = "✨"
-    @State private var sheetTitle = "Create New Command"
+    @State private var sheetTitle = "Create New Agent"
     @State private var showEmojiPicker = false
     @FocusState var emojiTextFieldIsFocused: Bool
     @Environment(\.dismiss) var dismiss
 
-    private func getSeletedCommandIndex() -> Int? {
-        return appState.commands.firstIndex(where: { $0.id == self.selectedCommand?.id })
+    private func getSeletedAgentIndex() -> Int? {
+        return appState.agents.firstIndex(where: { $0.id == self.selectedAgent?.id })
     }
 
-    private func saveCommand() {
-        if let seletedCommandIndex = getSeletedCommandIndex() {
-            selectedCommand?.name = commandName
-            selectedCommand?.content = commandContent
-            appState.commands[seletedCommandIndex] = selectedCommand!
+    private func saveAgent() {
+        if let seletedAgentIndex = getSeletedAgentIndex() {
+            selectedAgent?.name = agentName
+            selectedAgent?.content = agentContent
+            appState.agents[seletedAgentIndex] = selectedAgent!
             appState.store.contextSave()
         } else {
-            let newCommand = appState.store.newCommand(name: commandName, content: commandContent, icon: selectedEmoji)
-            appState.commands.insert(newCommand, at: 0)
+            let newAgent = appState.store.newAgent(name: agentName, content: agentContent, icon: selectedEmoji)
+            appState.agents.insert(newAgent, at: 0)
         }
         dismiss()
     }
@@ -92,12 +92,12 @@ struct CommandEditView: View {
                             .frame(width: 30, height: 30)
                             .background(.backgroundPrimary)
                             .cornerRadius(5)
-                            .keyboardShortcut(.space, modifiers: [.control, .command])
+                            .keyboardShortcut(.space, modifiers: [.control, .agent])
                         }
 
 #endif
 
-                        TextField("", text: $commandName, prompt: Text("Name"))
+                        TextField("", text: $agentName, prompt: Text("Name"))
                             .padding(.horizontal, 15)
 #if os(iOS)
                             .frame(height: 50)
@@ -110,8 +110,8 @@ struct CommandEditView: View {
                     }
                 }
 
-                Section("Command") {
-                    TextEditor(text: $commandContent)
+                Section("Agent") {
+                    TextEditor(text: $agentContent)
                         .scrollIndicators(.hidden)
                         .scrollContentBackground(.hidden)
                         .autocorrectionDisabled()
@@ -139,16 +139,16 @@ struct CommandEditView: View {
                     Text(sheetTitle)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action: saveCommand) {
+                    Button(action: saveAgent) {
                         Text("Save")
                     }
                 }
             }
             .onAppear {
-                if let selectedCommand = selectedCommand {
-                    commandName = selectedCommand.name ?? ""
-                    commandContent = selectedCommand.content ?? ""
-                    sheetTitle = "Edit Command"
+                if let selectedAgent = selectedAgent {
+                    agentName = selectedAgent.name ?? ""
+                    agentContent = selectedAgent.content ?? ""
+                    sheetTitle = "Edit Agent"
                 }
             }
         }

@@ -1,5 +1,5 @@
 //
-//  CommandActionPanel.swift
+//  AgentActionPanel.swift
 //  infiChat
 //
 //  Created by Walter on 2023/8/9.
@@ -7,26 +7,26 @@
 
 import SwiftUI
 
-struct CommandActionPanel: View {
+struct AgentActionPanel: View {
     @EnvironmentObject var appState: AppState
-    @State var preSelectedCommandIndex: Int = 0
+    @State var preSelectedAgentIndex: Int = 0
 
-    var showCommandPanel: Bool {
+    var showAgentPanel: Bool {
         withAnimation {
-            !appState.filteredCommands.isEmpty
+            !appState.filteredAgents.isEmpty
         }
     }
 
-    var showNoCommandTip: Bool {
+    var showNoAgentTip: Bool {
         withAnimation {
-            appState.commands.isEmpty && appState.typingMessage.hasPrefix("/")
+            appState.agents.isEmpty && appState.typingMessage.hasPrefix("@")
         }
     }
 
     var body: some View {
-        if showNoCommandTip {
+        if showNoAgentTip {
             HStack {
-                Text("No command found. Add a command to get started.")
+                Text("No agent found. Add a agent to get started.")
                 Spacer()
                 Image(systemName: "chevron.right.circle")
                     .foregroundStyle(.textSubdued)
@@ -39,18 +39,18 @@ struct CommandActionPanel: View {
             .transition(.opacity)
             .onTapGesture {
                 appState.uniSheetView = AnyView(
-                    Commands()
+                    Agents()
                 )
             }
         }
-        if appState.showCommandPanel {
-            if !appState.filteredCommands.isEmpty {
+        if appState.showAgentPanel {
+            if !appState.filteredAgents.isEmpty {
                 VStack(spacing: 0) {
                     HStack {
                         #if os(macOS)
                             Text("Click or Enter↵ to use inline, Doubble-click or Tab⇥ to create a new chat with it.")
                         #else
-                            Text("Tap to use inline, Doubble-tap to create a new chat with it as default command")
+                            Text("Tap to use inline, Doubble-tap to create a new chat with it as default agent")
                         #endif
                         Spacer()
                         Image(systemName: "questionmark.circle")
@@ -63,17 +63,17 @@ struct CommandActionPanel: View {
                     .transition(.opacity)
                     .onTapGesture {
                         appState.uniSheetView = AnyView(
-                            AboutCommand()
+                            AboutAgent()
                         )
                     }
                     ScrollViewReader { scroll in
                         ScrollView(.vertical) {
                             VStack(alignment: .leading, spacing: 0) {
-                                ForEach(0 ..< appState.filteredCommands.count, id: \.self) { index in
-                                    let command = appState.filteredCommands[index]
+                                ForEach(0 ..< appState.filteredAgents.count, id: \.self) { index in
+                                    let agent = appState.filteredAgents[index]
                                     HStack(spacing: 10) {
-                                        Text(command.icon ?? "✨").frame(width: 20)
-                                        Text("/\(command.name ?? "")")
+                                        Text(agent.icon ?? "✨").frame(width: 20)
+                                        Text("@\(agent.name ?? "")")
                                         Spacer()
                                     }
                                     .font(.system(size: 14))
@@ -86,26 +86,26 @@ struct CommandActionPanel: View {
                                         .overlay(Divider().frame(height: 0.5).background(.borderNeutral).padding(.leading, 50), alignment: .bottom)
                                     #endif
                                         .onTapGesture(count: 2) {
-                                            appState.setSelectedCommand(command, isNewChat: true)
+                                            appState.setSelectedAgent(agent, isNewChat: true)
                                         }
                                         .onTapGesture {
-                                            appState.setSelectedCommand(command)
+                                            appState.setSelectedAgent(agent)
                                         }
                                     #if os(macOS)
-                                        .background(index == preSelectedCommandIndex ? .accent.opacity(0.2) : .clear)
-                                        .id(command.id)
+                                        .background(index == preSelectedAgentIndex ? .accent.opacity(0.2) : .clear)
+                                        .id(agent.id)
                                         .onAppear {
-                                            let index = preSelectedCommandIndex < appState.filteredCommands.count ? preSelectedCommandIndex : 0
-                                            scroll.scrollTo(appState.filteredCommands[index].id, anchor: .bottom)
+                                            let index = preSelectedAgentIndex < appState.filteredAgents.count ? preSelectedAgentIndex : 0
+                                            scroll.scrollTo(appState.filteredAgents[index].id, anchor: .bottom)
                                         }
                                     #endif
                                 }
                             }
-                            .onChange(of: appState.filteredCommands.count) { _ in
-                                preSelectedCommandIndex = 0
+                            .onChange(of: appState.filteredAgents.count) { _ in
+                                preSelectedAgentIndex = 0
                             }
                         }
-                        .frame(height: min(160, CGFloat(appState.filteredCommands.count * 40)))
+                        .frame(height: min(160, CGFloat(appState.filteredAgents.count * 40)))
                         .padding(.vertical, 2)
                         .scrollContentBackground(.hidden)
                         .scrollIndicators(.never)
@@ -113,14 +113,14 @@ struct CommandActionPanel: View {
                             .onAppear {
                                 NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { nsevent in
                                     withAnimation {
-                                        let index = preSelectedCommandIndex < appState.filteredCommands.count ? preSelectedCommandIndex : 0
+                                        let index = preSelectedAgentIndex < appState.filteredAgents.count ? preSelectedAgentIndex : 0
                                         switch nsevent.keyCode {
                                         case 125: // Down arrow key
-                                            if !appState.filteredCommands.isEmpty {
-                                                if index < appState.filteredCommands.count - 1 {
-                                                    preSelectedCommandIndex = index + 1
+                                            if !appState.filteredAgents.isEmpty {
+                                                if index < appState.filteredAgents.count - 1 {
+                                                    preSelectedAgentIndex = index + 1
                                                 } else {
-                                                    preSelectedCommandIndex = 0
+                                                    preSelectedAgentIndex = 0
                                                 }
                                                 return nil
                                             } else {
@@ -128,11 +128,11 @@ struct CommandActionPanel: View {
                                             }
 
                                         case 126: // Up arrow key
-                                            if !appState.filteredCommands.isEmpty {
+                                            if !appState.filteredAgents.isEmpty {
                                                 if index > 0 {
-                                                    preSelectedCommandIndex = index - 1
+                                                    preSelectedAgentIndex = index - 1
                                                 } else {
-                                                    preSelectedCommandIndex = appState.filteredCommands.count - 1
+                                                    preSelectedAgentIndex = appState.filteredAgents.count - 1
                                                 }
                                                 return nil
                                             } else {
@@ -141,29 +141,29 @@ struct CommandActionPanel: View {
 
                                         case 36: // Enter key
 
-                                            if !appState.filteredCommands.isEmpty {
-                                                appState.setSelectedCommand(appState.filteredCommands[preSelectedCommandIndex])
+                                            if !appState.filteredAgents.isEmpty {
+                                                appState.setSelectedAgent(appState.filteredAgents[preSelectedAgentIndex])
                                                 return nil
                                             } else {
                                                 return nsevent
                                             }
 
                                         case 53: // Escape key code
-                                            if appState.showCommandPanel {
+                                            if appState.showAgentPanel {
                                                 withAnimation {
-                                                    appState.showCommandPanel = false
+                                                    appState.showAgentPanel = false
                                                 }
                                                 return nil
-                                            } else if appState.inlineCommand != nil {
-                                                appState.setSelectedCommand(nil)
+                                            } else if appState.inlineAgent != nil {
+                                                appState.setSelectedAgent(nil)
                                                 return nil
                                             } else {
                                                 return nsevent
                                             }
 
                                         case 48: // Tab key
-                                            if !appState.filteredCommands.isEmpty {
-                                                appState.setSelectedCommand(appState.filteredCommands[preSelectedCommandIndex], isNewChat: true)
+                                            if !appState.filteredAgents.isEmpty {
+                                                appState.setSelectedAgent(appState.filteredAgents[preSelectedAgentIndex], isNewChat: true)
                                                 return nil
                                             } else {
                                                 return nsevent
@@ -175,9 +175,9 @@ struct CommandActionPanel: View {
                                     }
                                 }
                             }
-                            .onChange(of: preSelectedCommandIndex) { _ in
+                            .onChange(of: preSelectedAgentIndex) { _ in
                                 withAnimation {
-                                    let id = appState.filteredCommands[preSelectedCommandIndex].id
+                                    let id = appState.filteredAgents[preSelectedAgentIndex].id
                                     scroll.scrollTo(id, anchor: .bottom)
                                 }
                             }
@@ -193,5 +193,5 @@ struct CommandActionPanel: View {
 }
 
 #Preview {
-    CommandActionPanel(preSelectedCommandIndex: 0)
+    AgentActionPanel(preSelectedAgentIndex: 0)
 }

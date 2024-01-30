@@ -14,7 +14,7 @@ extension UserDefaults {
         case gptModel
         case contextSize
         case conversationId
-        case commandsOrder
+        case agentsOrder
         case hapticFeedback
         case outputLanguage
         case textFromClipboard
@@ -71,18 +71,18 @@ extension UserDefaults {
         }
     }
 
-    var commandsOrder: [UUID] {
+    var agentsOrder: [UUID] {
         get {
-            guard let data = data(forKey: UserDefaultsKeys.commandsOrder.rawValue),
-                  let commandsOrder = try? JSONDecoder().decode([UUID].self, from: data)
+            guard let data = data(forKey: UserDefaultsKeys.agentsOrder.rawValue),
+                  let agentsOrder = try? JSONDecoder().decode([UUID].self, from: data)
             else {
                 return []
             }
-            return commandsOrder
+            return agentsOrder
         }
         set {
             if let data = try? JSONEncoder().encode(newValue) {
-                set(data, forKey: UserDefaultsKeys.commandsOrder.rawValue)
+                set(data, forKey: UserDefaultsKeys.agentsOrder.rawValue)
             }
         }
     }

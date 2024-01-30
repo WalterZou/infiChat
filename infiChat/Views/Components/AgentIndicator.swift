@@ -1,5 +1,5 @@
 //
-//  CommandIndicator.swift
+//  AgentIndicator.swift
 //  infiChat
 //
 //  Created by Walter on 2023/8/21.
@@ -7,58 +7,58 @@
 
 import SwiftUI
 
-struct CommandIndicator: View {
+struct AgentIndicator: View {
     @EnvironmentObject var appState: AppState
     @State private var indicatorWidth: CGFloat = 0
     @State private var indicatorHeigth: CGFloat = 0
 
-    var command: Command? {
-        if let command = appState.inlineCommand {
-            return command
-        } else if let command = appState.globalCommand {
-            return command
+    var agent: Agent? {
+        if let agent = appState.inlineAgent {
+            return agent
+        } else if let agent = appState.globalAgent {
+            return agent
         } else {
             return nil
         }
     }
 
-    var hasCommand: Bool {
+    var hasAgent: Bool {
         withAnimation(.easeInOut) {
-            hasInlineCommand || hasGlobalCommand
+            hasInlineAgent || hasGlobalAgent
         }
     }
 
-    var hasInlineCommand: Bool {
+    var hasInlineAgent: Bool {
         withAnimation(.easeInOut) {
-            appState.inlineCommand != nil
+            appState.inlineAgent != nil
         }
     }
 
-    var hasGlobalCommand: Bool {
+    var hasGlobalAgent: Bool {
         withAnimation(.easeInOut) {
-            appState.globalCommand != nil
+            appState.globalAgent != nil
         }
     }
 
     var showRemoveButton: Bool {
-        hasInlineCommand || (hasGlobalCommand && appState.messages.isEmpty)
+        hasInlineAgent || (hasGlobalAgent && appState.messages.isEmpty)
     }
 
     var animating: Bool {
         withAnimation(.easeInOut) {
-            appState.isResponding && hasCommand
+            appState.isResponding && hasAgent
         }
     }
 
     var body: some View {
         ZStack {
             HStack {
-                if hasInlineCommand {
+                if hasInlineAgent {
                     HStack(spacing: 3) {
-                        Text(command?.icon ?? "✨")
+                        Text(agent?.icon ?? "✨")
                             .font(.system(size: 12))
 
-                        Text(command?.name ?? "")
+                        Text(agent?.name ?? "")
                             .foregroundStyle(.action)
 
                         Text("Inline")
@@ -68,12 +68,12 @@ struct CommandIndicator: View {
                             .fixedSize()
                     }
                     .transition(.move(edge: .top).combined(with: .scale))
-                } else if hasGlobalCommand {
+                } else if hasGlobalAgent {
                     HStack(spacing: 3) {
-                        Text(command?.icon ?? "✨")
+                        Text(agent?.icon ?? "✨")
                             .font(.system(size: 12))
 
-                        Text(command?.name ?? "")
+                        Text(agent?.name ?? "")
                             .foregroundStyle(.action)
 
                         Text("Default")
@@ -113,27 +113,27 @@ struct CommandIndicator: View {
                 indicatorHeigth = size.height
             })
             Menu {
-                Section("AI Command") {
+                Section("AI Agent") {
                     Button("About", systemImage: "info.circle", action: {
                         appState.uniSheetView = AnyView(
-                            AboutCommand()
+                            AboutAgent()
                         )
                     })
                     if showRemoveButton {
                         Button("Remove", systemImage: "xmark.circle", action: {
-                            if hasInlineCommand {
-                                appState.inlineCommand = nil
+                            if hasInlineAgent {
+                                appState.inlineAgent = nil
                                 appState.typingMessage = ""
                             } else {
-                                appState.updateGlobalCommand(nil)
+                                appState.updateGlobalAgent(nil)
                             }
                             impactFeedback()
                         })
                     }
                     Button(action: {
-                        appState.uniSheetView = AnyView(Commands())
+                        appState.uniSheetView = AnyView(Agents())
                     }) {
-                        Label("More Commands", systemImage: "sparkles.rectangle.stack")
+                        Label("More Agents", systemImage: "sparkles.rectangle.stack")
                     }
                 }
 

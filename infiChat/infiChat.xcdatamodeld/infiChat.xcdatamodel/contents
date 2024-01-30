@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22213.2" systemVersion="22G74" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="YES" userDefinedModelVersionIdentifier="">
-    <entity name="Command" representedClassName="Command" syncable="YES" codeGenerationType="class">
+    <entity name="Agent" representedClassName="Agent" syncable="YES" codeGenerationType="class">
         <attribute name="category" optional="YES" attributeType="String"/>
         <attribute name="content" attributeType="String" defaultValueString=""/>
         <attribute name="desc" optional="YES" attributeType="String"/>
         <attribute name="icon" attributeType="String" defaultValueString="✨"/>
         <attribute name="id" attributeType="UUID" defaultValueString="6372A9C4-7A0B-48E4-9A2A-3D2BFB810822" usesScalarValueType="NO"/>
         <attribute name="language" optional="YES" attributeType="String"/>
-        <attribute name="name" attributeType="String" defaultValueString="AI Command"/>
-        <relationship name="conversation" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Conversation" inverseName="command" inverseEntity="Conversation"/>
+        <attribute name="name" attributeType="String" defaultValueString="AI Agent"/>
+        <relationship name="conversation" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Conversation" inverseName="agent" inverseEntity="Conversation"/>
         <uniquenessConstraints>
             <uniquenessConstraint>
                 <constraint value="id"/>
@@ -19,7 +19,7 @@
         <attribute name="created" attributeType="Date" defaultDateTimeInterval="-6658531543" usesScalarValueType="NO"/>
         <attribute name="id" attributeType="UUID" defaultValueString="6372A9C4-7A0B-48E4-9A2A-3D2BFB810822" usesScalarValueType="NO"/>
         <attribute name="name" attributeType="String" defaultValueString=""/>
-        <relationship name="command" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Command" inverseName="conversation" inverseEntity="Command"/>
+        <relationship name="agent" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Agent" inverseName="conversation" inverseEntity="Agent"/>
         <relationship name="messages" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Message" inverseName="conversation" inverseEntity="Message"/>
         <uniquenessConstraints>
             <uniquenessConstraint>
